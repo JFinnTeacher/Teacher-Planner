@@ -1,0 +1,23 @@
+# Session log
+
+Newest at the top. Note the device for each entry so it's clear where work happened.
+
+<!-- Template:
+## YYYY-MM-DD (device)
+**Did:**
+**Next:**
+**Open questions:**
+-->
+
+## 2026-10-16 (home PC): platform decided
+**Did:** Chose a Flask + SQLite web app, self-hosted on YunoHost (see decisions.md).
+**Next:** GGC elements outline, Additio notes, MVP scope, then work out how to deploy on YunoHost.
+
+## 2026-10-16 (home PC): GGC export analysed
+**Did:** Analysed the GGC JSON export and wrote its data structure into features-ggc.md (for reference only, since not everything from GGC is wanted). The data model in CLAUDE.md §5 stays blank until features are chosen.
+**Next:** Write the GGC elements outline, fill in the Additio notes, then decide web vs Python (multi-device sync is now a known requirement).
+
+## 2026-10-16 (home PC)
+**Did:** Created the CLAUDE.md template and the claude-memory/ folder.
+**Next:** Fill in the GGC and Additio feature notes, then decide between web and Python.
+**Open questions:** Which platform? What's the MVP?

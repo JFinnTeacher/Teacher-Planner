@@ -1,0 +1,15 @@
+# Local data: never commit real student data
+data/
+*.db
+*.sqlite
+*.sqlite3
+exports/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Per-device Claude settings (shared memory lives in claude-memory/)
+.claude/settings.local.json
