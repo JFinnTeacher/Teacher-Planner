@@ -15,9 +15,9 @@ When Claude learns something worth keeping (a decision, a preference, a feature 
 
 **What:** A personal teacher planner and tracker combining the features I like from **GGC Teacher Planner** and **Additio**.
 
-**Who it's for:** TODO (just me / my department / other teachers?)
-
-**Problem it solves:** TODO (one or two sentences: what's missing or annoying in the existing tools?)
+**Who it's for:** Just for me
+**Problem it solves:** I want to combine the planner aspect of GGC Teacher with the flexibility of the assignment recorder from Additio.
+I want to drop the features of both that I dont use or need
 
 ## 2. Platform decision: web or Python standalone
 
@@ -27,17 +27,16 @@ Context: used mainly on two Windows laptops (work by day, personal in the evenin
 
 | Requirement | Matters? (Y/N) | Favours |
 |---|---|---|
-| Use on phone / tablet in class | | Web |
-| Access from several devices (home, school) | | Web |
-| Works fully offline / no internet in school | | Python desktop (or PWA) |
-| Student data must stay on my machine (GDPR) | | Python desktop / local-first |
-| No hosting costs or server maintenance | | Python desktop or static web + local storage |
-| Share with colleagues | | Web |
-| Print / export to PDF, Excel, CSV | | Either |
+| Use on phone / tablet in class | N | Web |
+| Access from several devices (home, school) | Y | Web |
+| Works fully offline / no internet in school |Y | Python desktop (or PWA) |
+| Student data must stay on my machine (GDPR) | Maybe | Python desktop / local-first |
+| No hosting costs or server maintenance |Y | Python desktop or static web + local storage |
+| Share with colleagues |N | Web |
+| Print / export to PDF, Excel, CSV | Y| Either |
 
 **Candidate stacks**
-- Web: TODO (e.g. Flask/FastAPI + SQLite + HTMX, or a static site with IndexedDB/PWA)
-- Python standalone: TODO (e.g. PySide6/Tkinter + SQLite, packaged with PyInstaller)
+-Will be vibe coding with Claude so this is at the discretion but preference is the simplest and easiest to maintain or add to later
 
 **Chosen stack:** Python + Flask + SQLite, server-rendered pages (HTMX optional, TBC). Hosted on my home YunoHost server. Developed locally on Windows.
 
@@ -47,17 +46,17 @@ Full notes: [claude-memory/features-ggc.md](claude-memory/features-ggc.md) and [
 
 | Feature | From GGC | From Additio | Include? | Priority (MVP / Later / No) |
 |---|---|---|---|---|
-| Timetable / weekly view | | | | |
-| Lesson planning (per class / per day) | | | | |
-| Schemes of work / unit plans | | | | |
-| Class lists & student profiles | | | | |
-| Attendance | | | | |
-| Gradebook / assessment tracking | | | | |
-| Rubrics | | | | |
-| Student notes / behaviour log | | | | |
-| To-do list / reminders | | | | |
-| Calendar / school year & term dates | | | | |
-| Reports / export | | | | |
+| Timetable / weekly view | | |Yes | |
+| Lesson planning (per class / per day) | | | Yes| |
+| Schemes of work / unit plans | | | Maybe| |
+| Class lists & student profiles | | | yes| |
+| Attendance | | | No| |
+| Gradebook / assessment tracking | | | yes| |
+| Rubrics | | | no| |
+| Student notes / behaviour log | | | yes| |
+| To-do list / reminders | | | yes| |
+| Calendar / school year & term dates | | | yes| |
+| Reports / export | | | maybe| |
 | TODO: add your own | | | | |
 
 ## 4. MVP scope
