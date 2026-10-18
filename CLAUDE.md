@@ -44,20 +44,20 @@ Context: used mainly on two Windows laptops (work by day, personal in the evenin
 
 Full notes: [claude-memory/features-ggc.md](claude-memory/features-ggc.md) and [claude-memory/features-additio.md](claude-memory/features-additio.md)
 
-| Feature | From GGC | From Additio | Include? | Priority (MVP / Later / No) |
-|---|---|---|---|---|
-| Timetable / weekly view | | |Yes | |
-| Lesson planning (per class / per day) | | | Yes| |
-| Schemes of work / unit plans | | | Maybe| |
-| Class lists & student profiles | | | yes| |
-| Attendance | | | No| |
-| Gradebook / assessment tracking | | | yes| |
-| Rubrics | | | no| |
-| Student notes / behaviour log | | | yes| |
-| To-do list / reminders | | | yes| |
-| Calendar / school year & term dates | | | yes| |
-| Reports / export | | | maybe| |
-| TODO: add your own | | | | |
+| Feature | Function summary | Include? | Priority (MVP / Later / No) |
+|---|---|---|---|
+| Timetable / weekly view | Set the periods and which class is in each slot (doubles included), then show the week as a grid of those lessons | Yes | |
+| Lesson planning (per class / per day) | Each timetable slot on a date becomes a lesson with a plan (title, objectives, homework, plus optional starter/main/plenary, resources, links); mark it taught, or bump it to the next lesson | Yes | |
+| Schemes of work / unit plans | Group lessons into units for each class so I can see what's covered and what's next | Maybe | |
+| Class lists & student profiles | Classes (name, subject, year, room, timetable code, colour), each with a student list (first name + initial) and a short note per student | Yes | |
+| Attendance | Not needed | No | |
+| Gradebook / assessment tracking | Additio-style flexible grid: add any column (test, homework, project) per class, record marks or ticks per student, with optional weighting and totals | Yes | |
+| Rubrics | Not needed | No | |
+| Student notes / behaviour log | Dated notes on a student (behaviour, effort, follow-up), viewable on their profile | Yes | |
+| To-do list / reminders | Tasks with a category and due date; setting homework or an assessment also creates the matching marking task | Yes | |
+| Calendar / school year & term dates | Term dates, holidays and closures (the timetable pauses on them), plus one-off or weekly events like duties and cover | Yes | |
+| Reports / export | Export class lists and gradebook marks to CSV/Excel, and print a week's plan | Maybe | |
+| TODO: add your own | | | |
 
 ## 4. MVP scope
 
