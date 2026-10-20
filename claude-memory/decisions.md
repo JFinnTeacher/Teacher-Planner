@@ -10,6 +10,11 @@ Record each decision with the date, what was chosen, and why. Newest at the top.
 **Revisit if:**
 -->
 
+## 2026-10-20: Central student list, classes as memberships
+**Decision:** Students are stored once (`student`) and linked to classes (`class_student`), not copied into each class. One note per student.
+**Why:** The same student can be in more than one of my classes, and courses run for up to 3 years, so classes and their students carry over as year groups move up. Changed before the gradebook exists, so no marks had to move.
+**How to apply:** Marks and homework results will reference `student_id` (plus the class/assessment), never a per-class copy. Importing matches existing names and lets me choose "new student, same name".
+
 ## 2026-10-20: SQLite confirmed; server layout = git clone in repo/ with www symlinked
 **Decision:** Store data in SQLite (not JSON). On the server the repo is cloned to `/var/www/my_webapp__2/repo/`, `www` is a symlink to `repo/www`, and the database is `repo/data/` (git-ignored). Steps are in docs/server-setup.md.
 **Why:** The server check showed pdo_sqlite works (SQLite 3.40.1), so JSON's main advantage was gone. Offline isn't needed. PHP can't write in `/var/www/my_webapp__2/` itself (it's root-owned because of the SFTP lock-in), so a one-time admin setup creates `repo/`. Paths are then the same locally and on the server.

@@ -2,7 +2,7 @@
 // Menu: a page => label, or a group name => [page => label] shown as a drop-down.
 $menu = [
     'home' => 'Home',
-    'Setup' => ['periods' => 'Periods', 'classes' => 'Classes', 'timetable' => 'Timetable'],
+    'Setup' => ['periods' => 'Periods', 'classes' => 'Classes', 'students' => 'Students', 'timetable' => 'Timetable'],
     'settings' => 'Settings',
 ];
 $currentPage = $_GET['page'] ?? 'home';
@@ -14,7 +14,7 @@ $accent = setting('accent', DEFAULT_ACCENT);
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title) ?> · <?= e(APP_NAME) ?></title>
-    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="<?= e(asset('style.css')) ?>">
 </head>
 <body>
 <header class="topbar">
@@ -42,7 +42,7 @@ $accent = setting('accent', DEFAULT_ACCENT);
     <?php endif ?>
 </header>
 <main>
-    <?php $flash = ['saved' => 'Saved.', 'deleted' => 'Deleted.'][$_GET['msg'] ?? ''] ?? null ?>
+    <?php $flash = ['saved' => 'Saved.', 'deleted' => 'Deleted.', 'imported' => 'Students added.'][$_GET['msg'] ?? ''] ?? null ?>
     <?php if ($flash): ?><p class="flash"><?= e($flash) ?></p><?php endif ?>
     <?= $content ?>
 </main>

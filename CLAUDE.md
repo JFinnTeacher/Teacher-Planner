@@ -82,7 +82,8 @@ The smallest version I would actually use:
 | `class` | name, subject, year_group, room, tt_code, colour, is_temporary, archived | `is_temporary` = a cover/sub class. `colour` = a `colour.slug`. |
 | `colour` | slug, name, hex, sort | Class colour palette, editable in Settings (starts with my 8 GGC colours). A colour in use can't be removed. |
 | `setting` | name, value | App settings: `theme` (light / dark / auto) and `accent` (hex). |
-| `student` | class_id, first_name, last_name, note | One class per student |
+| `student` | first_name, last_name, note | **One central list** (decided 2026-10-20): a student can be in several classes and carries over year to year. One note per student. |
+| `class_student` | class_id, student_id | Who is in which class. Removing from a class keeps the student; deleting (All students view) removes them everywhere. |
 | `timetable_slot` | weekday (0–4), period_id, class_id | Fixed weekly timetable. A double = the same class in back-to-back periods (worked out, not stored). |
 | `lesson` | class_id, date, period_id, title, objectives, homework, hw_due, resources, links (JSON), taught | Rows are only created when a lesson is planned; empty slots are worked out from the timetable. A cover lesson is a lesson for a temporary class with no slot. |
 | `homework` | class_id, lesson_id?, title, set_date, due_date | Created automatically when a lesson's homework is filled in |

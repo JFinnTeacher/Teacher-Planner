@@ -12,7 +12,9 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 ## 2026-10-20 (laptop): database + setup screens
 **Did:** Created php.ini locally (pdo_sqlite, sqlite3, mbstring, openssl, curl, zip). Added app/db.php (SQLite, numbered migrations via PRAGMA user_version, bell schedule preloaded) and the Periods, Classes and Timetable pages. Doubles = same class in back-to-back periods (no flag). Removed the "Deployment tested" line.
 **Then:** Menu now groups Periods / Classes / Timetable under a **Setup** drop-down. Settings gained Appearance (light / dark / match Windows, accent colour) and an editable Class colours palette (migration 2: `colour` + `setting` tables).
-**Next:** Students (on each class), then the week view (doubles joined, cover lessons), then the lesson planner.
+**Then:** Students page (Setup → Students, or the count on Classes): edit in a table, or paste / upload a CSV with a preview step (header detection, Excel tabs, surname-first, old Excel text format kept fadas, duplicates unticked, swap first/last). Migration 3: `student` table. Classes with students can't be deleted. Cache-busting `?v=` on style.css.
+**Then:** Switched to a central student list (migration 4: `student` + `class_student`). Students page: Remove = leave this class; All students view (delete for good); Add existing student; import links matching names.
+**Next:** The week view (doubles joined, cover lessons), then the lesson planner.
 **Open questions:** How should "bump" shift later lessons? Should a lesson's homework automatically create a gradebook entry? The other laptop needs php.ini too.
 
 ## 2026-10-20 (laptop): server checked, first app pages

@@ -18,10 +18,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int) ($_POST['id'] ?? 0) ?: null;
 
     if (($_POST['action'] ?? '') === 'delete' && $id) {
-        $used = db()->prepare('SELECT COUNT(*) FROM timetable_slot WHERE class_id = ?');
-        $used->execute([$id]);
-        if ($used->fetchColumn() > 0) {
+        $inTimetable = db()->prepare('SELECT COUNT(*) FROM timetable_slot WHERE class_id = ?');
+        $inTimetable->execute([$id]);
+        $hasStudents = db()->prepare('SELECT COUNT(*) FROM class_student WHERE class_id = ?');
+        $hasStudents->execute([$id]);
+        if ($inTimetable->fetchColumn() > 0) {
             $errors[] = 'This class is in the timetable. Remove it from the timetable first.';
+        } elseif ($hasStudents->fetchColumn() > 0) {
+            $errors[] = 'This class has students. Remove them from it on the Students page first (they stay in your list).';
         } else {
             db()->prepare('DELETE FROM class WHERE id = ?')->execute([$id]);
             redirect('classes', ['msg' => 'deleted']);
@@ -53,7 +57,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $classes = db()->query(
-    'SELECT c.*, (SELECT COUNT(*) FROM timetable_slot s WHERE s.class_id = c.id) AS lessons_per_week
+    'SELECT c.*,
+            (SELECT COUNT(*) FROM timetable_slot s WHERE s.class_id = c.id) AS lessons_per_week,
+            (SELECT COUNT(*) FROM class_student cs WHERE cs.class_id = c.id) AS student_count
      FROM class c WHERE is_temporary = 0 ORDER BY year_group, name'
 )->fetchAll();
 

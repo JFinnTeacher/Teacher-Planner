@@ -97,6 +97,43 @@ function migrations(): array
                 value TEXT NOT NULL
             );
             SQL,
+
+        3 => <<<'SQL'
+            CREATE TABLE student (
+                id         INTEGER PRIMARY KEY,
+                class_id   INTEGER NOT NULL REFERENCES class(id),
+                first_name TEXT    NOT NULL,
+                last_name  TEXT    NOT NULL DEFAULT '',
+                note       TEXT    NOT NULL DEFAULT ''
+            );
+            CREATE INDEX student_class ON student (class_id);
+            SQL,
+
+        4 => <<<'SQL'
+            -- One central list of students; a class is a set of memberships.
+            -- Existing students keep their id and become members of the class they were in.
+            CREATE TABLE membership_tmp AS SELECT class_id, id AS student_id FROM student;
+
+            CREATE TABLE student_new (
+                id         INTEGER PRIMARY KEY AUTOINCREMENT,  -- ids are never reused
+                first_name TEXT    NOT NULL,
+                last_name  TEXT    NOT NULL DEFAULT '',
+                note       TEXT    NOT NULL DEFAULT ''
+            );
+            INSERT INTO student_new (id, first_name, last_name, note)
+                SELECT id, first_name, last_name, note FROM student;
+            DROP TABLE student;
+            ALTER TABLE student_new RENAME TO student;
+
+            CREATE TABLE class_student (
+                class_id   INTEGER NOT NULL REFERENCES class(id),
+                student_id INTEGER NOT NULL REFERENCES student(id) ON DELETE CASCADE,
+                PRIMARY KEY (class_id, student_id)
+            );
+            CREATE INDEX class_student_student ON class_student (student_id);
+            INSERT INTO class_student (class_id, student_id) SELECT class_id, student_id FROM membership_tmp;
+            DROP TABLE membership_tmp;
+            SQL,
     ];
 }
 

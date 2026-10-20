@@ -174,4 +174,21 @@ fieldset legend { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.4rem;
 .table-scroll { overflow-x: auto; }
 
 .timetable select { width: 100%; min-width: 7rem; }
+
+.page-head { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+.page-head h1 { margin: 0.67em 0; }
+.class-picker { display: flex; align-items: center; gap: 0.5rem; }
+textarea {
+    font: inherit;
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--card);
+    color: var(--text);
+    resize: vertical;
+}
+.table td.wide { width: 45%; }
+.table td.wide input { width: 100%; }
+.table tr.excluded input:not([type="checkbox"]) { opacity: 0.5; }
 .timetable .period-name { white-space: nowrap; font-weight: 500; }

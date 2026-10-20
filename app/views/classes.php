@@ -4,7 +4,7 @@
     <div class="card">
         <table class="table">
             <thead>
-                <tr><th></th><th>Name</th><th>Subject</th><th>Year</th><th>Room</th><th>Timetable code</th><th>Per week</th><th></th></tr>
+                <tr><th></th><th>Name</th><th>Subject</th><th>Year</th><th>Room</th><th>Timetable code</th><th>Per week</th><th>Students</th><th></th></tr>
             </thead>
             <tbody>
                 <?php foreach ($classes as $c): ?>
@@ -16,6 +16,7 @@
                         <td><?= e($c['room']) ?></td>
                         <td><?= e($c['tt_code']) ?></td>
                         <td><?= (int) $c['lessons_per_week'] ?></td>
+                        <td><a href="<?= e(url('students', ['class' => $c['id']])) ?>"><?= (int) $c['student_count'] ?></a></td>
                         <td><a href="<?= e(url('classes', ['edit' => $c['id']])) ?>">Edit</a></td>
                     </tr>
                 <?php endforeach ?>
