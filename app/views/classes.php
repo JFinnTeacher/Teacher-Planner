@@ -55,9 +55,8 @@
         <legend>Colour</legend>
         <?php foreach (colours() as $slug => $colour): ?>
             <label class="colour-choice">
-                <input type="radio" name="colour" value="<?= e($slug) ?>" <?= $form['colour'] === $slug ? 'checked' : '' ?>>
+                <input type="radio" name="colour" value="<?= e($slug) ?>" <?= $form['colour'] === $slug ? 'checked' : '' ?> aria-label="Colour <?= e($colour['hex']) ?>">
                 <span class="swatch" style="background: <?= e($colour['hex']) ?>"></span>
-                <?= e($colour['name']) ?>
             </label>
         <?php endforeach ?>
         <a class="small" href="<?= e(url('settings')) ?>#colours">Edit colours</a>

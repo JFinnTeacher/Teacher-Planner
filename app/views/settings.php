@@ -27,30 +27,24 @@
 
 <form method="post" class="card" id="colours">
     <h2>Class colours</h2>
-    <p class="muted">The colours offered when you add or edit a class. A colour that's in use can't be removed.</p>
-    <table class="table">
-        <thead>
-            <tr><th>Colour</th><th>Name</th><th>Used by</th><th>Remove</th></tr>
-        </thead>
-        <tbody>
-            <?php foreach ($colourRows as $c): $n = 'colours[' . e($c['slug']) . ']'; ?>
-                <tr>
-                    <td><input type="color" name="<?= $n ?>[hex]" value="<?= e(valid_hex($c['hex']) ? $c['hex'] : '#dddddd') ?>"></td>
-                    <td><input name="<?= $n ?>[name]" value="<?= e($c['name']) ?>" required></td>
-                    <td class="muted"><?= $c['used'] ? (int) $c['used'] . ' class' . ($c['used'] == 1 ? '' : 'es') : '–' ?></td>
-                    <td><input type="checkbox" name="<?= $n ?>[remove]" value="1" <?= !empty($c['remove']) ? 'checked' : '' ?> <?= $c['used'] ? 'disabled title="In use"' : '' ?>></td>
-                </tr>
-            <?php endforeach ?>
-            <tr class="new-row">
-                <td><input type="color" name="new[hex]" value="<?= e(valid_hex($newColour['hex']) ? $newColour['hex'] : '#dddddd') ?>"></td>
-                <td><input name="new[name]" value="<?= e($newColour['name']) ?>" placeholder="Add a colour…"></td>
-                <td></td><td></td>
-            </tr>
-        </tbody>
-    </table>
-    <p class="muted small">To add a colour, pick it and give it a name in the last row.</p>
+    <p class="muted">The colours offered when you add or edit a class. Click a colour to change it. A colour that's in use can't be removed.</p>
+    <div class="colour-grid">
+        <?php foreach ($colourRows as $c): $n = 'colours[' . e($c['slug']) . ']'; ?>
+            <div class="colour-tile">
+                <input type="color" name="<?= $n ?>[hex]" value="<?= e(valid_hex($c['hex']) ? $c['hex'] : '#dddddd') ?>" aria-label="Colour">
+                <span class="muted small"><?= $c['used'] ? (int) $c['used'] . ' class' . ($c['used'] == 1 ? '' : 'es') : 'Unused' ?></span>
+                <label class="small <?= $c['used'] ? 'muted' : '' ?>">
+                    <input type="checkbox" name="<?= $n ?>[remove]" value="1" <?= !empty($c['remove']) ? 'checked' : '' ?> <?= $c['used'] ? 'disabled' : '' ?>> Remove
+                </label>
+            </div>
+        <?php endforeach ?>
+    </div>
     <div class="buttons">
         <button name="action" value="colours" class="primary">Save colours</button>
+        <span class="add-colour">
+            <input type="color" name="new_hex" value="<?= e(valid_hex($newHex) ? $newHex : '#dddddd') ?>" aria-label="New colour">
+            <button name="action" value="add_colour">Add colour</button>
+        </span>
     </div>
 </form>
 

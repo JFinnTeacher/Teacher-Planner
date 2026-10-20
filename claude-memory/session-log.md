@@ -14,6 +14,7 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Then:** Menu now groups Periods / Classes / Timetable under a **Setup** drop-down. Settings gained Appearance (light / dark / match Windows, accent colour) and an editable Class colours palette (migration 2: `colour` + `setting` tables).
 **Then:** Students page (Setup → Students, or the count on Classes): edit in a table, or paste / upload a CSV with a preview step (header detection, Excel tabs, surname-first, old Excel text format kept fadas, duplicates unticked, swap first/last). Migration 3: `student` table. Classes with students can't be deleted. Cache-busting `?v=` on style.css.
 **Then:** Switched to a central student list (migration 4: `student` + `class_student`). Students page: Remove = leave this class; All students view (delete for good); Add existing student; import links matching names.
+**Then:** Year group is a drop-down (1st–3rd Year, TY, 5th, 6th; classes sort in that order). Colour names hidden: class form shows swatches only; Settings → Class colours is a grid of pickers with Add colour.
 **Next:** The week view (doubles joined, cover lessons), then the lesson planner.
 **Open questions:** How should "bump" shift later lessons? Should a lesson's homework automatically create a gradebook entry? The other laptop needs php.ini too.
 
