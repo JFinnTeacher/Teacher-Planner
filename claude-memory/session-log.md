@@ -9,9 +9,16 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Open questions:**
 -->
 
+## 2026-10-20 (laptop): database + setup screens
+**Did:** Created php.ini locally (pdo_sqlite, sqlite3, mbstring, openssl, curl, zip). Added app/db.php (SQLite, numbered migrations via PRAGMA user_version, bell schedule preloaded) and the Periods, Classes and Timetable pages. Doubles = same class in back-to-back periods (no flag). Removed the "Deployment tested" line.
+**Then:** Menu now groups Periods / Classes / Timetable under a **Setup** drop-down. Settings gained Appearance (light / dark / match Windows, accent colour) and an editable Class colours palette (migration 2: `colour` + `setting` tables).
+**Next:** Students (on each class), then the week view (doubles joined, cover lessons), then the lesson planner.
+**Open questions:** How should "bump" shift later lessons? Should a lesson's homework automatically create a gradebook entry? The other laptop needs php.ini too.
+
 ## 2026-10-20 (laptop): server checked, first app pages
 **Did:** Ran tools/server-check.php on YunoHost (my_webapp__2): PHP 8.4, SQLite works, exec + git work, SSO passes the username. Chose SQLite. Wrote docs/server-setup.md (clone into repo/, symlink www → repo/www). Built the first skeleton: www/index.php front controller, app/ (bootstrap, deploy, pages, views), Settings page with Check for updates / Update app buttons (git pull --ff-only, same-origin check, opcache reset). Tested locally and against a scratch git repo.
-**Next:** Push, run the server setup, and test the Update button from start to finish. Then enable pdo_sqlite locally and start on the data model (periods, classes, timetable).
+**Deployed:** Ran docs/server-setup.md over SSH (as root): deploy key added on GitHub, repo cloned to /var/www/my_webapp__2/repo, www symlinked to repo/www. Tested from start to finish: push → Settings → Update app works.
+**Next:** Remove the "Deployment tested" line from app/views/home.php. Enable pdo_sqlite locally, then start the data model (periods, classes, timetable).
 **Open questions:** How should "bump" shift later lessons? Should a lesson's homework automatically create a gradebook entry?
 
 ## 2026-10-20 (laptop): CLAUDE.md review, alpha scope settled

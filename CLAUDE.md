@@ -74,14 +74,16 @@ The smallest version I would actually use:
 
 ## 5. Data model (draft)
 
-**SQLite tables, not one JSON document.** GGC stores everything as one JSON blob because it lives in browser storage. On a server, tables make questions like "next lesson for this class" or "who hasn't handed in" simple, keep edits safe when both laptops are in use, and make CSV export easy. JSON is used only inside a field where that's simpler (a lesson's list of links). A JSON backup/export can be added later.
+**SQLite tables, not one JSON document.** Schema lives in `app/db.php` as numbered migrations (never edit one that has run; add a new number). GGC stores everything as one JSON blob because it lives in browser storage. On a server, tables make questions like "next lesson for this class" or "who hasn't handed in" simple, keep edits safe when both laptops are in use, and make CSV export easy. JSON is used only inside a field where that's simpler (a lesson's list of links). A JSON backup/export can be added later.
 
 | Table | Key fields | Notes |
 |---|---|---|
-| `period` | name, start, end, is_break, sort | The bell schedule. A stable id separate from the display name. |
-| `class` | name, subject, year_group, room, tt_code, colour, is_temporary, archived | `is_temporary` = a cover/sub class |
+| `period` | name, start_time, end_time, is_break | The bell schedule, sorted by start time. A stable id separate from the display name. |
+| `class` | name, subject, year_group, room, tt_code, colour, is_temporary, archived | `is_temporary` = a cover/sub class. `colour` = a `colour.slug`. |
+| `colour` | slug, name, hex, sort | Class colour palette, editable in Settings (starts with my 8 GGC colours). A colour in use can't be removed. |
+| `setting` | name, value | App settings: `theme` (light / dark / auto) and `accent` (hex). |
 | `student` | class_id, first_name, last_name, note | One class per student |
-| `timetable_slot` | weekday (0–4), period_id, class_id, is_double | Fixed weekly timetable |
+| `timetable_slot` | weekday (0–4), period_id, class_id | Fixed weekly timetable. A double = the same class in back-to-back periods (worked out, not stored). |
 | `lesson` | class_id, date, period_id, title, objectives, homework, hw_due, resources, links (JSON), taught | Rows are only created when a lesson is planned; empty slots are worked out from the timetable. A cover lesson is a lesson for a temporary class with no slot. |
 | `homework` | class_id, lesson_id?, title, set_date, due_date | Created automatically when a lesson's homework is filled in |
 | `homework_result` | homework_id, student_id, status (in / late / missing / excused), mark? | |

@@ -3,7 +3,7 @@
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
-$pages = ['home', 'settings'];
+$pages = ['home', 'timetable', 'classes', 'periods', 'settings'];
 $page = $_GET['page'] ?? 'home';
 
 if (!in_array($page, $pages, true)) {

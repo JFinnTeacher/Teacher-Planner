@@ -1,14 +1,56 @@
+/* Colours. --accent is set on <html> from Settings → Appearance. */
 :root {
+    color-scheme: light;
+    --accent: #2f6f5e;
+    --link: var(--accent);
     --bg: #f6f5f2;
     --card: #ffffff;
     --text: #1f2328;
     --muted: #6b7076;
     --line: #dedbd4;
-    --accent: #2f6f5e;
+    --hover: #f0eee9;
     --ok: #e6f2ec;
     --ok-line: #6fa58c;
     --fail: #f8e8e6;
     --fail-line: #c0756b;
+    --warn: #8a5a00;
+    --danger: #9b2c22;
+}
+
+/* Dark mode: chosen in Settings, or "Match Windows" when Windows is dark. */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --link: color-mix(in srgb, var(--accent), white 40%);
+    --bg: #17191c;
+    --card: #212428;
+    --text: #e6e6e6;
+    --muted: #9aa0a6;
+    --line: #363b41;
+    --hover: #2a2e33;
+    --ok: #1d3a2d;
+    --ok-line: #3f7a5f;
+    --fail: #3d2421;
+    --fail-line: #9a5a52;
+    --warn: #e0b45c;
+    --danger: #f08a7e;
+}
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] {
+        color-scheme: dark;
+        --link: color-mix(in srgb, var(--accent), white 40%);
+        --bg: #17191c;
+        --card: #212428;
+        --text: #e6e6e6;
+        --muted: #9aa0a6;
+        --line: #363b41;
+        --hover: #2a2e33;
+        --ok: #1d3a2d;
+        --ok-line: #3f7a5f;
+        --fail: #3d2421;
+        --fail-line: #9a5a52;
+        --warn: #e0b45c;
+        --danger: #f08a7e;
+    }
 }
 
 * { box-sizing: border-box; }
@@ -20,6 +62,9 @@ body {
     font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+a { color: var(--link); }
+
+/* Top bar and menu */
 .topbar {
     display: flex;
     align-items: center;
@@ -29,11 +74,35 @@ body {
     border-bottom: 1px solid var(--line);
 }
 .topbar .brand { font-weight: 600; color: var(--text); text-decoration: none; }
-.topbar nav { display: flex; gap: 1rem; flex: 1; }
-.topbar nav a { color: var(--accent); text-decoration: none; }
+.topbar nav { display: flex; align-items: center; gap: 1.25rem; flex: 1; }
+.topbar nav a { text-decoration: none; }
+.topbar nav > a.current, .menu.current > summary { font-weight: 600; border-bottom: 2px solid var(--accent); }
 .topbar .user { color: var(--muted); font-size: 0.9rem; }
 
-main { max-width: 900px; margin: 0 auto; padding: 1.5rem; }
+.menu { position: relative; }
+.menu > summary { cursor: pointer; color: var(--link); list-style: none; }
+.menu > summary::-webkit-details-marker { display: none; }
+.menu > summary::after { content: " ▾"; font-size: 0.8em; }
+.menu-items {
+    position: absolute;
+    top: calc(100% + 0.6rem);
+    left: -0.9rem;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    min-width: 11rem;
+    padding: 0.35rem 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+.menu-items a { padding: 0.4rem 0.9rem; }
+.menu-items a:hover, .menu-items a.current { background: var(--hover); }
+.menu-items a.current { font-weight: 600; }
+
+main { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+main > * + * { margin-top: 1.25rem; }
 
 .card {
     background: var(--card);
@@ -44,26 +113,65 @@ main { max-width: 900px; margin: 0 auto; padding: 1.5rem; }
 .card h2 { margin-top: 0; }
 
 .muted { color: var(--muted); }
-.warn { color: #8a5a00; }
+.small { font-size: 0.85rem; }
+.warn { color: var(--warn); }
+.flash { background: var(--ok); border: 1px solid var(--ok-line); border-radius: 6px; padding: 0.5rem 1rem; }
 
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; }
 
+/* Buttons */
 .buttons { display: flex; gap: 0.75rem; margin: 1.25rem 0 0; }
-button {
+button, a.button {
     font: inherit;
     padding: 0.5rem 1rem;
     border: 1px solid var(--line);
     border-radius: 6px;
     background: var(--card);
+    color: var(--text);
     cursor: pointer;
+    text-decoration: none;
 }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.danger { margin-left: auto; color: var(--danger); border-color: var(--fail-line); }
 
+/* Results and errors */
 .result { margin-top: 1.25rem; padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid; }
 .result.ok { background: var(--ok); border-color: var(--ok-line); }
 .result.fail { background: var(--fail); border-color: var(--fail-line); }
 .result h3 { margin: 0 0 0.5rem; font-size: 1rem; }
 .result pre { margin: 0; white-space: pre-wrap; font-size: 0.85rem; }
-.commits { margin: 0 0 0.5rem; padding-left: 1.25rem; }
+.result ul, .commits { margin: 0 0 0.5rem; padding-left: 1.25rem; }
+
+/* Forms */
+input, select {
+    font: inherit;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--card);
+    color: var(--text);
+    max-width: 100%;
+}
+input[type="checkbox"], input[type="radio"] { width: auto; }
+input[type="color"] { width: 3rem; height: 2.1rem; padding: 0.15rem; cursor: pointer; }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem 1rem; }
+.fields label { display: flex; flex-direction: column; gap: 0.25rem; color: var(--muted); font-size: 0.9rem; }
+.fields input { color: var(--text); }
+fieldset.colours, fieldset.choices { border: 0; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+fieldset legend { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.4rem; }
+.colour-choice { display: flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+.inline-field { display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+.swatch { display: inline-block; width: 1.1rem; height: 1.1rem; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.15); vertical-align: middle; }
+
+/* Tables */
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table thead th { color: var(--muted); font-weight: 500; font-size: 0.9rem; }
+.table tr.is-break td { background: var(--bg); color: var(--muted); }
+.table tr.new-row input::placeholder { color: var(--muted); }
+.table-scroll { overflow-x: auto; }
+
+.timetable select { width: 100%; min-width: 7rem; }
+.timetable .period-name { white-space: nowrap; font-weight: 500; }

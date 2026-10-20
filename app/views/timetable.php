@@ -1,0 +1,57 @@
+<h1>Timetable</h1>
+<p class="muted">The same every week. Pick the class for each period. For a double, put the same class in back-to-back periods.</p>
+
+<?php if (!$classes): ?>
+    <p class="warn">Add your <a href="<?= e(url('classes')) ?>">classes</a> first.</p>
+<?php else: ?>
+    <form method="post" class="card">
+        <div class="table-scroll">
+            <table class="table timetable">
+                <thead>
+                    <tr>
+                        <th>Period</th>
+                        <?php foreach (WEEKDAYS as $day): ?><th><?= e($day) ?></th><?php endforeach ?>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($periods as $p): ?>
+                        <?php if ($p['is_break']): ?>
+                            <tr class="is-break">
+                                <td colspan="<?= count(WEEKDAYS) + 1 ?>"><?= e($p['name']) ?> <span class="muted small"><?= e($p['start_time']) ?>–<?= e($p['end_time']) ?></span></td>
+                            </tr>
+                            <?php continue ?>
+                        <?php endif ?>
+                        <tr>
+                            <th class="period-name"><?= e($p['name']) ?><br><span class="muted small"><?= e($p['start_time']) ?>–<?= e($p['end_time']) ?></span></th>
+                            <?php foreach (WEEKDAYS as $d => $day): $chosen = $slots[$d][$p['id']] ?? null; ?>
+                                <td>
+                                    <select name="slot[<?= $d ?>][<?= (int) $p['id'] ?>]" aria-label="<?= e($day . ' ' . $p['name']) ?>">
+                                        <option value="" data-colour="">–</option>
+                                        <?php foreach ($classes as $c): ?>
+                                            <option value="<?= (int) $c['id'] ?>" data-colour="<?= e(colour_hex($c['colour'])) ?>"
+                                                <?= $chosen === $c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option>
+                                        <?php endforeach ?>
+                                    </select>
+                                </td>
+                            <?php endforeach ?>
+                        </tr>
+                    <?php endforeach ?>
+                </tbody>
+            </table>
+        </div>
+        <div class="buttons"><button class="primary">Save timetable</button></div>
+    </form>
+
+    <script>
+        // Colour each cell with its class's colour, and update it when the choice changes.
+        document.querySelectorAll('.timetable select').forEach(function (select) {
+            function paint() {
+                var colour = select.selectedOptions[0].dataset.colour || '';
+                select.style.background = colour;
+                select.style.color = colour ? '#1f2328' : ''; // dark text on the pastel colour, even in dark mode
+            }
+            select.addEventListener('change', paint);
+            paint();
+        });
+    </script>
+<?php endif ?>

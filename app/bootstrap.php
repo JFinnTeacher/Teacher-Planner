@@ -12,6 +12,58 @@ define('IS_LOCAL', PHP_SAPI === 'cli-server');
 
 date_default_timezone_set('Europe/Dublin');
 
+require __DIR__ . '/db.php';
+
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+const THEMES = ['light' => 'Light', 'dark' => 'Dark', 'auto' => 'Match Windows'];
+const DEFAULT_ACCENT = '#2f6f5e';
+
+// A saved setting (Settings → Appearance), or $default if it hasn't been set.
+function setting(string $name, string $default = ''): string
+{
+    static $all = null;
+    $all ??= db()->query('SELECT name, value FROM setting')->fetchAll(PDO::FETCH_KEY_PAIR);
+    return $all[$name] ?? $default;
+}
+
+function save_setting(string $name, string $value): void
+{
+    db()->prepare('INSERT INTO setting (name, value) VALUES (?, ?)
+                   ON CONFLICT(name) DO UPDATE SET value = excluded.value')->execute([$name, $value]);
+}
+
+// The class colour palette (Settings → Class colours): slug => ['name' => …, 'hex' => …].
+function colours(): array
+{
+    static $all = null;
+    $all ??= db()->query('SELECT slug, name, hex FROM colour ORDER BY sort, slug')
+                 ->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+    return $all;
+}
+
+function colour_hex(string $slug): string
+{
+    return colours()[$slug]['hex'] ?? '#dddddd';
+}
+
+function valid_hex(string $hex): bool
+{
+    return (bool) preg_match('/^#[0-9a-f]{6}$/i', $hex);
+}
+
+// Send the browser to another page after a form is saved, so refreshing doesn't resubmit it.
+function redirect(string $page, array $params = []): never
+{
+    header('Location: ' . url($page, $params));
+    exit;
+}
+
+function valid_time(string $time): bool
+{
+    return (bool) preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time);
+}
+
 // Escape text for HTML output.
 function e(?string $text): string
 {

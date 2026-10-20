@@ -1,5 +1,15 @@
+<?php
+// Menu: a page => label, or a group name => [page => label] shown as a drop-down.
+$menu = [
+    'home' => 'Home',
+    'Setup' => ['periods' => 'Periods', 'classes' => 'Classes', 'timetable' => 'Timetable'],
+    'settings' => 'Settings',
+];
+$currentPage = $_GET['page'] ?? 'home';
+$accent = setting('accent', DEFAULT_ACCENT);
+?>
 <!doctype html>
-<html lang="en-IE">
+<html lang="en-IE" data-theme="<?= e(setting('theme', 'light')) ?>" style="--accent: <?= e(valid_hex($accent) ? $accent : DEFAULT_ACCENT) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,8 +20,20 @@
 <header class="topbar">
     <a class="brand" href="<?= e(url('home')) ?>"><?= e(APP_NAME) ?></a>
     <nav>
-        <a href="<?= e(url('home')) ?>">Home</a>
-        <a href="<?= e(url('settings')) ?>">Settings</a>
+        <?php foreach ($menu as $key => $item): ?>
+            <?php if (is_array($item)): ?>
+                <details class="menu <?= isset($item[$currentPage]) ? 'current' : '' ?>">
+                    <summary><?= e($key) ?></summary>
+                    <div class="menu-items">
+                        <?php foreach ($item as $page => $label): ?>
+                            <a href="<?= e(url($page)) ?>" class="<?= $currentPage === $page ? 'current' : '' ?>"><?= e($label) ?></a>
+                        <?php endforeach ?>
+                    </div>
+                </details>
+            <?php else: ?>
+                <a href="<?= e(url($key)) ?>" class="<?= $currentPage === $key ? 'current' : '' ?>"><?= e($item) ?></a>
+            <?php endif ?>
+        <?php endforeach ?>
     </nav>
     <?php if (current_user()): ?>
         <span class="user"><?= e(current_user()) ?></span>
@@ -20,7 +42,17 @@
     <?php endif ?>
 </header>
 <main>
+    <?php $flash = ['saved' => 'Saved.', 'deleted' => 'Deleted.'][$_GET['msg'] ?? ''] ?? null ?>
+    <?php if ($flash): ?><p class="flash"><?= e($flash) ?></p><?php endif ?>
     <?= $content ?>
 </main>
+<script>
+    // Close an open drop-down menu when clicking anywhere else.
+    document.addEventListener('click', function (event) {
+        document.querySelectorAll('details.menu[open]').forEach(function (menu) {
+            if (!menu.contains(event.target)) menu.removeAttribute('open');
+        });
+    });
+</script>
 </body>
 </html>
