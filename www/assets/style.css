@@ -182,6 +182,8 @@ fieldset legend { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.4rem;
 .table-scroll { overflow-x: auto; }
 
 .timetable select { width: 100%; min-width: 7rem; }
+.timetable .room { display: block; width: 100%; min-width: 7rem; margin-top: 0.25rem; font-size: 0.85rem; }
+.timetable .room[hidden] { display: none; }
 
 .page-head { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
 .page-head h1 { margin: 0.67em 0; }
@@ -200,3 +202,50 @@ textarea {
 .table td.wide input { width: 100%; }
 .table tr.excluded input:not([type="checkbox"]) { opacity: 0.5; }
 .timetable .period-name { white-space: nowrap; font-weight: 500; }
+
+/* Day and week views: previous / next buttons */
+.date-nav { display: flex; gap: 0.5rem; margin-left: auto; }
+.date-nav .button { padding: 0.35rem 0.8rem; }
+
+/* Day planner (Home), laid out like GGC's Today list */
+.card.day { padding: 0.5rem 1.5rem; }
+.day-row {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr auto;
+    align-items: start;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+}
+.day-row:last-child { border-bottom: 0; }
+.day-row .time { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; color: var(--muted); padding-top: 0.15rem; }
+.day-row .what strong { font-size: 1.05rem; }
+.day-row .meta { font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; color: var(--muted); margin-left: 0.4rem; }
+.day-row .lesson-bar { border-left: 4px solid color-mix(in srgb, var(--class-colour), black 30%); padding-left: 0.8rem; }
+.day-row.is-break { padding: 0.5rem 0; color: var(--muted); }
+.day-row.is-break strong { font-weight: 500; font-size: 0.95rem; }
+.day-row.now { background: color-mix(in srgb, var(--accent) 8%, transparent); margin: 0 -1.5rem; padding-left: 1.5rem; padding-right: 1.5rem; }
+.now-tag { align-self: center; font-size: 0.75rem; font-weight: 600; color: #fff; background: var(--accent); border-radius: 4px; padding: 0.05rem 0.45rem; }
+
+/* Week view */
+.card.table-scroll { padding: 0.5rem; }
+.week { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.week th { font-weight: 500; text-align: left; padding: 0.25rem 0.4rem; }
+.week thead th.today { color: var(--accent); font-weight: 700; }
+.week .period-col { width: 7.5rem; white-space: nowrap; font-weight: 500; vertical-align: top; }
+.week td { padding: 0; vertical-align: top; height: 3.6rem; }
+.week td.free { border: 1px dashed var(--line); border-radius: 6px; }
+.week td.free.today { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.week tr.is-break td { height: auto; padding: 0.15rem 0.5rem; background: var(--bg); color: var(--muted); font-size: 0.85rem; border-radius: 4px; }
+.week td.lesson {
+    padding: 0.4rem 0.55rem;
+    border-radius: 6px;
+    color: #1f2328; /* dark text on the pastel class colour, even in dark mode */
+}
+.week td.lesson > * { display: block; }
+.week td.lesson.today { box-shadow: inset 0 0 0 2px var(--accent); }
+.week td.lesson.now { box-shadow: inset 0 0 0 3px var(--accent), 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+.week td.free.now { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.week td.lesson .now-tag { float: right; display: inline-block; }
+.week .tag { display: inline-block !important; font-size: 0.75rem; padding: 0 0.35rem; border-radius: 4px; background: rgba(255, 255, 255, 0.6); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

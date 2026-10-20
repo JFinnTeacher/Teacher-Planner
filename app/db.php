@@ -134,6 +134,13 @@ function migrations(): array
             INSERT INTO class_student (class_id, student_id) SELECT class_id, student_id FROM membership_tmp;
             DROP TABLE membership_tmp;
             SQL,
+
+        5 => <<<'SQL'
+            -- A class can be in different rooms on different days, so the room belongs to the slot.
+            -- class.room stays as the usual room, used to fill in new slots.
+            ALTER TABLE timetable_slot ADD COLUMN room TEXT NOT NULL DEFAULT '';
+            UPDATE timetable_slot SET room = (SELECT room FROM class WHERE class.id = timetable_slot.class_id);
+            SQL,
     ];
 }
 

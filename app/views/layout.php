@@ -1,7 +1,8 @@
 <?php
 // Menu: a page => label, or a group name => [page => label] shown as a drop-down.
 $menu = [
-    'home' => 'Home',
+    'home' => 'Today',
+    'week' => 'Week',
     'Setup' => ['periods' => 'Periods', 'classes' => 'Classes', 'students' => 'Students', 'timetable' => 'Timetable'],
     'settings' => 'Settings',
 ];

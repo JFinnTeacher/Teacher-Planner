@@ -79,7 +79,7 @@ The smallest version I would actually use:
 
 **SQLite tables, not one JSON document.** Schema lives in `app/db.php` as numbered migrations (never edit one that has run; add a new number). GGC stores everything as one JSON blob because it lives in browser storage. On a server, tables make questions like "next lesson for this class" or "who hasn't handed in" simple, keep edits safe when both laptops are in use, and make CSV export easy. JSON is used only inside a field where that's simpler (a lesson's list of links). A JSON backup/export can be added later.
 
-**Built** (migrations 1–4): `period`, `class`, `colour`, `setting`, `student`, `class_student`, `timetable_slot`. **Planned:** `lesson`, `homework`, `homework_result`, `assessment`, `assessment_result`. Results tables must reference `student_id` and cascade on delete.
+**Built** (migrations 1–5): `period`, `class`, `colour`, `setting`, `student`, `class_student`, `timetable_slot`. **Planned:** `lesson`, `homework`, `homework_result`, `assessment`, `assessment_result`. Results tables must reference `student_id` and cascade on delete.
 
 | Table | Key fields | Notes |
 |---|---|---|
@@ -89,7 +89,7 @@ The smallest version I would actually use:
 | `setting` | name, value | App settings: `theme` (light / dark / auto) and `accent` (hex). |
 | `student` | first_name, last_name, note | **One central list** (decided 2026-10-20): a student can be in several classes and carries over year to year. One note per student. |
 | `class_student` | class_id, student_id | Who is in which class. Removing from a class keeps the student; deleting (All students view) removes them everywhere. |
-| `timetable_slot` | weekday (0–4), period_id, class_id | Fixed weekly timetable. A double = the same class in back-to-back periods (worked out, not stored). |
+| `timetable_slot` | weekday (0–4), period_id, class_id, room | Fixed weekly timetable. `room` is per slot (a class can move rooms); `class.room` is the usual room that fills new slots. A double = the same class in back-to-back periods (worked out, not stored). |
 | `lesson` | class_id, date, period_id, title, objectives, homework, hw_due, resources, links (JSON), taught | Rows are only created when a lesson is planned; empty slots are worked out from the timetable. A cover lesson is a lesson for a temporary class with no slot. |
 | `homework` | class_id, lesson_id?, title, set_date, due_date | Created automatically when a lesson's homework is filled in |
 | `homework_result` | homework_id, student_id, status (in / late / missing / excused), mark? | |
@@ -113,6 +113,7 @@ Teacher-Planner/
 │   ├── db.php              # db() connection + numbered migrations (PRAGMA user_version)
 │   ├── deploy.php          # git helpers for the Update app button
 │   ├── student_import.php  # paste/CSV parsing and import matching
+│   ├── schedule.php        # timetable on real days: day_blocks() joins doubles (used by Today + Week)
 │   ├── pages/              # one file per page: handles POST, loads data, calls render()
 │   └── views/              # HTML templates; layout.php wraps every page; _errors.php partial
 ├── data/                   # planner.sqlite (git-ignored, never committed)
@@ -174,9 +175,10 @@ _Updated 2026-10-20._ **Alpha in progress: setup is done and live; planning and 
 | Periods | ✅ Bell schedule (preloaded from GGC), breaks, add / remove |
 | Classes | ✅ Name, subject, year group (drop-down, school order), room, timetable code, colour swatch; can't delete if in timetable or has students |
 | Students | ✅ Central list + class memberships; edit in place; paste / CSV import with preview and name matching; Add existing; All students view |
-| Timetable | ✅ Mon–Fri grid, the same every week; doubles = same class in back-to-back periods |
+| Timetable | ✅ Mon–Fri grid, the same every week; doubles = same class in back-to-back periods; room per slot (class has a usual room that fills it in) |
 | Settings | ✅ Light / dark / match Windows, accent colour, class colour palette, app updates |
-| Week view | ⬜ Not started |
+| Today (Home) | ✅ GGC-style day planner: each period with its class (colour bar, subject, room), doubles joined, breaks, free periods, current period marked Now; prev / next school day (weekend shows Monday) |
+| Week view | ✅ Week page: the week on real dates, prev / next / this week (weekend shows the coming week); doubles joined; breaks; rooms; today highlighted |
 | Cover lessons | ⬜ Not started (`class.is_temporary` exists, unused) |
 | Lesson planner | ⬜ Not started |
 | Gradebook | ⬜ Not started |
@@ -187,9 +189,9 @@ _Updated 2026-10-20._ **Alpha in progress: setup is done and live; planning and 
 
 In order. Each step should leave a working app that can be pushed and deployed.
 
-1. **Week view** (new Home page): this week's timetable on real dates, with prev / next week; doubles joined into one cell; breaks shown; each cell links to its lesson.
+1. **Design and layout tweaks** (next session).
 2. **Cover lessons:** add a one-off lesson for a temporary class in a single period on a date, from the week view.
-3. **Lesson planner:** `lesson` table; plan per slot + date (title, objectives, homework + due date, resources, links); mark taught; bump to the next lesson. **Needs answers first** (see below).
+3. **Lesson planner:** `lesson` table; show each lesson's title on Today (like GGC) and link Today / Week cells to it; plan per slot + date (title, objectives, homework + due date, resources, links); mark taught; bump to the next lesson. **Needs answers first** (see below).
 4. **Gradebook (Homework section):** `homework` + `homework_result`; per-student status in / late / missing / excused, optional mark.
 5. **Gradebook (Assessment section):** `assessment` + `assessment_result`; marks out of N or JC descriptors (CBAs); optional weighting; totals.
 6. **Backup:** a "Download backup" button in Settings (the SQLite file); confirm My Webapp is in YunoHost backups.

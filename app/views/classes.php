@@ -4,7 +4,7 @@
     <div class="card">
         <table class="table">
             <thead>
-                <tr><th></th><th>Name</th><th>Subject</th><th>Year</th><th>Room</th><th>Timetable code</th><th>Per week</th><th>Students</th><th></th></tr>
+                <tr><th></th><th>Name</th><th>Subject</th><th>Year</th><th>Timetable code</th><th>Per week</th><th>Students</th><th></th></tr>
             </thead>
             <tbody>
                 <?php foreach ($classes as $c): ?>
@@ -13,7 +13,6 @@
                         <td><?= e($c['name']) ?></td>
                         <td><?= e($c['subject']) ?></td>
                         <td><?= e($c['year_group']) ?></td>
-                        <td><?= e($c['room']) ?></td>
                         <td><?= e($c['tt_code']) ?></td>
                         <td><?= (int) $c['lessons_per_week'] ?></td>
                         <td><a href="<?= e(url('students', ['class' => $c['id']])) ?>"><?= (int) $c['student_count'] ?></a></td>
@@ -47,7 +46,7 @@
                 <?php endif ?>
             </select>
         </label>
-        <label>Room <input name="room" value="<?= e($form['room']) ?>"></label>
+        <label>Usual room <input name="room" value="<?= e($form['room']) ?>"></label>
         <label>Timetable code <input name="tt_code" value="<?= e($form['tt_code']) ?>" placeholder="e.g. 2Cod C"></label>
     </div>
 
