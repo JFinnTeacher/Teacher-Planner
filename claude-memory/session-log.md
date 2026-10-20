@@ -9,6 +9,10 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Open questions:**
 -->
 
+## 2026-10-20 (laptop): status + next steps written up
+**Did:** All work up to the colour change (47a5e4b) is pushed to GitHub. Added §9 Current status and §10 Next steps to CLAUDE.md, filled in the remaining TODOs (§6 structure, §7 commands, §8 code style), recorded preferences and the GGC import decision (no import).
+**Next:** See CLAUDE.md §10. Start with the week view.
+
 ## 2026-10-20 (laptop): database + setup screens
 **Did:** Created php.ini locally (pdo_sqlite, sqlite3, mbstring, openssl, curl, zip). Added app/db.php (SQLite, numbered migrations via PRAGMA user_version, bell schedule preloaded) and the Periods, Classes and Timetable pages. Doubles = same class in back-to-back periods (no flag). Removed the "Deployment tested" line.
 **Then:** Menu now groups Periods / Classes / Timetable under a **Setup** drop-down. Settings gained Appearance (light / dark / match Windows, accent colour) and an editable Class colours palette (migration 2: `colour` + `setting` tables).

@@ -64,4 +64,4 @@ Analysed: 2026-10-16
 7. Multi-device sync with deletion tombstones is already built into GGC, so it's a requirement to plan for in the web vs Python decision.
 
 ## Import plan
-TODO: should the new planner be able to import a GGC export directly? (Y/N, and notes)
+**No** (decided 2026-10-20): start fresh and enter classes and the timetable by hand. Students can be pasted or imported from CSV instead. The bell schedule and colour palette were copied from the export as starting data.

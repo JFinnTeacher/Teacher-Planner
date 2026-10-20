@@ -2,6 +2,7 @@
 
 > Project instructions for Claude Code. Fill in the `TODO` sections as decisions are made.
 > Shared memory lives in [claude-memory/](claude-memory/) and is committed to git, so it syncs to every device you clone this repo on.
+> **Where things stand:** see [§9 Current status](#9-current-status) and [§10 Next steps](#10-next-steps).
 
 ## Shared memory (loaded every session)
 
@@ -38,7 +39,7 @@ Context: used mainly on two Windows laptops (work by day, personal in the evenin
 **Candidate stacks**
 -Will be vibe coding with Claude so this is at the discretion but preference is the simplest and easiest to maintain or add to later
 
-**Chosen stack:** Plain PHP 8 (no framework) + SQLite via PDO, server-rendered pages, HTMX for in-place edits (one vendored JS file, no build step). Hosted in the **My Webapp** app on my YunoHost server, uploaded over SFTP. Login comes from YunoHost SSO (My Webapp set to private), so the app has no login of its own. Developed locally on Windows with PHP's built-in server.
+**Chosen stack:** Plain PHP 8.4 (no framework) + SQLite via PDO, server-rendered pages with plain HTML forms. HTMX (one vendored JS file, no build step) is planned for in-place edits where it pays off, e.g. gradebook cells; not used yet. Hosted in the **My Webapp** app on my YunoHost server as a git clone, updated with the **Update app** button (Settings). Login comes from YunoHost SSO (My Webapp set to private), so the app has no login of its own. Developed locally on Windows with PHP's built-in server.
 
 ## 3. Feature sources
 
@@ -57,6 +58,8 @@ Full notes: [claude-memory/features-ggc.md](claude-memory/features-ggc.md) and [
 | To-do list / reminders | Tasks with a category and due date; setting homework or an assessment also creates the matching marking task | Yes |Later |
 | Calendar / school year & term dates | Term dates, holidays and closures (the timetable pauses on them), plus one-off or weekly events like duties and cover | Yes |Later |
 | Reports / export | Export class lists and gradebook marks to CSV/Excel, and print a week's plan | Maybe |Later |
+| Student import | Paste from Excel / a list, or upload a CSV; preview before saving; matches students already in my list | Yes | MVP (built) |
+| Appearance | Light / dark / match Windows, accent colour, editable class colour palette | Yes | MVP (built) |
 | TODO: add your own | | | |
 
 ## 4. MVP scope
@@ -72,9 +75,11 @@ The smallest version I would actually use:
 
 **Out of scope for the alpha:** units / schemes of work, to-do list, calendar (terms, closures, events), exports, student behaviour notes, attendance, rubrics, seating plans, offline mode, importing from GGC (start fresh).
 
-## 5. Data model (draft)
+## 5. Data model
 
 **SQLite tables, not one JSON document.** Schema lives in `app/db.php` as numbered migrations (never edit one that has run; add a new number). GGC stores everything as one JSON blob because it lives in browser storage. On a server, tables make questions like "next lesson for this class" or "who hasn't handed in" simple, keep edits safe when both laptops are in use, and make CSV export easy. JSON is used only inside a field where that's simpler (a lesson's list of links). A JSON backup/export can be added later.
+
+**Built** (migrations 1–4): `period`, `class`, `colour`, `setting`, `student`, `class_student`, `timetable_slot`. **Planned:** `lesson`, `homework`, `homework_result`, `assessment`, `assessment_result`. Results tables must reference `student_id` and cascade on delete.
 
 | Table | Key fields | Notes |
 |---|---|---|
@@ -98,19 +103,24 @@ The same layout is used locally and on the server: the server holds a git clone 
 ```
 Teacher-Planner/
 ├── CLAUDE.md
-├── claude-memory/        # shared Claude memory (committed)
-├── www/                  # web root → served from /var/www/my_webapp__2/repo/www (www is a symlink)
-│   ├── index.php         # front controller: every request comes through here
-│   └── assets/           # CSS, htmx.min.js
-├── app/                  # PHP code (not public) → /var/www/my_webapp__2/repo/app
-│   ├── db.php            # PDO connection + schema / migrations
-│   ├── pages/            # one file per page (week, lesson, classes, gradebook…)
-│   └── views/            # HTML templates
-├── data/                 # SQLite database (git-ignored) → /var/www/my_webapp__2/repo/data
-├── tests/
-└── docs/                 # e.g. deploy steps for YunoHost
+├── claude-memory/          # shared Claude memory (committed)
+├── www/                    # web root (public) → /var/www/my_webapp__2/www is a symlink to repo/www
+│   ├── index.php           # front controller: every page is index.php?page=<name>; list of allowed pages
+│   └── assets/style.css    # all styles; light/dark tokens on :root; linked with ?v=<mtime> (asset())
+├── app/                    # PHP code (not public)
+│   ├── bootstrap.php       # constants (YEAR_GROUPS, THEMES…), helpers: e(), url(), asset(), render(),
+│   │                       #   redirect(), require_same_origin(), setting(), colours(), class_order()
+│   ├── db.php              # db() connection + numbered migrations (PRAGMA user_version)
+│   ├── deploy.php          # git helpers for the Update app button
+│   ├── student_import.php  # paste/CSV parsing and import matching
+│   ├── pages/              # one file per page: handles POST, loads data, calls render()
+│   └── views/              # HTML templates; layout.php wraps every page; _errors.php partial
+├── data/                   # planner.sqlite (git-ignored, never committed)
+├── docs/server-setup.md    # one-time YunoHost setup (done 2026-10-20)
+├── tools/server-check.php  # one-off server capability check (not deployed to www)
+└── reference/ggc/export/   # GGC JSON export (reference only; contains student first names)
 ```
-To check on the server: My Webapp's PHP has `pdo_sqlite`, and PHP may read `../app` and `../data` from the web root (open_basedir).
+On the server the repo is cloned to `/var/www/my_webapp__2/repo/`; `www` → `repo/www`; the database is `repo/data/planner.sqlite`.
 
 ### Server (YunoHost, installed 2026-10-20)
 | Item | Value |
@@ -131,17 +141,65 @@ If the app ever needs the MySQL password, it goes in a git-ignored config file o
 
 | Task | Command |
 |---|---|
-| Install | Nothing to install beyond PHP 8.4 (SQLite extension to be enabled in php.ini when the database is added) |
+| Install | PHP 8.4 (winget). Each laptop needs a `php.ini` in PHP's folder (copy `php.ini-development`, then uncomment `extension_dir = "ext"` and `extension=` pdo_sqlite, sqlite3, mbstring, openssl, curl, zip). Done on this laptop; check with `php -m`. |
 | Run | `php -S localhost:8000 -t www`, then open http://localhost:8000 |
 | Deploy | Commit + push, then **Settings → Update app** on the server (one-time setup: docs/server-setup.md) |
-| Test | TODO |
-| Lint / format | TODO |
+| Test | No automated tests yet. Claude tests changes against a copy of `app/` + `www/` in its scratchpad (own `php -S` on another port, fake names), never against `data/`. |
+| Lint | `php -l <file>` on each changed PHP file |
 
 ## 8. Conventions & rules for Claude
 
 - Real student data must never be committed. Keep databases and exports in a git-ignored `data/` folder and use fake sample data for tests.
 - Spelling: Irish/UK English ("colour", "organise", "timetable").
 - School context: Irish secondary school (JC / LC, CBAs). Mon–Fri timetable, the same every week. Day runs 08:20–15:40 with 58-min periods, plus S&S, tutor time and two breaks (from my GGC setup).
-- Code style: TODO
+- Code style (as built):
+  - Each page = `app/pages/<name>.php` (logic) + `app/views/<name>.php` (HTML), registered in `www/index.php`; add to the menu in `app/views/layout.php`.
+  - Forms POST to the same page, call `require_same_origin()` first, then `redirect()` with `msg=saved` (POST → redirect → GET). Errors re-render with what was typed.
+  - Always escape output with `e()`. Prepared statements for anything from the request.
+  - Schema changes = a new numbered migration in `app/db.php`; never edit one that has already run on the server.
+  - Plain PHP and a little inline JS; no frameworks or build step. Comments explain *why*, in plain English.
 - Keep it simple: prefer fewer dependencies and avoid frameworks I'd have to learn unless they clearly pay off.
-- At the end of a work session, append a short entry to `claude-memory/session-log.md`.
+- At the end of a work session, append a short entry to `claude-memory/session-log.md`, and update §9 / §10 below.
+- I commit and push myself unless I ask Claude to. Deploying = push, then **Settings → Update app**.
+
+## 9. Current status
+
+_Updated 2026-10-20._ **Alpha in progress: setup is done and live; planning and gradebook not started.**
+
+**Live** at https://bawnaree.nohost.me (YunoHost SSO), deployed from `main` via **Update app**. Everything below is pushed to GitHub (latest: `47a5e4b`, colour names removed); Settings → Live version shows what the server is running.
+
+| Area | Status |
+|---|---|
+| Server + deploy | ✅ My Webapp `my_webapp__2`, git clone in `repo/`, read-only deploy key, Update app button (check / pull, cache-busted CSS) |
+| Periods | ✅ Bell schedule (preloaded from GGC), breaks, add / remove |
+| Classes | ✅ Name, subject, year group (drop-down, school order), room, timetable code, colour swatch; can't delete if in timetable or has students |
+| Students | ✅ Central list + class memberships; edit in place; paste / CSV import with preview and name matching; Add existing; All students view |
+| Timetable | ✅ Mon–Fri grid, the same every week; doubles = same class in back-to-back periods |
+| Settings | ✅ Light / dark / match Windows, accent colour, class colour palette, app updates |
+| Week view | ⬜ Not started |
+| Cover lessons | ⬜ Not started (`class.is_temporary` exists, unused) |
+| Lesson planner | ⬜ Not started |
+| Gradebook | ⬜ Not started |
+
+**Known gaps:** no backup/download button yet; no automated tests; HTMX not added yet; `class.archived` unused.
+
+## 10. Next steps
+
+In order. Each step should leave a working app that can be pushed and deployed.
+
+1. **Week view** (new Home page): this week's timetable on real dates, with prev / next week; doubles joined into one cell; breaks shown; each cell links to its lesson.
+2. **Cover lessons:** add a one-off lesson for a temporary class in a single period on a date, from the week view.
+3. **Lesson planner:** `lesson` table; plan per slot + date (title, objectives, homework + due date, resources, links); mark taught; bump to the next lesson. **Needs answers first** (see below).
+4. **Gradebook (Homework section):** `homework` + `homework_result`; per-student status in / late / missing / excused, optional mark.
+5. **Gradebook (Assessment section):** `assessment` + `assessment_result`; marks out of N or JC descriptors (CBAs); optional weighting; totals.
+6. **Backup:** a "Download backup" button in Settings (the SQLite file); confirm My Webapp is in YunoHost backups.
+7. **Later (from §3):** units / schemes of work, to-do list with marking tasks, calendar (terms, closures, events), CSV / print exports, archiving classes at year end, "move everyone up a year".
+
+**Open questions for me:**
+- **Bump:** when a lesson is bumped, should all later plans for that class shift along by one (like GGC), or only that plan move?
+- **Homework → gradebook:** should filling in homework on a lesson plan automatically create the gradebook Homework entry?
+
+**Housekeeping:**
+- Set up `php.ini` on the other laptop (see §7).
+- Delete `/var/www/my_webapp__2/www.orig` on the server when happy (holds the old default page and server-check.php).
+- `tools/index.html` (My Webapp's default page) can be deleted from the repo.

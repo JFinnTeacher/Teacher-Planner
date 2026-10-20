@@ -7,4 +7,4 @@ One line per memory file. Imported into every session via CLAUDE.md. Keep it sho
 - [GGC features](features-ggc.md): elements I want from GGC, plus the data structure inferred from my JSON export (export in ../reference/ggc/export/)
 - [Additio features](features-additio.md): what I like / dislike about Additio
 - [Preferences](preferences.md): how I like Claude to work on this project
-- [Session log](session-log.md): dated notes on what was done and what's next
+- [Session log](session-log.md): dated notes on what was done and what's next (current status and next steps live in CLAUDE.md §9–§10)
