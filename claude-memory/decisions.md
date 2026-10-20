@@ -10,6 +10,17 @@ Record each decision with the date, what was chosen, and why. Newest at the top.
 **Revisit if:**
 -->
 
+## 2026-10-20: SQLite confirmed; server layout = git clone in repo/ with www symlinked
+**Decision:** Store data in SQLite (not JSON). On the server the repo is cloned to `/var/www/my_webapp__2/repo/`, `www` is a symlink to `repo/www`, and the database is `repo/data/` (git-ignored). Steps are in docs/server-setup.md.
+**Why:** The server check showed pdo_sqlite works (SQLite 3.40.1), so JSON's main advantage was gone. Offline isn't needed. PHP can't write in `/var/www/my_webapp__2/` itself (it's root-owned because of the SFTP lock-in), so a one-time admin setup creates `repo/`. Paths are then the same locally and on the server.
+**Revisit if:** a My Webapp upgrade keeps replacing the `www` symlink.
+
+## 2026-10-20: Deploy updates with an "Update app" button
+**Decision:** The server holds a git clone of this repo at `/var/www/my_webapp__2/repo/` (`www` is symlinked to `repo/www`). A button on the app's Settings page runs `git pull --ff-only` on the server. Workflow: change locally → commit + push → press the button.
+**Why:** Manual and visible: I can see which version is live and when it changed. No GitHub secrets, and GitHub doesn't need to reach my server.
+**Needs:** PHP allowed to run `exec`, git on the server, a read-only deploy key, and the files owned by the `my_webapp__2` user (checked by tools/server-check.php). Fallback if exec is blocked: download the repo zip from GitHub with a read-only token and copy only `www/` and `app/`.
+**Rules:** never touch `data/`; only the fixed pull command runs (no input from the page); POST + CSRF token; show the output and the current commit; run any database migrations after a pull. One-time setup (clone + deploy key) needs admin SSH.
+
 ## 2026-10-20: Switch stack to PHP + SQLite in YunoHost's My Webapp
 **Decision:** Plain PHP 8 (no framework) + SQLite (PDO) + HTMX, deployed by SFTP into the My Webapp app on YunoHost. My Webapp is set to private so YunoHost SSO handles login. Online-only.
 **Options considered:** Flask as a systemd service behind the Redirect app; a custom YunoHost package; PHP in My Webapp.

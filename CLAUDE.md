@@ -90,31 +90,47 @@ The smallest version I would actually use:
 
 ## 6. Project structure
 
-The layout copies My Webapp's folders, so deploying is just uploading `app/` and `www/` over SFTP. Only `www/` is public; code and the database sit next to it, out of reach of the web.
+The same layout is used locally and on the server: the server holds a git clone in `repo/` and updates with `git pull` (Update app button). Only `www/` is public; code and the database sit next to it, out of reach of the web. One-time setup: [docs/server-setup.md](docs/server-setup.md).
 
 ```
 Teacher-Planner/
 ├── CLAUDE.md
 ├── claude-memory/        # shared Claude memory (committed)
-├── www/                  # web root → /var/www/my_webapp/www on the server
+├── www/                  # web root → served from /var/www/my_webapp__2/repo/www (www is a symlink)
 │   ├── index.php         # front controller: every request comes through here
 │   └── assets/           # CSS, htmx.min.js
-├── app/                  # PHP code (not public) → /var/www/my_webapp/app
+├── app/                  # PHP code (not public) → /var/www/my_webapp__2/repo/app
 │   ├── db.php            # PDO connection + schema / migrations
 │   ├── pages/            # one file per page (week, lesson, classes, gradebook…)
 │   └── views/            # HTML templates
-├── data/                 # SQLite database (git-ignored) → /var/www/my_webapp/data
+├── data/                 # SQLite database (git-ignored) → /var/www/my_webapp__2/repo/data
 ├── tests/
 └── docs/                 # e.g. deploy steps for YunoHost
 ```
 To check on the server: My Webapp's PHP has `pdo_sqlite`, and PHP may read `../app` and `../data` from the web root (open_basedir).
 
+### Server (YunoHost, installed 2026-10-20)
+| Item | Value |
+|---|---|
+| YunoHost app | My Webapp, app id `my_webapp__2` |
+| Domain | `bawnaree.nohost.me` (SSH/SFTP on port 22) |
+| Install folder | `/var/www/my_webapp__2/` (web root: `www/`) |
+| SFTP user | `my_webapp__2` |
+| PHP | 8.4.26 (local is 8.4 too). Extensions: pdo_sqlite, sqlite3, json, zip, curl. No open_basedir. Runs as `my_webapp__2`. |
+| SQLite | 3.40.1 on the server (newer locally). Don't use SQL features added after 3.40. |
+| Server check (2026-10-20) | PHP can write inside `www/` but **not** in `/var/www/my_webapp__2/` itself (root-owned because of the SFTP lock-in), so a one-time admin SSH setup is needed for `data/` and the git copy. exec + git 2.39 work and GitHub is reachable, so the update button can run `git pull`. YunoHost SSO passes the username to PHP. |
+| Database | MySQL (MariaDB). Database name `my_webapp__2`, user `my_webapp__2`, host `localhost`. A fallback in case SQLite isn't available; not used otherwise. |
+| DB password | **Never stored in this repo.** Keep it in a password manager. To look it up on the server: `sudo yunohost app setting my_webapp__2 db_pwd` |
+
+If the app ever needs the MySQL password, it goes in a git-ignored config file on the server (e.g. `data/config.php`), never in committed code.
+
 ## 7. Commands
 
 | Task | Command |
 |---|---|
-| Install | TODO |
-| Run | TODO |
+| Install | Nothing to install beyond PHP 8.4 (SQLite extension to be enabled in php.ini when the database is added) |
+| Run | `php -S localhost:8000 -t www`, then open http://localhost:8000 |
+| Deploy | Commit + push, then **Settings → Update app** on the server (one-time setup: docs/server-setup.md) |
 | Test | TODO |
 | Lint / format | TODO |
 

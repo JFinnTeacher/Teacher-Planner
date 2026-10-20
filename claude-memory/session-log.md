@@ -9,6 +9,11 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Open questions:**
 -->
 
+## 2026-10-20 (laptop): server checked, first app pages
+**Did:** Ran tools/server-check.php on YunoHost (my_webapp__2): PHP 8.4, SQLite works, exec + git work, SSO passes the username. Chose SQLite. Wrote docs/server-setup.md (clone into repo/, symlink www → repo/www). Built the first skeleton: www/index.php front controller, app/ (bootstrap, deploy, pages, views), Settings page with Check for updates / Update app buttons (git pull --ff-only, same-origin check, opcache reset). Tested locally and against a scratch git repo.
+**Next:** Push, run the server setup, and test the Update button from start to finish. Then enable pdo_sqlite locally and start on the data model (periods, classes, timetable).
+**Open questions:** How should "bump" shift later lessons? Should a lesson's homework automatically create a gradebook entry?
+
 ## 2026-10-20 (laptop): CLAUDE.md review, alpha scope settled
 **Did:** Reviewed CLAUDE.md. Decided: alpha = setup (periods, classes, students) + weekly timetable with cover lessons + lesson planner + gradebook (separate Homework / Assessment sections, JC descriptors for CBAs). Stack switched from Flask to PHP + SQLite for YunoHost My Webapp. Filled in CLAUDE.md §4–§6 and §8.
 **Next:** Enable pdo_sqlite in local php.ini, scaffold www/ + app/, build the setup screens, then the week view.

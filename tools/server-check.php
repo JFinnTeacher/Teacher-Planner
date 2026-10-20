@@ -1,6 +1,6 @@
 <?php
 // One-off server check for YunoHost My Webapp.
-// Upload to /var/www/my_webapp/www/, open it in the browser, then DELETE it.
+// Upload to /var/www/my_webapp__2/www/, open it in the browser, then DELETE it.
 // It answers: can we use SQLite, and can PHP save files (for the JSON option)?
 
 header('Content-Type: text/plain; charset=utf-8');
@@ -38,7 +38,6 @@ foreach ($targets as $label => $dir) {
     if ($ok) { @unlink($file); $dataDir = $dataDir ?? $dir; }
     if ($created && !$ok) @rmdir($dir);
 }
-@rmdir($www . '/_check');
 
 echo "\n== SQLite ==\n";
 if (!extension_loaded('pdo_sqlite')) {
@@ -59,6 +58,24 @@ if (!extension_loaded('pdo_sqlite')) {
         line('SQLite write + read', 'FAILED: ' . $e->getMessage());
     }
 }
+@rmdir($www . '/_check');
+
+echo "\n== Update button (pull from GitHub) ==\n";
+$disabled = array_map('trim', explode(',', (string) ini_get('disable_functions')));
+$canExec = function_exists('exec') && !in_array('exec', $disabled, true);
+line('PHP may run commands (exec)', yes($canExec));
+if ($canExec) {
+    $out = [];
+    @exec('git --version 2>&1', $out, $code);
+    line('git installed', $code === 0 ? $out[0] : 'NO');
+    $out = [];
+    @exec('whoami 2>&1', $out);
+    line('PHP runs as user', $out[0] ?? '?');
+}
+line('zip extension (fallback method)', yes(extension_loaded('zip')));
+line('curl extension', yes(extension_loaded('curl')));
+$ctx = stream_context_create(['http' => ['timeout' => 5, 'header' => "User-Agent: server-check\r\n"]]);
+line('can reach github.com', yes(@file_get_contents('https://api.github.com/zen', false, $ctx) !== false));
 
 echo "\n== YunoHost login (SSO) ==\n";
 $user = $_SERVER['REMOTE_USER'] ?? $_SERVER['HTTP_YNH_USER'] ?? null;
