@@ -10,6 +10,13 @@ Record each decision with the date, what was chosen, and why. Newest at the top.
 **Revisit if:**
 -->
 
+## 2026-10-20: Switch stack to PHP + SQLite in YunoHost's My Webapp
+**Decision:** Plain PHP 8 (no framework) + SQLite (PDO) + HTMX, deployed by SFTP into the My Webapp app on YunoHost. My Webapp is set to private so YunoHost SSO handles login. Online-only.
+**Options considered:** Flask as a systemd service behind the Redirect app; a custom YunoHost package; PHP in My Webapp.
+**Why:** I want to host it in My Webapp, which serves static files and PHP but can't run Python. PHP needs no server-side setup beyond uploading files.
+**Also decided:** SQLite tables rather than one JSON document (see CLAUDE.md §5). Gradebook keeps Homework and Assessment as separate sections. Fixed Mon–Fri weekly timetable. "Temporary classes" = one-off cover lessons. No GGC import: start fresh.
+**Revisit if:** My Webapp's PHP lacks pdo_sqlite or blocks reading outside www/ (then use My Webapp's MySQL option or keep everything inside www/ with deny rules).
+
 ## 2026-10-16: Web app, self-hosted on my YunoHost server
 **Decision:** Python web app (Flask + SQLite), self-hosted on my home YunoHost server, used in the browser on both Windows laptops (work and personal).
 **Options considered:** Python desktop app (PySide6/Tkinter + SQLite, DB synced via OneDrive); local-first browser app with sync (like GGC); hosted web app.
