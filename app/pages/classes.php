@@ -38,6 +38,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($form['name'] === '') {
             $errors[] = 'Give the class a name.';
         }
+        $stored = $form['id'] ? (string) db()->query('SELECT year_group FROM class WHERE id = ' . (int) $form['id'])->fetchColumn() : '';
+        if (!in_array($form['year_group'], YEAR_GROUPS, true) && $form['year_group'] !== $stored) {
+            $form['year_group'] = '';
+        }
         if (!isset(colours()[$form['colour']])) {
             $form['colour'] = array_key_first(colours());
         }
@@ -60,7 +64,7 @@ $classes = db()->query(
     'SELECT c.*,
             (SELECT COUNT(*) FROM timetable_slot s WHERE s.class_id = c.id) AS lessons_per_week,
             (SELECT COUNT(*) FROM class_student cs WHERE cs.class_id = c.id) AS student_count
-     FROM class c WHERE is_temporary = 0 ORDER BY year_group, name'
+     FROM class c WHERE is_temporary = 0 ' . class_order('c')
 )->fetchAll();
 
 render('classes', ['title' => 'Classes', 'classes' => $classes, 'form' => $form, 'errors' => $errors]);

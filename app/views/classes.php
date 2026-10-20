@@ -36,7 +36,17 @@
     <div class="fields">
         <label>Name <input name="name" value="<?= e($form['name']) ?>" required placeholder="e.g. 2nd Year Coding"></label>
         <label>Subject <input name="subject" value="<?= e($form['subject']) ?>" placeholder="e.g. Coding"></label>
-        <label>Year group <input name="year_group" value="<?= e($form['year_group']) ?>" placeholder="e.g. Second Year"></label>
+        <label>Year group
+            <select name="year_group">
+                <option value="">–</option>
+                <?php foreach (YEAR_GROUPS as $year): ?>
+                    <option <?= $form['year_group'] === $year ? 'selected' : '' ?>><?= e($year) ?></option>
+                <?php endforeach ?>
+                <?php if ($form['year_group'] !== '' && !in_array($form['year_group'], YEAR_GROUPS, true)): ?>
+                    <option selected><?= e($form['year_group']) ?></option>
+                <?php endif ?>
+            </select>
+        </label>
         <label>Room <input name="room" value="<?= e($form['room']) ?>"></label>
         <label>Timetable code <input name="tt_code" value="<?= e($form['tt_code']) ?>" placeholder="e.g. 2Cod C"></label>
     </div>

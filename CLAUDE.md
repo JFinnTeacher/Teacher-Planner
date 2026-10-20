@@ -79,7 +79,7 @@ The smallest version I would actually use:
 | Table | Key fields | Notes |
 |---|---|---|
 | `period` | name, start_time, end_time, is_break | The bell schedule, sorted by start time. A stable id separate from the display name. |
-| `class` | name, subject, year_group, room, tt_code, colour, is_temporary, archived | `is_temporary` = a cover/sub class. `colour` = a `colour.slug`. |
+| `class` | name, subject, year_group, room, tt_code, colour, is_temporary, archived | `is_temporary` = a cover/sub class. `colour` = a `colour.slug`. `year_group` is one of 1st Year, 2nd Year, 3rd Year, TY, 5th Year, 6th Year (`YEAR_GROUPS` in app/bootstrap.php); classes sort in that order. |
 | `colour` | slug, name, hex, sort | Class colour palette, editable in Settings (starts with my 8 GGC colours). A colour in use can't be removed. |
 | `setting` | name, value | App settings: `theme` (light / dark / auto) and `accent` (hex). |
 | `student` | first_name, last_name, note | **One central list** (decided 2026-10-20): a student can be in several classes and carries over year to year. One note per student. |

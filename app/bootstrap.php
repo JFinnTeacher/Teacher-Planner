@@ -16,7 +16,21 @@ require __DIR__ . '/db.php';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
-const THEMES = ['light' => 'Light', 'dark' => 'Dark', 'auto' => 'Match Windows'];
+const YEAR_GROUPS = ['1st Year', '2nd Year', '3rd Year', 'TY', '5th Year', '6th Year'];
+
+// SQL to sort classes in school order (1st Year … TY … 6th Year), then by name.
+function class_order(string $table = ''): string
+{
+    $col = $table !== '' ? "$table.year_group" : 'year_group';
+    $cases = '';
+    foreach (YEAR_GROUPS as $i => $year) {
+        $cases .= " WHEN '$year' THEN $i";
+    }
+    $name = $table !== '' ? "$table.name" : 'name';
+    return "ORDER BY CASE $col$cases ELSE 99 END, $name COLLATE NOCASE";
+}
+
+const THEMES =['light' => 'Light', 'dark' => 'Dark', 'auto' => 'Match Windows'];
 const DEFAULT_ACCENT = '#2f6f5e';
 
 // A saved setting (Settings → Appearance), or $default if it hasn't been set.
