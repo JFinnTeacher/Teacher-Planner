@@ -10,6 +10,11 @@ Record each decision with the date, what was chosen, and why. Newest at the top.
 **Revisit if:**
 -->
 
+## 2026-10-20: No real student names in the repo, including history
+**Decision:** The GGC export's student names were replaced with made-up ones, and git history was rewritten (filter-branch + force-push) so no commit contains them.
+**Why:** Security: the repo syncs to GitHub, the server and other laptops. Real student data belongs only in the server database (`data/`, git-ignored).
+**How to apply:** Never commit real student names, including in reference files, test data or screenshots. Scrub any new export before committing it.
+
 ## 2026-10-20: Central student list, classes as memberships
 **Decision:** Students are stored once (`student`) and linked to classes (`class_student`), not copied into each class. One note per student.
 **Why:** The same student can be in more than one of my classes, and courses run for up to 3 years, so classes and their students carry over as year groups move up. Changed before the gradebook exists, so no marks had to move.

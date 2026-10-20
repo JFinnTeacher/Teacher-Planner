@@ -68,5 +68,5 @@ CLAUDE.md       Full project brief: scope, data model, conventions, status
 ## Data and privacy
 
 - Student data lives only in the database on my server (`data/`), which is **never committed**. Tests use made-up names.
-- `reference/ggc/export/` holds a GGC export that includes student first names. **This repo must stay private.** If it's ever made public, remove that folder first.
+- `reference/ggc/export/` holds a GGC export kept for reference. Its student names were replaced with made-up ones, and the originals were removed from git history (2026-10-20). Keep the repo private anyway: it describes my school setup.
 - No passwords or keys are stored in the repo.

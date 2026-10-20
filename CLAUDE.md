@@ -118,7 +118,7 @@ Teacher-Planner/
 ├── data/                   # planner.sqlite (git-ignored, never committed)
 ├── docs/server-setup.md    # one-time YunoHost setup (done 2026-10-20)
 ├── tools/server-check.php  # one-off server capability check (not deployed to www)
-└── reference/ggc/export/   # GGC JSON export (reference only; contains student first names)
+└── reference/ggc/export/   # GGC JSON export (reference only; student names scrubbed 2026-10-20)
 ```
 On the server the repo is cloned to `/var/www/my_webapp__2/repo/`; `www` → `repo/www`; the database is `repo/data/planner.sqlite`.
 
@@ -166,7 +166,7 @@ If the app ever needs the MySQL password, it goes in a git-ignored config file o
 
 _Updated 2026-10-20._ **Alpha in progress: setup is done and live; planning and gradebook not started.**
 
-**Live** at https://bawnaree.nohost.me (YunoHost SSO), deployed from `main` via **Update app**. Everything below is pushed to GitHub (latest: `47a5e4b`, colour names removed); Settings → Live version shows what the server is running.
+**Live** at https://bawnaree.nohost.me (YunoHost SSO), deployed from `main` via **Update app**. Everything below is pushed to GitHub (history rewritten 2026-10-20 to scrub student names, so older commit ids changed); Settings → Live version shows what the server is running.
 
 | Area | Status |
 |---|---|

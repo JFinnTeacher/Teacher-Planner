@@ -9,8 +9,12 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Open questions:**
 -->
 
+## 2026-10-20 (laptop): student names scrubbed from GGC export + history
+**Did:** Replaced the 38 student names in the GGC export (and 2 mentions in a task) with made-up names; ids and structure unchanged. Rewrote git history so no commit contains the real names, force-pushed to GitHub, purged old objects on this laptop. All commit ids changed.
+**Next:** Reset the server clone (SSH: fetch + reset --hard origin/main + gc). Re-clone or reset the other laptop before using it. Optionally ask GitHub Support to purge cached views of the old commits.
+
 ## 2026-10-20 (laptop): status + next steps written up
-**Did:** All work up to the colour change (47a5e4b) is pushed to GitHub. Added §9 Current status and §10 Next steps to CLAUDE.md, filled in the remaining TODOs (§6 structure, §7 commands, §8 code style), recorded preferences and the GGC import decision (no import).
+**Did:** All work up to the colour change is pushed to GitHub. Added §9 Current status and §10 Next steps to CLAUDE.md, filled in the remaining TODOs (§6 structure, §7 commands, §8 code style), recorded preferences and the GGC import decision (no import).
 **Next:** See CLAUDE.md §10. Start with the week view.
 
 ## 2026-10-20 (laptop): database + setup screens

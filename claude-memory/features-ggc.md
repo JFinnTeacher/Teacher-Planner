@@ -18,7 +18,7 @@ Version / format I use: TODO
 - TODO
 
 ## Data structure (inferred from JSON export)
-Export: `reference/ggc/export/ggc-teacher-planner-2026-10-16.json` (committed; student first names and planning data only)
+Export: `reference/ggc/export/ggc-teacher-planner-2026-10-16.json` (committed; planning data only. Student names were replaced with made-up ones on 2026-10-20 and removed from git history)
 Analysed: 2026-10-16
 
 ### How it's stored
