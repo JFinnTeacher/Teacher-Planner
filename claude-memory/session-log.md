@@ -9,6 +9,39 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Open questions:**
 -->
 
+
+## 2026-10-20 (laptop): rooms per timetable slot + week view
+**Did:** Rooms moved to the timetable (migration 5: `timetable_slot.room`, filled from the class's room; class room is now the "usual room" that fills new slots; Room column removed from the Classes list). Built a Week page (real dates, prev / next / this week, doubles joined, breaks, rooms, today highlighted) and made Home a GGC-style Today planner (period list, class colour bar, subject + room, Now marker, prev / next school day). Doubles logic shared in app/schedule.php. Tested on a scratch copy with fake data.
+**Next:** Design and layout tweaks, then cover lessons (CLAUDE.md §10).
+
+## 2026-10-20 (laptop): student names scrubbed from GGC export + history
+**Did:** Replaced the 38 student names in the GGC export (and 2 mentions in a task) with made-up names; ids and structure unchanged. Rewrote git history so no commit contains the real names, force-pushed to GitHub, purged old objects on this laptop. All commit ids changed.
+**Next:** Reset the server clone (SSH: fetch + reset --hard origin/main + gc). Re-clone or reset the other laptop before using it. Optionally ask GitHub Support to purge cached views of the old commits.
+
+## 2026-10-20 (laptop): status + next steps written up
+**Did:** All work up to the colour change is pushed to GitHub. Added §9 Current status and §10 Next steps to CLAUDE.md, filled in the remaining TODOs (§6 structure, §7 commands, §8 code style), recorded preferences and the GGC import decision (no import).
+**Next:** See CLAUDE.md §10. Start with the week view.
+
+## 2026-10-20 (laptop): database + setup screens
+**Did:** Created php.ini locally (pdo_sqlite, sqlite3, mbstring, openssl, curl, zip). Added app/db.php (SQLite, numbered migrations via PRAGMA user_version, bell schedule preloaded) and the Periods, Classes and Timetable pages. Doubles = same class in back-to-back periods (no flag). Removed the "Deployment tested" line.
+**Then:** Menu now groups Periods / Classes / Timetable under a **Setup** drop-down. Settings gained Appearance (light / dark / match Windows, accent colour) and an editable Class colours palette (migration 2: `colour` + `setting` tables).
+**Then:** Students page (Setup → Students, or the count on Classes): edit in a table, or paste / upload a CSV with a preview step (header detection, Excel tabs, surname-first, old Excel text format kept fadas, duplicates unticked, swap first/last). Migration 3: `student` table. Classes with students can't be deleted. Cache-busting `?v=` on style.css.
+**Then:** Switched to a central student list (migration 4: `student` + `class_student`). Students page: Remove = leave this class; All students view (delete for good); Add existing student; import links matching names.
+**Then:** Year group is a drop-down (1st–3rd Year, TY, 5th, 6th; classes sort in that order). Colour names hidden: class form shows swatches only; Settings → Class colours is a grid of pickers with Add colour.
+**Next:** The week view (doubles joined, cover lessons), then the lesson planner.
+**Open questions:** How should "bump" shift later lessons? Should a lesson's homework automatically create a gradebook entry? The other laptop needs php.ini too.
+
+## 2026-10-20 (laptop): server checked, first app pages
+**Did:** Ran tools/server-check.php on YunoHost (my_webapp__2): PHP 8.4, SQLite works, exec + git work, SSO passes the username. Chose SQLite. Wrote docs/server-setup.md (clone into repo/, symlink www → repo/www). Built the first skeleton: www/index.php front controller, app/ (bootstrap, deploy, pages, views), Settings page with Check for updates / Update app buttons (git pull --ff-only, same-origin check, opcache reset). Tested locally and against a scratch git repo.
+**Deployed:** Ran docs/server-setup.md over SSH (as root): deploy key added on GitHub, repo cloned to /var/www/my_webapp__2/repo, www symlinked to repo/www. Tested from start to finish: push → Settings → Update app works.
+**Next:** Remove the "Deployment tested" line from app/views/home.php. Enable pdo_sqlite locally, then start the data model (periods, classes, timetable).
+**Open questions:** How should "bump" shift later lessons? Should a lesson's homework automatically create a gradebook entry?
+
+## 2026-10-20 (laptop): CLAUDE.md review, alpha scope settled
+**Did:** Reviewed CLAUDE.md. Decided: alpha = setup (periods, classes, students) + weekly timetable with cover lessons + lesson planner + gradebook (separate Homework / Assessment sections, JC descriptors for CBAs). Stack switched from Flask to PHP + SQLite for YunoHost My Webapp. Filled in CLAUDE.md §4–§6 and §8.
+**Next:** Enable pdo_sqlite in local php.ini, scaffold www/ + app/, build the setup screens, then the week view.
+**Open questions:** Does My Webapp's PHP have pdo_sqlite, and can it read ../app and ../data? How should "bump" shift later lessons?
+
 ## 2026-10-16 (home PC): platform decided
 **Did:** Chose a Flask + SQLite web app, self-hosted on YunoHost (see decisions.md).
 **Next:** GGC elements outline, Additio notes, MVP scope, then work out how to deploy on YunoHost.

@@ -18,7 +18,7 @@ Version / format I use: TODO
 - TODO
 
 ## Data structure (inferred from JSON export)
-Export: `reference/ggc/export/ggc-teacher-planner-2026-10-16.json` (committed; student first names and planning data only)
+Export: `reference/ggc/export/ggc-teacher-planner-2026-10-16.json` (committed; planning data only. Student names were replaced with made-up ones on 2026-10-20 and removed from git history)
 Analysed: 2026-10-16
 
 ### How it's stored
@@ -64,4 +64,4 @@ Analysed: 2026-10-16
 7. Multi-device sync with deletion tombstones is already built into GGC, so it's a requirement to plan for in the web vs Python decision.
 
 ## Import plan
-TODO: should the new planner be able to import a GGC export directly? (Y/N, and notes)
+**No** (decided 2026-10-20): start fresh and enter classes and the timetable by hand. Students can be pasted or imported from CSV instead. The bell schedule and colour palette were copied from the export as starting data.

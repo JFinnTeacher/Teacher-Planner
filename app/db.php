@@ -1,0 +1,158 @@
+<?php
+// SQLite database: connection and schema changes (migrations).
+
+declare(strict_types=1);
+
+define('DB_FILE', ROOT . '/data/planner.sqlite');
+
+// The shared database connection. Creates the database and applies any new migrations on first use.
+function db(): PDO
+{
+    static $pdo = null;
+    if ($pdo === null) {
+        if (!is_dir(dirname(DB_FILE))) {
+            mkdir(dirname(DB_FILE), 0700, true);
+        }
+        $pdo = new PDO('sqlite:' . DB_FILE, null, null, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]);
+        $pdo->exec('PRAGMA foreign_keys = ON');
+        $pdo->exec('PRAGMA busy_timeout = 5000');
+        migrate($pdo);
+    }
+    return $pdo;
+}
+
+// Schema changes, numbered in order. Never edit one that has already run on the server:
+// add a new number instead. The database remembers the last number applied (PRAGMA user_version).
+function migrations(): array
+{
+    return [
+        1 => <<<'SQL'
+            CREATE TABLE period (
+                id         INTEGER PRIMARY KEY,
+                name       TEXT    NOT NULL,
+                start_time TEXT    NOT NULL,          -- 'HH:MM'
+                end_time   TEXT    NOT NULL,
+                is_break   INTEGER NOT NULL DEFAULT 0
+            );
+
+            CREATE TABLE class (
+                id           INTEGER PRIMARY KEY,
+                name         TEXT    NOT NULL,
+                subject      TEXT    NOT NULL DEFAULT '',
+                year_group   TEXT    NOT NULL DEFAULT '',
+                room         TEXT    NOT NULL DEFAULT '',
+                tt_code      TEXT    NOT NULL DEFAULT '',
+                colour       TEXT    NOT NULL DEFAULT 'sage',
+                is_temporary INTEGER NOT NULL DEFAULT 0,  -- one-off cover class
+                archived     INTEGER NOT NULL DEFAULT 0
+            );
+
+            -- The fixed weekly timetable. A double is the same class in back-to-back periods.
+            CREATE TABLE timetable_slot (
+                weekday   INTEGER NOT NULL CHECK (weekday BETWEEN 0 AND 4),  -- 0 = Monday
+                period_id INTEGER NOT NULL REFERENCES period(id) ON DELETE CASCADE,
+                class_id  INTEGER NOT NULL REFERENCES class(id),
+                PRIMARY KEY (weekday, period_id)
+            );
+
+            -- Starting bell schedule (from my GGC setup); edit it on the Periods page.
+            INSERT INTO period (name, start_time, end_time, is_break) VALUES
+                ('Morning S&S', '08:20', '08:35', 0),
+                ('Period 1',    '08:35', '09:33', 0),
+                ('Period 2',    '09:33', '10:31', 0),
+                ('Tutor Time',  '10:31', '10:43', 0),
+                ('Small Break', '10:43', '10:58', 1),
+                ('Period 3',    '10:58', '11:56', 0),
+                ('Period 4',    '11:56', '12:54', 0),
+                ('Lunch',       '12:54', '13:29', 1),
+                ('Period 5',    '13:29', '14:27', 0),
+                ('Period 6',    '14:27', '15:25', 0),
+                ('After S&S',   '15:25', '15:40', 0);
+            SQL,
+
+        2 => <<<'SQL'
+            -- Palette offered for classes. class.colour holds the slug.
+            CREATE TABLE colour (
+                slug TEXT    PRIMARY KEY,
+                name TEXT    NOT NULL,
+                hex  TEXT    NOT NULL,              -- '#rrggbb'
+                sort INTEGER NOT NULL DEFAULT 0
+            );
+            INSERT INTO colour (slug, name, hex, sort) VALUES
+                ('blush',      'Blush',      '#f6d5d5', 1),
+                ('cornflower', 'Cornflower', '#d3defa', 2),
+                ('sage',       'Sage',       '#d7e6d2', 3),
+                ('apricot',    'Apricot',    '#fbdcc4', 4),
+                ('lilac',      'Lilac',      '#e3d7f3', 5),
+                ('eucalyptus', 'Eucalyptus', '#c9e5dc', 6),
+                ('honey',      'Honey',      '#f8e7b5', 7),
+                ('rosewood',   'Rosewood',   '#ecc7cf', 8);
+
+            -- App-wide settings (theme, accent, …) as name/value pairs.
+            CREATE TABLE setting (
+                name  TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            );
+            SQL,
+
+        3 => <<<'SQL'
+            CREATE TABLE student (
+                id         INTEGER PRIMARY KEY,
+                class_id   INTEGER NOT NULL REFERENCES class(id),
+                first_name TEXT    NOT NULL,
+                last_name  TEXT    NOT NULL DEFAULT '',
+                note       TEXT    NOT NULL DEFAULT ''
+            );
+            CREATE INDEX student_class ON student (class_id);
+            SQL,
+
+        4 => <<<'SQL'
+            -- One central list of students; a class is a set of memberships.
+            -- Existing students keep their id and become members of the class they were in.
+            CREATE TABLE membership_tmp AS SELECT class_id, id AS student_id FROM student;
+
+            CREATE TABLE student_new (
+                id         INTEGER PRIMARY KEY AUTOINCREMENT,  -- ids are never reused
+                first_name TEXT    NOT NULL,
+                last_name  TEXT    NOT NULL DEFAULT '',
+                note       TEXT    NOT NULL DEFAULT ''
+            );
+            INSERT INTO student_new (id, first_name, last_name, note)
+                SELECT id, first_name, last_name, note FROM student;
+            DROP TABLE student;
+            ALTER TABLE student_new RENAME TO student;
+
+            CREATE TABLE class_student (
+                class_id   INTEGER NOT NULL REFERENCES class(id),
+                student_id INTEGER NOT NULL REFERENCES student(id) ON DELETE CASCADE,
+                PRIMARY KEY (class_id, student_id)
+            );
+            CREATE INDEX class_student_student ON class_student (student_id);
+            INSERT INTO class_student (class_id, student_id) SELECT class_id, student_id FROM membership_tmp;
+            DROP TABLE membership_tmp;
+            SQL,
+
+        5 => <<<'SQL'
+            -- A class can be in different rooms on different days, so the room belongs to the slot.
+            -- class.room stays as the usual room, used to fill in new slots.
+            ALTER TABLE timetable_slot ADD COLUMN room TEXT NOT NULL DEFAULT '';
+            UPDATE timetable_slot SET room = (SELECT room FROM class WHERE class.id = timetable_slot.class_id);
+            SQL,
+    ];
+}
+
+function migrate(PDO $pdo): void
+{
+    $current = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
+    foreach (migrations() as $version => $sql) {
+        if ($version > $current) {
+            $pdo->beginTransaction();
+            $pdo->exec($sql);
+            $pdo->exec('PRAGMA user_version = ' . (int) $version);
+            $pdo->commit();
+        }
+    }
+}

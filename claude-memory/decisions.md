@@ -10,6 +10,35 @@ Record each decision with the date, what was chosen, and why. Newest at the top.
 **Revisit if:**
 -->
 
+
+## 2026-10-20: No real student names in the repo, including history
+**Decision:** The GGC export's student names were replaced with made-up ones, and git history was rewritten (filter-branch + force-push) so no commit contains them.
+**Why:** Security: the repo syncs to GitHub, the server and other laptops. Real student data belongs only in the server database (`data/`, git-ignored).
+**How to apply:** Never commit real student names, including in reference files, test data or screenshots. Scrub any new export before committing it.
+
+## 2026-10-20: Central student list, classes as memberships
+**Decision:** Students are stored once (`student`) and linked to classes (`class_student`), not copied into each class. One note per student.
+**Why:** The same student can be in more than one of my classes, and courses run for up to 3 years, so classes and their students carry over as year groups move up. Changed before the gradebook exists, so no marks had to move.
+**How to apply:** Marks and homework results will reference `student_id` (plus the class/assessment), never a per-class copy. Importing matches existing names and lets me choose "new student, same name".
+
+## 2026-10-20: SQLite confirmed; server layout = git clone in repo/ with www symlinked
+**Decision:** Store data in SQLite (not JSON). On the server the repo is cloned to `/var/www/my_webapp__2/repo/`, `www` is a symlink to `repo/www`, and the database is `repo/data/` (git-ignored). Steps are in docs/server-setup.md.
+**Why:** The server check showed pdo_sqlite works (SQLite 3.40.1), so JSON's main advantage was gone. Offline isn't needed. PHP can't write in `/var/www/my_webapp__2/` itself (it's root-owned because of the SFTP lock-in), so a one-time admin setup creates `repo/`. Paths are then the same locally and on the server.
+**Revisit if:** a My Webapp upgrade keeps replacing the `www` symlink.
+
+## 2026-10-20: Deploy updates with an "Update app" button
+**Decision:** The server holds a git clone of this repo at `/var/www/my_webapp__2/repo/` (`www` is symlinked to `repo/www`). A button on the app's Settings page runs `git pull --ff-only` on the server. Workflow: change locally → commit + push → press the button.
+**Why:** Manual and visible: I can see which version is live and when it changed. No GitHub secrets, and GitHub doesn't need to reach my server.
+**Needs:** PHP allowed to run `exec`, git on the server, a read-only deploy key, and the files owned by the `my_webapp__2` user (checked by tools/server-check.php). Fallback if exec is blocked: download the repo zip from GitHub with a read-only token and copy only `www/` and `app/`.
+**Rules:** never touch `data/`; only the fixed pull command runs (no input from the page); POST + CSRF token; show the output and the current commit; run any database migrations after a pull. One-time setup (clone + deploy key) needs admin SSH.
+
+## 2026-10-20: Switch stack to PHP + SQLite in YunoHost's My Webapp
+**Decision:** Plain PHP 8 (no framework) + SQLite (PDO) + HTMX, deployed by SFTP into the My Webapp app on YunoHost. My Webapp is set to private so YunoHost SSO handles login. Online-only.
+**Options considered:** Flask as a systemd service behind the Redirect app; a custom YunoHost package; PHP in My Webapp.
+**Why:** I want to host it in My Webapp, which serves static files and PHP but can't run Python. PHP needs no server-side setup beyond uploading files.
+**Also decided:** SQLite tables rather than one JSON document (see CLAUDE.md §5). Gradebook keeps Homework and Assessment as separate sections. Fixed Mon–Fri weekly timetable. "Temporary classes" = one-off cover lessons. No GGC import: start fresh.
+**Revisit if:** My Webapp's PHP lacks pdo_sqlite or blocks reading outside www/ (then use My Webapp's MySQL option or keep everything inside www/ with deny rules).
+
 ## 2026-10-16: Web app, self-hosted on my YunoHost server
 **Decision:** Python web app (Flask + SQLite), self-hosted on my home YunoHost server, used in the browser on both Windows laptops (work and personal).
 **Options considered:** Python desktop app (PySide6/Tkinter + SQLite, DB synced via OneDrive); local-first browser app with sync (like GGC); hosted web app.
