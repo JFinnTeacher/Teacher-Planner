@@ -143,7 +143,7 @@ If the app ever needs the MySQL password, it goes in a git-ignored config file o
 | Task | Command |
 |---|---|
 | Install | PHP 8.4 (winget). Each laptop needs a `php.ini` in PHP's folder (copy `php.ini-development`, then uncomment `extension_dir = "ext"` and `extension=` pdo_sqlite, sqlite3, mbstring, openssl, curl, zip). Done on this laptop; check with `php -m`. |
-| Run | `php -S localhost:8000 -t www`, then open http://localhost:8000 |
+| Run | Double-click `start.bat` (starts the server and opens the browser), or `php -S localhost:8000 -t www`, then open http://localhost:8000 |
 | Deploy | Commit + push, then **Settings → Update app** on the server (one-time setup: docs/server-setup.md) |
 | Test | No automated tests yet. Claude tests changes against a copy of `app/` + `www/` in its scratchpad (own `php -S` on another port, fake names), never against `data/`. |
 | Lint | `php -l <file>` on each changed PHP file |
