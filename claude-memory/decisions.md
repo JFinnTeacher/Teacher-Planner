@@ -10,6 +10,7 @@ Record each decision with the date, what was chosen, and why. Newest at the top.
 **Revisit if:**
 -->
 
+
 ## 2026-10-20: No real student names in the repo, including history
 **Decision:** The GGC export's student names were replaced with made-up ones, and git history was rewritten (filter-branch + force-push) so no commit contains them.
 **Why:** Security: the repo syncs to GitHub, the server and other laptops. Real student data belongs only in the server database (`data/`, git-ignored).

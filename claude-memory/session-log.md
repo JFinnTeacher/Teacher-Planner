@@ -9,6 +9,7 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Open questions:**
 -->
 
+
 ## 2026-10-20 (laptop): rooms per timetable slot + week view
 **Did:** Rooms moved to the timetable (migration 5: `timetable_slot.room`, filled from the class's room; class room is now the "usual room" that fills new slots; Room column removed from the Classes list). Built a Week page (real dates, prev / next / this week, doubles joined, breaks, rooms, today highlighted) and made Home a GGC-style Today planner (period list, class colour bar, subject + room, Now marker, prev / next school day). Doubles logic shared in app/schedule.php. Tested on a scratch copy with fake data.
 **Next:** Design and layout tweaks, then cover lessons (CLAUDE.md §10).
