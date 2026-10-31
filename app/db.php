@@ -141,6 +141,18 @@ function migrations(): array
             ALTER TABLE timetable_slot ADD COLUMN room TEXT NOT NULL DEFAULT '';
             UPDATE timetable_slot SET room = (SELECT room FROM class WHERE class.id = timetable_slot.class_id);
             SQL,
+
+        6 => <<<'SQL'
+            -- Class colours now come from a fixed bank (CLASS_COLOURS in app/bootstrap.php);
+            -- the colour table just lists which ones are offered. Classes on a custom colour
+            -- move to Cornflower, and the original eight keep their slug with a retuned tint.
+            UPDATE class SET colour = 'cornflower' WHERE colour NOT IN
+                ('cornflower','ice','sky','aqua','eucalyptus','sage','honey','apricot','coral','blush','rosewood','orchid','lilac','slate');
+            DELETE FROM colour WHERE slug NOT IN
+                ('cornflower','ice','sky','aqua','eucalyptus','sage','honey','apricot','coral','blush','rosewood','orchid','lilac','slate');
+            INSERT OR IGNORE INTO colour (slug, name, hex) VALUES ('cornflower', 'Cornflower', '');
+            UPDATE colour SET hex = '';  -- unused: the hex comes from the bank
+            SQL,
     ];
 }
 

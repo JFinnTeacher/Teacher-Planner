@@ -59,7 +59,7 @@ Full notes: [claude-memory/features-ggc.md](claude-memory/features-ggc.md) and [
 | Calendar / school year & term dates | Term dates, holidays and closures (the timetable pauses on them), plus one-off or weekly events like duties and cover | Yes |Later |
 | Reports / export | Export class lists and gradebook marks to CSV/Excel, and print a week's plan | Maybe |Later |
 | Student import | Paste from Excel / a list, or upload a CSV; preview before saving; matches students already in my list | Yes | MVP (built) |
-| Appearance | Light / dark / match Windows, accent colour, editable class colour palette | Yes | MVP (built) |
+| Appearance | Light / dark / match Windows, site palette (Blue / Green / Purple / Red), class colours from a fixed bank of compatible pastels | Yes | MVP (built) |
 | TODO: add your own | | | |
 
 ## 4. MVP scope
@@ -79,14 +79,14 @@ The smallest version I would actually use:
 
 **SQLite tables, not one JSON document.** Schema lives in `app/db.php` as numbered migrations (never edit one that has run; add a new number). GGC stores everything as one JSON blob because it lives in browser storage. On a server, tables make questions like "next lesson for this class" or "who hasn't handed in" simple, keep edits safe when both laptops are in use, and make CSV export easy. JSON is used only inside a field where that's simpler (a lesson's list of links). A JSON backup/export can be added later.
 
-**Built** (migrations 1–5): `period`, `class`, `colour`, `setting`, `student`, `class_student`, `timetable_slot`. **Planned:** `lesson`, `homework`, `homework_result`, `assessment`, `assessment_result`. Results tables must reference `student_id` and cascade on delete.
+**Built** (migrations 1–6): `period`, `class`, `colour`, `setting`, `student`, `class_student`, `timetable_slot`. **Planned:** `lesson`, `homework`, `homework_result`, `assessment`, `assessment_result`. Results tables must reference `student_id` and cascade on delete.
 
 | Table | Key fields | Notes |
 |---|---|---|
 | `period` | name, start_time, end_time, is_break | The bell schedule, sorted by start time. A stable id separate from the display name. |
 | `class` | name, subject, year_group, room, tt_code, colour, is_temporary, archived | `is_temporary` = a cover/sub class. `colour` = a `colour.slug`. `year_group` is one of 1st Year, 2nd Year, 3rd Year, TY, 5th Year, 6th Year (`YEAR_GROUPS` in app/bootstrap.php); classes sort in that order. |
-| `colour` | slug, name, hex, sort | Class colour palette, editable in Settings (starts with my 8 GGC colours). A colour in use can't be removed. |
-| `setting` | name, value | App settings: `theme` (light / dark / auto) and `accent` (hex). |
+| `colour` | slug, name | Which class colours are offered. The colours themselves are a fixed bank of 14 pastels matched to the blue interface (`CLASS_COLOURS` in app/bootstrap.php); Settings ticks which to offer. A colour in use stays offered. (`hex` / `sort` columns unused since migration 6.) |
+| `setting` | name, value | App settings: `theme` (light / dark / auto) and `palette` (blue / green / purple / red; colours in style.css). An old `accent` row may exist; it's no longer used. |
 | `student` | first_name, last_name, note | **One central list** (decided 2026-10-20): a student can be in several classes and carries over year to year. One note per student. |
 | `class_student` | class_id, student_id | Who is in which class. Removing from a class keeps the student; deleting (All students view) removes them everywhere. |
 | `timetable_slot` | weekday (0–4), period_id, class_id, room | Fixed weekly timetable. `room` is per slot (a class can move rooms); `class.room` is the usual room that fills new slots. A double = the same class in back-to-back periods (worked out, not stored). |
@@ -165,7 +165,7 @@ If the app ever needs the MySQL password, it goes in a git-ignored config file o
 
 ## 9. Current status
 
-_Updated 2026-10-20._ **Alpha in progress: setup is done and live; planning and gradebook not started.**
+_Updated 2026-10-31._ **Alpha in progress: setup is done and live; planning and gradebook not started.**
 
 **Live** at https://bawnaree.nohost.me (YunoHost SSO), deployed from `main` via **Update app**. Everything below is pushed to GitHub (history rewritten 2026-10-20 to scrub student names, so older commit ids changed); Settings → Live version shows what the server is running.
 
@@ -176,7 +176,7 @@ _Updated 2026-10-20._ **Alpha in progress: setup is done and live; planning and 
 | Classes | ✅ Name, subject, year group (drop-down, school order), room, timetable code, colour swatch; can't delete if in timetable or has students |
 | Students | ✅ Central list + class memberships; edit in place; paste / CSV import with preview and name matching; Add existing; All students view |
 | Timetable | ✅ Mon–Fri grid, the same every week; doubles = same class in back-to-back periods; room per slot (class has a usual room that fills it in) |
-| Settings | ✅ Light / dark / match Windows, accent colour, class colour palette, app updates |
+| Settings | ✅ Light / dark / match Windows, site palette (Blue / Green / Purple / Red), class colours (tick from a fixed bank), app updates |
 | Today (Home) | ✅ GGC-style day planner: each period with its class (colour bar, subject, room), doubles joined, breaks, free periods, current period marked Now; prev / next school day (weekend shows Monday) |
 | Week view | ✅ Week page: the week on real dates, prev / next / this week (weekend shows the coming week); doubles joined; breaks; rooms; today highlighted |
 | Cover lessons | ⬜ Not started (`class.is_temporary` exists, unused) |
@@ -189,7 +189,7 @@ _Updated 2026-10-20._ **Alpha in progress: setup is done and live; planning and 
 
 In order. Each step should leave a working app that can be pushed and deployed.
 
-1. **Design and layout tweaks** (next session).
+1. **Design and layout tweaks** (in progress: palettes and class colours done 2026-10-31).
 2. **Cover lessons:** add a one-off lesson for a temporary class in a single period on a date, from the week view.
 3. **Lesson planner:** `lesson` table; show each lesson's title on Today (like GGC) and link Today / Week cells to it; plan per slot + date (title, objectives, homework + due date, resources, links); mark taught; bump to the next lesson. **Needs answers first** (see below).
 4. **Gradebook (Homework section):** `homework` + `homework_result`; per-student status in / late / missing / excused, optional mark.
@@ -202,6 +202,6 @@ In order. Each step should leave a working app that can be pushed and deployed.
 - **Homework → gradebook:** should filling in homework on a lesson plan automatically create the gradebook Homework entry?
 
 **Housekeeping:**
-- Set up `php.ini` on the other laptop (see §7).
+- `php.ini` set up on the second laptop 2026-10-31 (PHP 8.5.12 there; the server is 8.4, so avoid 8.5-only features). Backup of the old ini: `php.ini.bak-2026-10-31` in PHP's folder.
 - Delete `/var/www/my_webapp__2/www.orig` on the server when happy (holds the old default page and server-check.php).
 - `tools/index.html` (My Webapp's default page) can be deleted from the repo.

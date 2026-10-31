@@ -53,3 +53,9 @@ Record each decision with the date, what was chosen, and why. Newest at the top.
 - Login: use YunoHost's single sign-on, or the app's own login.
 - Backups: include the SQLite DB in YunoHost backups and/or an export button.
 **Revisit if:** the home server is often unreachable from school, or school Wi-Fi turns out to be unreliable. In that case, consider adding offline support (PWA cache + sync).
+
+## Interface colours (2026-10-31)
+Palette chosen by me: Imperial Blue #03256C (top bar), Egyptian Blue #14338F, Persian Blue #2541B2 (default accent), Ocean Deep #1768AC, Sky Surge #06BEE1 (highlight: current-page underline, top-bar edge), White. Light mode uses blue-tinted neutrals; dark mode is navy-based. Tokens live at the top of `www/assets/style.css`; the palette colours are the accent presets in Settings. Class colours come from a fixed bank of 14 pastels tuned to the blue scheme (`CLASS_COLOURS`, migration 6); no free colour picker for classes, so everything stays on-scheme. Settings only ticks which bank colours are offered.
+
+## Site palettes (2026-10-31)
+The free accent picker was replaced by four whole-site palettes: Blue (my original), Green, Purple, Red. Each has the same six roles as the blue one (bar, deep, accent, second, highlight, white) plus tinted light/dark neutrals. All colour values live in `www/assets/style.css` as `--p-*` variables under `[data-palette="…"]`; PHP only stores the palette name (`setting.palette`, list in `PALETTES`). To add a palette: one CSS block + one entry in `PALETTES`.

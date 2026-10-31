@@ -10,16 +10,16 @@
             <label><input type="radio" name="theme" value="<?= e($value) ?>" <?= $theme === $value ? 'checked' : '' ?>> <?= e($label) ?></label>
         <?php endforeach ?>
     </fieldset>
-    <label class="inline-field">
-        Accent colour
-        <input type="color" name="accent" value="<?= e($accent) ?>" list="accent-presets">
-        <span class="muted small">Used for links, buttons and the menu.</span>
-    </label>
-    <datalist id="accent-presets">
-        <?php foreach (['#2f6f5e', '#2b5fad', '#6b4fa3', '#b4533b', '#a0306a', '#3d7a2a', '#4a5560'] as $preset): ?>
-            <option value="<?= $preset ?>"></option>
+    <fieldset class="choices">
+        <legend>Palette</legend>
+        <?php foreach (PALETTES as $value => $label): ?>
+            <label class="palette-choice">
+                <input type="radio" name="palette" value="<?= e($value) ?>" <?= $palette === $value ? 'checked' : '' ?>>
+                <span class="palette-strip" data-palette="<?= e($value) ?>" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></span>
+                <?= e($label) ?>
+            </label>
         <?php endforeach ?>
-    </datalist>
+    </fieldset>
     <div class="buttons">
         <button name="action" value="appearance" class="primary">Save appearance</button>
     </div>
@@ -27,24 +27,22 @@
 
 <form method="post" class="card" id="colours">
     <h2>Class colours</h2>
-    <p class="muted">The colours offered when you add or edit a class. Click a colour to change it. A colour that's in use can't be removed.</p>
+    <p class="muted">Tick the colours to offer when you add or edit a class. A colour that's in use stays ticked.</p>
     <div class="colour-grid">
-        <?php foreach ($colourRows as $c): $n = 'colours[' . e($c['slug']) . ']'; ?>
-            <div class="colour-tile">
-                <input type="color" name="<?= $n ?>[hex]" value="<?= e(valid_hex($c['hex']) ? $c['hex'] : '#dddddd') ?>" aria-label="Colour">
-                <span class="muted small"><?= $c['used'] ? (int) $c['used'] . ' class' . ($c['used'] == 1 ? '' : 'es') : 'Unused' ?></span>
-                <label class="small <?= $c['used'] ? 'muted' : '' ?>">
-                    <input type="checkbox" name="<?= $n ?>[remove]" value="1" <?= !empty($c['remove']) ? 'checked' : '' ?> <?= $c['used'] ? 'disabled' : '' ?>> Remove
-                </label>
-            </div>
+        <?php foreach (CLASS_COLOURS as $slug => $c): $used = (int) ($colourUse[$slug] ?? 0) ?>
+            <label class="colour-tile">
+                <span class="swatch big" style="background: <?= e($c['hex']) ?>"></span>
+                <span>
+                    <input type="checkbox" name="offer[]" value="<?= e($slug) ?>"
+                        <?= $used || in_array($slug, $offered, true) ? 'checked' : '' ?> <?= $used ? 'disabled' : '' ?>>
+                    <?= e($c['name']) ?>
+                </span>
+                <span class="muted small"><?= $used ? $used . ' class' . ($used === 1 ? '' : 'es') : 'Unused' ?></span>
+            </label>
         <?php endforeach ?>
     </div>
     <div class="buttons">
         <button name="action" value="colours" class="primary">Save colours</button>
-        <span class="add-colour">
-            <input type="color" name="new_hex" value="<?= e(valid_hex($newHex) ? $newHex : '#dddddd') ?>" aria-label="New colour">
-            <button name="action" value="add_colour">Add colour</button>
-        </span>
     </div>
 </form>
 

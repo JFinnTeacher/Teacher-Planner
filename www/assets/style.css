@@ -1,14 +1,68 @@
-/* Colours. --accent is set on <html> from Settings → Appearance. */
+/* Colours.
+   Site palettes (Settings → Appearance → Palette). Each has the same six roles: bar (darkest,
+   the top bar), deep, accent (links, buttons), second, highlight (bright edge) and white, plus
+   tinted neutrals for light and dark mode. The chosen palette is data-palette on <html>; the
+   Settings preview strips carry their own data-palette so each shows its colours. */
+[data-palette="blue"], :root:not([data-palette]) {
+    --p-bar: #03256c;       /* Imperial Blue */
+    --p-deep: #14338f;      /* Egyptian Blue */
+    --p-accent: #2541b2;    /* Persian Blue */
+    --p-second: #1768ac;    /* Ocean Deep */
+    --p-highlight: #06bee1; /* Sky Surge */
+    --p-bar-muted: #b9c6ea;
+    --p-bg: #f3f6fc; --p-text: #141c33; --p-muted: #5d6680; --p-line: #d6deee; --p-hover: #e9eef9;
+    --p-dark-bg: #0a1330; --p-dark-card: #111d45; --p-dark-text: #e8ecf6;
+    --p-dark-muted: #9aa6c6; --p-dark-line: #24346b; --p-dark-hover: #1a2858;
+}
+[data-palette="green"] {
+    --p-bar: #0b3d2e;       /* Forest */
+    --p-deep: #14553a;      /* Pine */
+    --p-accent: #1b7a4b;    /* Emerald */
+    --p-second: #2a9d6a;    /* Jade */
+    --p-highlight: #3ddc97; /* Mint */
+    --p-bar-muted: #b5dcc8;
+    --p-bg: #f2f8f4; --p-text: #13261c; --p-muted: #5a6e63; --p-line: #d3e5da; --p-hover: #e6f2ea;
+    --p-dark-bg: #08190f; --p-dark-card: #0f2a1d; --p-dark-text: #e6f2ea;
+    --p-dark-muted: #98b8a6; --p-dark-line: #1f4a34; --p-dark-hover: #163a28;
+}
+[data-palette="purple"] {
+    --p-bar: #2a0f5c;       /* Midnight Violet */
+    --p-deep: #3c1a7a;      /* Royal Purple */
+    --p-accent: #5b2bb5;    /* Violet */
+    --p-second: #7a4fd1;    /* Amethyst */
+    --p-highlight: #c084fc; /* Orchid */
+    --p-bar-muted: #d4c4f0;
+    --p-bg: #f6f3fc; --p-text: #1d1433; --p-muted: #675d80; --p-line: #e0d8f0; --p-hover: #eee8f9;
+    --p-dark-bg: #120a26; --p-dark-card: #1c1238; --p-dark-text: #eee8f8;
+    --p-dark-muted: #ab9fc8; --p-dark-line: #34245e; --p-dark-hover: #271a4a;
+}
+[data-palette="red"] {
+    --p-bar: #5c0a14;       /* Oxblood */
+    --p-deep: #7f1320;      /* Burgundy */
+    --p-accent: #a61b2b;    /* Crimson */
+    --p-second: #c2414b;    /* Brick Rose */
+    --p-highlight: #ff8a7a; /* Coral */
+    --p-bar-muted: #f0c4c8;
+    --p-bg: #fcf4f4; --p-text: #2b1518; --p-muted: #7a5f62; --p-line: #efd8d8; --p-hover: #f9e9e9;
+    --p-dark-bg: #1c0a0d; --p-dark-card: #2c1216; --p-dark-text: #f6e8e9;
+    --p-dark-muted: #c4a0a5; --p-dark-line: #52222a; --p-dark-hover: #3d1a1f;
+}
+
+/* The colours the rest of this file uses, taken from the palette. */
 :root {
     color-scheme: light;
-    --accent: #2f6f5e;
+    --accent: var(--p-accent);
     --link: var(--accent);
-    --bg: #f6f5f2;
+    --bar: var(--p-bar);
+    --bar-text: #ffffff;
+    --bar-muted: var(--p-bar-muted);
+    --highlight: var(--p-highlight);
+    --bg: var(--p-bg);
     --card: #ffffff;
-    --text: #1f2328;
-    --muted: #6b7076;
-    --line: #dedbd4;
-    --hover: #f0eee9;
+    --text: var(--p-text);
+    --muted: var(--p-muted);
+    --line: var(--p-line);
+    --hover: var(--p-hover);
     --ok: #e6f2ec;
     --ok-line: #6fa58c;
     --fail: #f8e8e6;
@@ -20,14 +74,14 @@
 /* Dark mode: chosen in Settings, or "Match Windows" when Windows is dark. */
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --link: color-mix(in srgb, var(--accent), white 40%);
-    --bg: #17191c;
-    --card: #212428;
-    --text: #e6e6e6;
-    --muted: #9aa0a6;
-    --line: #363b41;
-    --hover: #2a2e33;
-    --ok: #1d3a2d;
+    --link: color-mix(in srgb, var(--accent), white 45%);
+    --bg: var(--p-dark-bg);
+    --card: var(--p-dark-card);
+    --text: var(--p-dark-text);
+    --muted: var(--p-dark-muted);
+    --line: var(--p-dark-line);
+    --hover: var(--p-dark-hover);
+    --ok: #12352e;
     --ok-line: #3f7a5f;
     --fail: #3d2421;
     --fail-line: #9a5a52;
@@ -37,14 +91,14 @@
 @media (prefers-color-scheme: dark) {
     :root[data-theme="auto"] {
         color-scheme: dark;
-        --link: color-mix(in srgb, var(--accent), white 40%);
-        --bg: #17191c;
-        --card: #212428;
-        --text: #e6e6e6;
-        --muted: #9aa0a6;
-        --line: #363b41;
-        --hover: #2a2e33;
-        --ok: #1d3a2d;
+        --link: color-mix(in srgb, var(--accent), white 45%);
+        --bg: var(--p-dark-bg);
+        --card: var(--p-dark-card);
+        --text: var(--p-dark-text);
+        --muted: var(--p-dark-muted);
+        --line: var(--p-dark-line);
+        --hover: var(--p-dark-hover);
+        --ok: #12352e;
         --ok-line: #3f7a5f;
         --fail: #3d2421;
         --fail-line: #9a5a52;
@@ -59,6 +113,7 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
+    accent-color: var(--accent); /* radio buttons and tick boxes */
     font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -70,17 +125,19 @@ a { color: var(--link); }
     align-items: center;
     gap: 1.5rem;
     padding: 0.75rem 1.5rem;
-    background: var(--card);
-    border-bottom: 1px solid var(--line);
+    background: var(--bar);
+    color: var(--bar-text);
+    border-bottom: 3px solid var(--highlight);
 }
-.topbar .brand { font-weight: 600; color: var(--text); text-decoration: none; }
+.topbar .brand { font-weight: 600; color: var(--bar-text); text-decoration: none; }
 .topbar nav { display: flex; align-items: center; gap: 1.25rem; flex: 1; }
-.topbar nav a { text-decoration: none; }
-.topbar nav > a.current, .menu.current > summary { font-weight: 600; border-bottom: 2px solid var(--accent); }
-.topbar .user { color: var(--muted); font-size: 0.9rem; }
+.topbar nav > a, .menu > summary { color: var(--bar-text); text-decoration: none; padding-bottom: 2px; border-bottom: 2px solid transparent; }
+.topbar nav > a:hover, .menu > summary:hover { border-bottom-color: var(--bar-muted); }
+.topbar nav > a.current, .menu.current > summary { font-weight: 600; border-bottom-color: var(--highlight); }
+.topbar .user { color: var(--bar-muted); font-size: 0.9rem; }
 
 .menu { position: relative; }
-.menu > summary { cursor: pointer; color: var(--link); list-style: none; }
+.menu > summary { cursor: pointer; list-style: none; }
 .menu > summary::-webkit-details-marker { display: none; }
 .menu > summary::after { content: " ▾"; font-size: 0.8em; }
 .menu-items {
@@ -97,7 +154,7 @@ a { color: var(--link); }
     border-radius: 6px;
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 }
-.menu-items a { padding: 0.4rem 0.9rem; }
+.menu-items a { padding: 0.4rem 0.9rem; color: var(--link); text-decoration: none; }
 .menu-items a:hover, .menu-items a.current { background: var(--hover); }
 .menu-items a.current { font-weight: 600; }
 
@@ -110,7 +167,7 @@ main > * + * { margin-top: 1.25rem; }
     border-radius: 8px;
     padding: 1.25rem 1.5rem;
 }
-.card h2 { margin-top: 0; }
+.card h2 { margin-top: 0; color: var(--link); }
 
 .muted { color: var(--muted); }
 .small { font-size: 0.85rem; }
@@ -165,11 +222,20 @@ fieldset legend { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.4rem;
 .colour-choice input { position: absolute; opacity: 0; }
 .colour-choice .swatch { width: 2rem; height: 2rem; border-radius: 6px; }
 .colour-choice input:checked + .swatch { outline: 2px solid var(--text); outline-offset: 2px; }
-.colour-choice input:focus-visible + .swatch { outline: 2px dashed var(--accent); outline-offset: 2px; }
+.colour-choice input:focus-visible + .swatch { outline: 2px dashed var(--highlight); outline-offset: 2px; }
 .colour-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 1rem; }
-.colour-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; }
-.colour-tile input[type="color"] { width: 4rem; height: 2.6rem; }
-.add-colour { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; }
+.colour-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; cursor: pointer; }
+/* Settings → Palette: a strip of each palette's six colours */
+.palette-choice { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
+.palette-strip { display: inline-flex; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+.palette-strip span { width: 1.6rem; height: 1.6rem; }
+.palette-strip span:nth-child(1) { background: var(--p-bar); }
+.palette-strip span:nth-child(2) { background: var(--p-deep); }
+.palette-strip span:nth-child(3) { background: var(--p-accent); }
+.palette-strip span:nth-child(4) { background: var(--p-second); }
+.palette-strip span:nth-child(5) { background: var(--p-highlight); }
+.palette-strip span:nth-child(6) { background: #ffffff; }
+.swatch.big { width: 4rem; height: 2.6rem; border-radius: 6px; }
 .inline-field { display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem; }
 .swatch { display: inline-block; width: 1.1rem; height: 1.1rem; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.15); vertical-align: middle; }
 

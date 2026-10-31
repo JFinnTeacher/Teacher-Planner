@@ -7,10 +7,10 @@ $menu = [
     'settings' => 'Settings',
 ];
 $currentPage = $_GET['page'] ?? 'home';
-$accent = setting('accent', DEFAULT_ACCENT);
+$palette = setting('palette', 'blue');
 ?>
 <!doctype html>
-<html lang="en-IE" data-theme="<?= e(setting('theme', 'light')) ?>" style="--accent: <?= e(valid_hex($accent) ? $accent : DEFAULT_ACCENT) ?>">
+<html lang="en-IE" data-theme="<?= e(setting('theme', 'light')) ?>" data-palette="<?= e(isset(PALETTES[$palette]) ? $palette : 'blue') ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

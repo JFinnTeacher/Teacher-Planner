@@ -2,24 +2,11 @@
 
 require ROOT . '/app/deploy.php';
 
-// A short id for a new colour, from its hex ("#99ddcc" → "c99ddcc"), unique among $taken.
-function colour_slug(string $hex, array $taken): string
-{
-    $base = 'c' . ltrim(strtolower($hex), '#');
-    $slug = $base;
-    for ($n = 2; in_array($slug, $taken, true); $n++) {
-        $slug = "$base-$n";
-    }
-    return $slug;
-}
-
 $result = null;
 $errors = [];
-$colourRows = db()->query(
-    'SELECT c.slug, c.name, c.hex, (SELECT COUNT(*) FROM class WHERE class.colour = c.slug) AS used
-     FROM colour c ORDER BY c.sort, c.slug'
-)->fetchAll();
-$newHex = '#dddddd';
+// Classes per colour, and which bank colours are currently offered.
+$colourUse = db()->query('SELECT colour, COUNT(*) FROM class GROUP BY colour')->fetchAll(PDO::FETCH_KEY_PAIR);
+$offered = array_keys(colours());
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_same_origin();
@@ -27,60 +14,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'appearance') {
         $theme = $_POST['theme'] ?? '';
-        $accent = strtolower((string) ($_POST['accent'] ?? ''));
+        $palette = $_POST['palette'] ?? '';
         save_setting('theme', isset(THEMES[$theme]) ? $theme : 'light');
-        save_setting('accent', valid_hex($accent) ? $accent : DEFAULT_ACCENT);
+        save_setting('palette', isset(PALETTES[$palette]) ? $palette : 'blue');
         redirect('settings', ['msg' => 'saved']);
     }
 
-    if ($action === 'colours' || $action === 'add_colour') {
-        $used = array_column($colourRows, 'used', 'slug');
-        $posted = [];
-        foreach ((array) ($_POST['colours'] ?? []) as $slug => $c) {
-            if (isset($used[$slug])) {
-                $c = (array) $c;
-                $posted[] = [
-                    'slug' => (string) $slug,
-                    'hex' => strtolower((string) ($c['hex'] ?? '')),
-                    'used' => $used[$slug],
-                    'remove' => !empty($c['remove']),
-                ];
-            }
-        }
-        $adding = $action === 'add_colour';
-        $newHex = strtolower((string) ($_POST['new_hex'] ?? ''));
+    if ($action === 'colours') {
+        // Ticked colours, plus any a class is using (their box is locked on, so it isn't sent).
+        $ticked = array_map('strval', (array) ($_POST['offer'] ?? []));
+        $chosen = array_values(array_filter(array_keys(CLASS_COLOURS),
+            fn($slug) => in_array($slug, $ticked, true) || !empty($colourUse[$slug])));
 
-        foreach ($posted as $c) {
-            if ($c['remove'] && $c['used']) {
-                $errors[] = "A colour used by {$c['used']} class(es) can't be removed. Change those classes' colour first.";
-            } elseif (!$c['remove'] && !valid_hex($c['hex'])) {
-                $errors[] = 'Pick a colour for every row.';
-            }
-        }
-        if ($adding && !valid_hex($newHex)) {
-            $errors[] = 'Pick the colour to add.';
-        }
-        if (!$adding && !array_filter($posted, fn($c) => !$c['remove'])) {
-            $errors[] = 'Keep at least one colour.';
-        }
-        $errors = array_values(array_unique($errors));
-
-        if (!$errors) {
+        if (!$chosen) {
+            $errors[] = 'Tick at least one colour.';
+            $offered = [];
+        } else {
             $db = db();
             $db->beginTransaction();
-            $update = $db->prepare('UPDATE colour SET hex = ? WHERE slug = ?');
-            $delete = $db->prepare('DELETE FROM colour WHERE slug = ?');
-            foreach ($posted as $c) {
-                $c['remove'] ? $delete->execute([$c['slug']]) : $update->execute([$c['hex'], $c['slug']]);
-            }
-            if ($adding) {
-                $db->prepare('INSERT INTO colour (slug, name, hex, sort) VALUES (?, ?, ?, (SELECT COALESCE(MAX(sort), 0) + 1 FROM colour))')
-                   ->execute([colour_slug($newHex, array_keys($used)), $newHex, $newHex]);
+            $db->exec('DELETE FROM colour');
+            $insert = $db->prepare("INSERT INTO colour (slug, name, hex) VALUES (?, ?, '')");
+            foreach ($chosen as $slug) {
+                $insert->execute([$slug, CLASS_COLOURS[$slug]['name']]);
             }
             $db->commit();
             redirect('settings', ['msg' => 'saved']);
         }
-        $colourRows = $posted; // show what was chosen, with the errors
     }
 
     if ($action === 'check' || $action === 'update') {
@@ -101,9 +60,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 render('settings', [
     'title' => 'Settings',
     'theme' => setting('theme', 'light'),
-    'accent' => setting('accent', DEFAULT_ACCENT),
-    'colourRows' => $colourRows,
-    'newHex' => $newHex,
+    'palette' => setting('palette', 'blue'),
+    'colourUse' => $colourUse,
+    'offered' => $offered,
     'errors' => $errors,
     'version' => current_version(),
     'result' => $result,

@@ -31,7 +31,8 @@ function class_order(string $table = ''): string
 }
 
 const THEMES =['light' => 'Light', 'dark' => 'Dark', 'auto' => 'Match Windows'];
-const DEFAULT_ACCENT = '#2f6f5e';
+// Site palettes (Settings → Appearance). The colours themselves are in www/assets/style.css.
+const PALETTES = ['blue' => 'Blue', 'green' => 'Green', 'purple' => 'Purple', 'red' => 'Red'];
 
 // A saved setting (Settings → Appearance), or $default if it hasn't been set.
 function setting(string $name, string $default = ''): string
@@ -47,24 +48,41 @@ function save_setting(string $name, string $value): void
                    ON CONFLICT(name) DO UPDATE SET value = excluded.value')->execute([$name, $value]);
 }
 
-// The class colour palette (Settings → Class colours): slug => ['name' => …, 'hex' => …].
+// Every colour a class can have: soft tints chosen to sit well with the blue interface,
+// with dark text readable on all of them. Settings → Class colours picks which are offered.
+// Never rename a slug: class.colour stores it.
+const CLASS_COLOURS = [
+    'cornflower' => ['name' => 'Cornflower', 'hex' => '#d4ddfb'],
+    'ice'        => ['name' => 'Ice',        'hex' => '#dae8f6'],
+    'sky'        => ['name' => 'Sky',        'hex' => '#c9eff9'],
+    'aqua'       => ['name' => 'Aqua',       'hex' => '#c6ece6'],
+    'eucalyptus' => ['name' => 'Eucalyptus', 'hex' => '#d0e8dc'],
+    'sage'       => ['name' => 'Sage',       'hex' => '#dce8cf'],
+    'honey'      => ['name' => 'Honey',      'hex' => '#f5e6b3'],
+    'apricot'    => ['name' => 'Apricot',    'hex' => '#f9dac2'],
+    'coral'      => ['name' => 'Coral',      'hex' => '#f6d0c9'],
+    'blush'      => ['name' => 'Blush',      'hex' => '#f4d4dc'],
+    'rosewood'   => ['name' => 'Rosewood',   'hex' => '#eac8da'],
+    'orchid'     => ['name' => 'Orchid',     'hex' => '#e8d3f0'],
+    'lilac'      => ['name' => 'Lilac',      'hex' => '#dcd6f6'],
+    'slate'      => ['name' => 'Slate',      'hex' => '#dae0ea'],
+];
+
+// The class colours offered on the Classes page, in bank order: slug => ['name' => …, 'hex' => …].
 function colours(): array
 {
     static $all = null;
-    $all ??= db()->query('SELECT slug, name, hex FROM colour ORDER BY sort, slug')
-                 ->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+    $all ??= array_intersect_key(CLASS_COLOURS, array_flip(
+        db()->query('SELECT slug FROM colour')->fetchAll(PDO::FETCH_COLUMN)
+    ));
     return $all;
 }
 
 function colour_hex(string $slug): string
 {
-    return colours()[$slug]['hex'] ?? '#dddddd';
+    return CLASS_COLOURS[$slug]['hex'] ?? '#dddddd';
 }
 
-function valid_hex(string $hex): bool
-{
-    return (bool) preg_match('/^#[0-9a-f]{6}$/i', $hex);
-}
 
 // Send the browser to another page after a form is saved, so refreshing doesn't resubmit it.
 function redirect(string $page, array $params = []): never
