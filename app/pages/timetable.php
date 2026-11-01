@@ -1,6 +1,6 @@
 <?php
 
-$periods = db()->query('SELECT * FROM period ORDER BY start_time')->fetchAll();
+$periods = periods();
 $classes = db()->query(
     'SELECT * FROM class WHERE is_temporary = 0 AND archived = 0 ' . class_order()
 )->fetchAll();

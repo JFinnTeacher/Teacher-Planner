@@ -17,9 +17,9 @@ function db(): PDO
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
-        $pdo->exec('PRAGMA foreign_keys = ON');
         $pdo->exec('PRAGMA busy_timeout = 5000');
         migrate($pdo);
+        $pdo->exec('PRAGMA foreign_keys = ON');
     }
     return $pdo;
 }
@@ -153,18 +153,48 @@ function migrations(): array
             INSERT OR IGNORE INTO colour (slug, name, hex) VALUES ('cornflower', 'Cornflower', '');
             UPDATE colour SET hex = '';  -- unused: the hex comes from the bank
             SQL,
+
+        7 => <<<'SQL'
+            -- Students who have left (e.g. after the Leaving Cert). Only a student in no class can be
+            -- archived; they're hidden from the lists, Add existing and import matching until restored.
+            ALTER TABLE student ADD COLUMN archived INTEGER NOT NULL DEFAULT 0;
+            SQL,
     ];
 }
 
+// Runs with foreign keys off (db() turns them on afterwards). With them on, rebuilding a table
+// (create new, copy, DROP old, rename) would cascade-delete every row that points at it,
+// e.g. all class memberships when the student table is rebuilt.
 function migrate(PDO $pdo): void
 {
     $current = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
-    foreach (migrations() as $version => $sql) {
-        if ($version > $current) {
-            $pdo->beginTransaction();
-            $pdo->exec($sql);
-            $pdo->exec('PRAGMA user_version = ' . (int) $version);
-            $pdo->commit();
-        }
+    $pending = array_filter(migrations(), fn($version) => $version > $current, ARRAY_FILTER_USE_KEY);
+    if (!$pending) {
+        return;
     }
+    if ($current > 0) {
+        backup_before_migrating($pdo, $current);
+    }
+    foreach ($pending as $version => $sql) {
+        $pdo->beginTransaction();
+        $pdo->exec($sql);
+        $broken = $pdo->query('PRAGMA foreign_key_check')->fetchAll();
+        if ($broken) {
+            $pdo->rollBack();
+            throw new RuntimeException("Migration $version left rows pointing at missing rows in table {$broken[0]['table']}.");
+        }
+        $pdo->exec('PRAGMA user_version = ' . (int) $version);
+        $pdo->commit();
+    }
+}
+
+// A copy of the database as it was before a schema change, in data/backups/ (git-ignored with data/).
+function backup_before_migrating(PDO $pdo, int $version): void
+{
+    $dir = dirname(DB_FILE) . '/backups';
+    if (!is_dir($dir)) {
+        mkdir($dir, 0700, true);
+    }
+    $file = $dir . '/planner-v' . $version . '-' . date('Y-m-d-His') . '.sqlite';
+    $pdo->prepare('VACUUM INTO ?')->execute([$file]);
 }

@@ -16,7 +16,7 @@ foreach (WEEKDAYS as $d => $name) {
     $days[$d] = $monday->modify("+$d days");
 }
 
-$periods = db()->query('SELECT * FROM period ORDER BY start_time')->fetchAll();
+$periods = periods();
 $slots = timetable_slots();
 
 $cells = [];

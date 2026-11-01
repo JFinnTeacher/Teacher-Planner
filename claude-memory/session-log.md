@@ -9,6 +9,13 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Open questions:**
 -->
 
+## 2026-11-01 (laptop): code review and tidy-up
+**Did:** Reviewed all code before the planner/gradebook. Migrations now run with foreign keys off and check them before committing (with them on, rebuilding a table cascade-deleted every row pointing at it), and save a copy of the database to data/backups/ before any schema change. Added periods() helper, moved school_day() into schedule.php, shared _setup.php partial, prepared statement in classes.php, descriptive CSV upload errors (says what went wrong and what to try: Excel workbook, empty, too big, server limits), dark mode via CSS light-dark() (no duplicated tokens). Removed tools/index.html, Python lines in .gitignore; README features updated.
+Then: student archiving (migration 7, `student.archived`): All students has filters Current / Not in any class / Archived, with Archive / Restore / Delete ticked; only students in no class can be archived; archived ones are hidden from Add existing and import matching. Fixed render() so a page variable called $view can't replace the template.
+Then: menu moved from the top bar to a collapsible left sidebar (☰ in the header; open/closed and folded sections remembered per laptop in localStorage; overlays on narrow windows). Header now holds only the app name, an empty .header-info slot for later, and the user.
+**Next:** Answer the open questions, then cover lessons.
+**Open questions:** all in open-questions.md (new file).
+
 ## 2026-10-31 (second laptop): colours and palettes
 **Did:** Enabled pdo_sqlite etc. in this laptop's php.ini (PHP 8.5.12 here). Applied the blue interface palette; added site palettes Blue / Green / Purple / Red (Settings → Appearance, replaces the free accent picker); class colours now come from a fixed bank of 14 pastels, ticked in Settings (migration 6 moves custom colours to Cornflower).
 **Next:** More design and layout tweaks if wanted, then cover lessons.

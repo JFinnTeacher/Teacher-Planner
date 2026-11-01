@@ -79,7 +79,7 @@ The smallest version I would actually use:
 
 **SQLite tables, not one JSON document.** Schema lives in `app/db.php` as numbered migrations (never edit one that has run; add a new number). GGC stores everything as one JSON blob because it lives in browser storage. On a server, tables make questions like "next lesson for this class" or "who hasn't handed in" simple, keep edits safe when both laptops are in use, and make CSV export easy. JSON is used only inside a field where that's simpler (a lesson's list of links). A JSON backup/export can be added later.
 
-**Built** (migrations 1–6): `period`, `class`, `colour`, `setting`, `student`, `class_student`, `timetable_slot`. **Planned:** `lesson`, `homework`, `homework_result`, `assessment`, `assessment_result`. Results tables must reference `student_id` and cascade on delete.
+**Built** (migrations 1–7): `period`, `class`, `colour`, `setting`, `student`, `class_student`, `timetable_slot`. **Planned:** `lesson`, `homework`, `homework_result`, `assessment`, `assessment_result`. Results tables must reference `student_id` and cascade on delete.
 
 | Table | Key fields | Notes |
 |---|---|---|
@@ -87,7 +87,7 @@ The smallest version I would actually use:
 | `class` | name, subject, year_group, room, tt_code, colour, is_temporary, archived | `is_temporary` = a cover/sub class. `colour` = a `colour.slug`. `year_group` is one of 1st Year, 2nd Year, 3rd Year, TY, 5th Year, 6th Year (`YEAR_GROUPS` in app/bootstrap.php); classes sort in that order. |
 | `colour` | slug, name | Which class colours are offered. The colours themselves are a fixed bank of 14 pastels matched to the blue interface (`CLASS_COLOURS` in app/bootstrap.php); Settings ticks which to offer. A colour in use stays offered. (`hex` / `sort` columns unused since migration 6.) |
 | `setting` | name, value | App settings: `theme` (light / dark / auto) and `palette` (blue / green / purple / red; colours in style.css). An old `accent` row may exist; it's no longer used. |
-| `student` | first_name, last_name, note | **One central list** (decided 2026-10-20): a student can be in several classes and carries over year to year. One note per student. |
+| `student` | first_name, last_name, note, archived | **One central list** (decided 2026-10-20): a student can be in several classes and carries over year to year. One note per student. `archived` = has left the school (e.g. after the LC): only a student in no class can be archived; hidden from lists, Add existing and import matching until restored. |
 | `class_student` | class_id, student_id | Who is in which class. Removing from a class keeps the student; deleting (All students view) removes them everywhere. |
 | `timetable_slot` | weekday (0–4), period_id, class_id, room | Fixed weekly timetable. `room` is per slot (a class can move rooms); `class.room` is the usual room that fills new slots. A double = the same class in back-to-back periods (worked out, not stored). |
 | `lesson` | class_id, date, period_id, title, objectives, homework, hw_due, resources, links (JSON), taught | Rows are only created when a lesson is planned; empty slots are worked out from the timetable. A cover lesson is a lesson for a temporary class with no slot. |
@@ -115,8 +115,8 @@ Teacher-Planner/
 │   ├── student_import.php  # paste/CSV parsing and import matching
 │   ├── schedule.php        # timetable on real days: day_blocks() joins doubles (used by Today + Week)
 │   ├── pages/              # one file per page: handles POST, loads data, calls render()
-│   └── views/              # HTML templates; layout.php wraps every page; _errors.php partial
-├── data/                   # planner.sqlite (git-ignored, never committed)
+│   └── views/              # HTML templates; layout.php wraps every page; _errors.php, _setup.php partials
+├── data/                   # planner.sqlite + backups/ (auto copy before each migration); git-ignored, never committed
 ├── docs/server-setup.md    # one-time YunoHost setup (done 2026-10-20)
 ├── tools/server-check.php  # one-off server capability check (not deployed to www)
 └── reference/ggc/export/   # GGC JSON export (reference only; student names scrubbed 2026-10-20)
@@ -174,7 +174,7 @@ _Updated 2026-10-31._ **Alpha in progress: setup is done and live; planning and 
 | Server + deploy | ✅ My Webapp `my_webapp__2`, git clone in `repo/`, read-only deploy key, Update app button (check / pull, cache-busted CSS) |
 | Periods | ✅ Bell schedule (preloaded from GGC), breaks, add / remove |
 | Classes | ✅ Name, subject, year group (drop-down, school order), room, timetable code, colour swatch; can't delete if in timetable or has students |
-| Students | ✅ Central list + class memberships; edit in place; paste / CSV import with preview and name matching; Add existing; All students view |
+| Students | ✅ Central list + class memberships; edit in place; paste / CSV import with preview and name matching; Add existing; All students view with filters (Current / Not in any class / Archived) and archive / restore / delete ticked |
 | Timetable | ✅ Mon–Fri grid, the same every week; doubles = same class in back-to-back periods; room per slot (class has a usual room that fills it in) |
 | Settings | ✅ Light / dark / match Windows, site palette (Blue / Green / Purple / Red), class colours (tick from a fixed bank), app updates |
 | Today (Home) | ✅ GGC-style day planner: each period with its class (colour bar, subject, room), doubles joined, breaks, free periods, current period marked Now; prev / next school day (weekend shows Monday) |
@@ -183,13 +183,13 @@ _Updated 2026-10-31._ **Alpha in progress: setup is done and live; planning and 
 | Lesson planner | ⬜ Not started |
 | Gradebook | ⬜ Not started |
 
-**Known gaps:** no backup/download button yet; no automated tests; HTMX not added yet; `class.archived` unused.
+**Known gaps:** no backup/download button yet (but a copy is saved in data/backups/ before every schema change); no automated tests; HTMX not added yet; `class.archived` unused.
 
 ## 10. Next steps
 
 In order. Each step should leave a working app that can be pushed and deployed.
 
-1. **Design and layout tweaks** (in progress: palettes and class colours done 2026-10-31).
+1. **Design and layout tweaks** (in progress: palettes and class colours done 2026-10-31; left-hand collapsible menu 2026-11-01, header kept free for a title and future info).
 2. **Cover lessons:** add a one-off lesson for a temporary class in a single period on a date, from the week view.
 3. **Lesson planner:** `lesson` table; show each lesson's title on Today (like GGC) and link Today / Week cells to it; plan per slot + date (title, objectives, homework + due date, resources, links); mark taught; bump to the next lesson. **Needs answers first** (see below).
 4. **Gradebook (Homework section):** `homework` + `homework_result`; per-student status in / late / missing / excused, optional mark.
@@ -197,11 +197,8 @@ In order. Each step should leave a working app that can be pushed and deployed.
 6. **Backup:** a "Download backup" button in Settings (the SQLite file); confirm My Webapp is in YunoHost backups.
 7. **Later (from §3):** units / schemes of work, to-do list with marking tasks, calendar (terms, closures, events), CSV / print exports, archiving classes at year end, "move everyone up a year".
 
-**Open questions for me:**
-- **Bump:** when a lesson is bumped, should all later plans for that class shift along by one (like GGC), or only that plan move?
-- **Homework → gradebook:** should filling in homework on a lesson plan automatically create the gradebook Homework entry?
+**Open questions for me:** kept in [claude-memory/open-questions.md](claude-memory/open-questions.md) (bump, homework → gradebook, timetable changes mid-year, time format, archived classes, splitting the All students form). Check it before starting each step.
 
 **Housekeeping:**
 - `php.ini` set up on the second laptop 2026-10-31 (PHP 8.5.12 there; the server is 8.4, so avoid 8.5-only features). Backup of the old ini: `php.ini.bak-2026-10-31` in PHP's folder.
 - Delete `/var/www/my_webapp__2/www.orig` on the server when happy (holds the old default page and server-check.php).
-- `tools/index.html` (My Webapp's default page) can be deleted from the repo.

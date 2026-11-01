@@ -3,6 +3,44 @@
 
 declare(strict_types=1);
 
+const IMPORT_MAX_BYTES = 1_000_000;
+
+// The contents of an uploaded class list, or an error message saying what went wrong and what to try.
+// $file is one entry from $_FILES. Returns ['text' => …] or ['error' => …].
+function read_uploaded_list(array $file): array
+{
+    $name = '“' . ($file['name'] ?? 'the file') . '”';
+    $error = match ($file['error']) {
+        UPLOAD_ERR_OK => null,
+        UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE =>
+            "$name is bigger than the server accepts (its upload limit is " . ini_get('upload_max_filesize') . ').',
+        UPLOAD_ERR_PARTIAL => "Only part of $name arrived; the connection may have dropped. Try again.",
+        UPLOAD_ERR_NO_TMP_DIR => "The server has no temporary folder for uploads, so $name couldn't be received "
+            . '(PHP setting upload_tmp_dir). This is a server setup problem; paste the names instead for now.',
+        UPLOAD_ERR_CANT_WRITE => "The server couldn't store $name while receiving it (its disk may be full, "
+            . 'or PHP can\'t write to its temporary folder).',
+        UPLOAD_ERR_EXTENSION => "A PHP extension on the server blocked the upload of $name.",
+        default => "$name couldn't be uploaded (PHP upload error {$file['error']}).",
+    };
+    if ($error) {
+        return ['error' => $error];
+    }
+    if ($file['size'] > IMPORT_MAX_BYTES) {
+        return ['error' => sprintf('%s is %.1f MB; a class list should be well under 1 MB. Check it\'s the right file.',
+            $name, $file['size'] / 1_000_000)];
+    }
+    $text = file_get_contents($file['tmp_name']);
+    if ($text === false) {
+        return ['error' => "$name arrived but couldn't be read on the server. Try again, or paste the names instead."];
+    }
+    // An .xlsx file is a zip archive, which starts with "PK".
+    if (str_starts_with($text, "PK\x03\x04") || preg_match('/\.xlsx?$/i', $file['name'] ?? '')) {
+        return ['error' => "$name is an Excel workbook, not a CSV. In Excel, use File → Save As → “CSV UTF-8”, "
+            . 'or copy the cells and paste them in the box instead.'];
+    }
+    return ['text' => $text];
+}
+
 // Parse pasted text or CSV content into rows of ['first_name', 'last_name', 'note'].
 // Handles Excel paste (tabs), CSV (commas or semicolons), one name per line, and an optional header row.
 function parse_student_list(string $text): array

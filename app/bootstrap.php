@@ -30,7 +30,13 @@ function class_order(string $table = ''): string
     return "ORDER BY CASE $col$cases ELSE 99 END, $name COLLATE NOCASE";
 }
 
-const THEMES =['light' => 'Light', 'dark' => 'Dark', 'auto' => 'Match Windows'];
+// The bell schedule, in order through the day.
+function periods(): array
+{
+    return db()->query('SELECT * FROM period ORDER BY start_time')->fetchAll();
+}
+
+const THEMES = ['light' => 'Light', 'dark' => 'Dark', 'auto' => 'Match Windows'];
 // Site palettes (Settings → Appearance). The colours themselves are in www/assets/style.css.
 const PALETTES = ['blue' => 'Blue', 'green' => 'Green', 'purple' => 'Purple', 'red' => 'Red'];
 
@@ -134,11 +140,13 @@ function require_same_origin(): void
 }
 
 // Render a page inside the shared layout.
+// The template path is worked out first, so a page variable can't replace it.
 function render(string $view, array $vars = []): void
 {
+    $template = ROOT . '/app/views/' . $view . '.php';
     extract($vars);
     ob_start();
-    require ROOT . '/app/views/' . $view . '.php';
+    require $template;
     $content = ob_get_clean();
     require ROOT . '/app/views/layout.php';
 }

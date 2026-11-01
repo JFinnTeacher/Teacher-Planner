@@ -5,11 +5,5 @@ data/
 *.sqlite3
 exports/
 
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
-
 # Per-device Claude settings (shared memory lives in claude-memory/)
 .claude/settings.local.json

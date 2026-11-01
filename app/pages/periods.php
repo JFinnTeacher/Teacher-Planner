@@ -26,7 +26,7 @@ function period_errors(array $p): array
 }
 
 $errors = [];
-$periods = db()->query('SELECT * FROM period ORDER BY start_time')->fetchAll();
+$periods = periods();
 $new = period_from_post([]);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

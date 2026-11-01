@@ -38,7 +38,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($form['name'] === '') {
             $errors[] = 'Give the class a name.';
         }
-        $stored = $form['id'] ? (string) db()->query('SELECT year_group FROM class WHERE id = ' . (int) $form['id'])->fetchColumn() : '';
+        // A year group from before the drop-down existed is kept until it's changed.
+        $stmt = db()->prepare('SELECT year_group FROM class WHERE id = ?');
+        $stmt->execute([$id]);
+        $stored = (string) $stmt->fetchColumn();
         if (!in_array($form['year_group'], YEAR_GROUPS, true) && $form['year_group'] !== $stored) {
             $form['year_group'] = '';
         }

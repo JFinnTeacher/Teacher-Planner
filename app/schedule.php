@@ -9,6 +9,16 @@ function monday_of(DateTimeImmutable $date): DateTimeImmutable
     return $date->modify('-' . ((int) $date->format('N') - 1) . ' days');
 }
 
+// The nearest school day from $date, stepping $step days at a time (+1 forwards, -1 back).
+// For now that just skips weekends; term dates and closures will be added here later.
+function school_day(DateTimeImmutable $date, int $step): DateTimeImmutable
+{
+    while ((int) $date->format('N') >= 6) {
+        $date = $date->modify("$step days");
+    }
+    return $date;
+}
+
 // $slots[weekday][period_id] = the timetable slot with its class's details.
 function timetable_slots(): array
 {

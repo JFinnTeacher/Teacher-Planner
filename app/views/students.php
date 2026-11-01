@@ -70,25 +70,46 @@
             <span class="muted small"><?= count($students) ?> student<?= count($students) === 1 ? '' : 's' ?></span>
         </h2>
         <?php if ($showAll): ?>
-            <p class="muted small">Everyone in your list. Deleting a student here removes them from every class for good.</p>
+            <nav class="tabs" aria-label="Which students">
+                <?php foreach (STUDENT_VIEWS as $key => $v): ?>
+                    <a href="<?= e(url('students', ['class' => 'all'] + ($key !== 'current' ? ['show' => $key] : []))) ?>"
+                       class="<?= $show === $key ? 'current' : '' ?>"><?= e($v['label']) ?> <span class="muted small"><?= $viewCounts[$key] ?></span></a>
+                <?php endforeach ?>
+            </nav>
+            <p class="muted small">
+                <?php if ($show === 'archived'): ?>
+                    Students who have left. They're hidden from class lists, <em>Add an existing student</em> and import matching until restored.
+                <?php else: ?>
+                    Tick students, then choose what to do. When students leave (e.g. after the Leaving Cert), remove them from their classes,
+                    then archive them from <em>Not in any class</em>. Deleting removes a student from every class for good.
+                <?php endif ?>
+            </p>
         <?php endif ?>
+        <?php if ($students || !$showAll): ?>
         <table class="table">
             <thead>
                 <tr>
+                    <?php if ($showAll): ?>
+                        <th><input type="checkbox" aria-label="Tick all" title="Tick all"
+                                   onchange="this.form.querySelectorAll('[name$=&quot;[remove]&quot;]').forEach(b => b.checked = this.checked)"></th>
+                    <?php endif ?>
                     <th>First name</th><th>Last name</th><th>Note</th>
                     <th><?= $showAll ? 'Classes' : 'Also in' ?></th>
-                    <th><?= $showAll ? 'Delete' : 'Remove' ?></th>
+                    <?php if (!$showAll): ?><th>Remove</th><?php endif ?>
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($students as $s): $n = 'students[' . (int) $s['id'] . ']'; ?>
+                <?php foreach ($students as $s): $n = 'students[' . (int) $s['id'] . ']';
+                    $tick = '<input type="checkbox" name="' . $n . '[remove]" value="1"' . (!empty($s['remove']) ? ' checked' : '')
+                        . ' aria-label="' . ($showAll ? 'Tick ' : 'Remove ') . e(trim($s['first_name'] . ' ' . $s['last_name'])) . '"'
+                        . ($showAll ? '' : ' title="Remove from this class (they stay in your list)"') . '>'; ?>
                     <tr>
+                        <?php if ($showAll): ?><td><?= $tick ?></td><?php endif ?>
                         <td><input name="<?= $n ?>[first_name]" value="<?= e($s['first_name']) ?>" required></td>
                         <td><input name="<?= $n ?>[last_name]" value="<?= e($s['last_name']) ?>"></td>
                         <td class="wide"><input name="<?= $n ?>[note]" value="<?= e($s['note']) ?>"></td>
                         <td class="muted small"><?= $s['classes'] !== '' ? e($s['classes']) : '–' ?></td>
-                        <td><input type="checkbox" name="<?= $n ?>[remove]" value="1" <?= !empty($s['remove']) ? 'checked' : '' ?>
-                                   title="<?= $showAll ? 'Delete this student for good' : 'Remove from this class (they stay in your list)' ?>"></td>
+                        <?php if (!$showAll): ?><td><?= $tick ?></td><?php endif ?>
                     </tr>
                 <?php endforeach ?>
                 <?php if (!$showAll): ?>
@@ -101,13 +122,26 @@
                 <?php endif ?>
             </tbody>
         </table>
+        <?php else: ?>
+            <p class="muted">No students here.</p>
+        <?php endif ?>
         <?php if (!$showAll): ?>
             <p class="muted small">Removing a student only takes them out of this class. They stay in your list (see <em>All students</em>).</p>
         <?php endif ?>
+        <?php if ($students || !$showAll): ?>
         <div class="buttons">
-            <button name="action" value="save" class="primary"
-                <?= $showAll ? 'onclick="return !this.form.querySelector(\'[name$=&quot;[remove]&quot;]:checked\') || confirm(\'Delete the ticked students for good?\')"' : '' ?>>Save students</button>
+            <button name="action" value="save" class="primary">Save <?= $showAll ? 'changes' : 'students' ?></button>
+            <?php if ($showAll && $show === 'archived'): ?>
+                <button name="action" value="restore">Restore ticked</button>
+            <?php elseif ($showAll): ?>
+                <button name="action" value="archive">Archive ticked</button>
+            <?php endif ?>
+            <?php if ($showAll): ?>
+                <button name="action" value="delete" class="danger"
+                        onclick="return confirm('Delete the ticked students for good? This removes them from every class and can\'t be undone.')">Delete ticked for good</button>
+            <?php endif ?>
         </div>
+        <?php endif ?>
     </form>
 
     <?php if (!$showAll && $others): ?>

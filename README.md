@@ -11,10 +11,11 @@ It's a small PHP web app, self-hosted on my YunoHost server, so the same data is
 - **Classes:** name, subject, year group (1st Year … TY … 6th Year), room, timetable code and colour.
 - **Students:** one central list, with students linked to one or more classes so they carry over from year to year. Paste a list from Excel or import a CSV, with a preview before anything is saved. Names you already have are matched, not duplicated, and Irish names with fadas are handled correctly.
 - **Timetable:** a fixed Monday–Friday grid. A double is the same class in back-to-back periods.
-- **Settings:** light, dark or match-Windows mode, an accent colour, an editable class colour palette, and an **Update app** button that pulls the latest version from GitHub.
+- **Today and Week:** the timetable on real dates, with doubles joined, breaks, rooms and the current period marked.
+- **Settings:** light, dark or match-Windows mode, a site palette (blue, green, purple or red), which class colours to offer, and an **Update app** button that pulls the latest version from GitHub.
 
 **Planned for the alpha**
-- A week view of the timetable on real dates, with one-off cover lessons.
+- One-off cover lessons for a temporary class.
 - A lesson planner: title, objectives, homework and due date, resources and links. Mark lessons as taught, or bump them to the next lesson.
 - A gradebook with separate **Homework** (handed in / late / missing) and **Assessment** sections (marks out of N, or JC descriptors for CBAs).
 
@@ -38,7 +39,7 @@ Up-to-date status and next steps are in [CLAUDE.md §9–§10](CLAUDE.md#9-curre
    ```
 4. Open http://localhost:8000.
 
-The database (`data/planner.sqlite`) is created automatically on first use, with the bell schedule preloaded. Schema changes are applied automatically too.
+The database (`data/planner.sqlite`) is created automatically on first use, with the bell schedule preloaded. Schema changes are applied automatically too, after a copy of the database is saved in `data/backups/`.
 
 ## Deploying
 
