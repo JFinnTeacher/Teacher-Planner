@@ -11,6 +11,15 @@ Record each decision with the date, what was chosen, and why. Newest at the top.
 -->
 
 
+## 2026-11-20: Stay on the YunoHost server; OneDrive for backups only
+**Decision:** Keep the current setup (PHP + SQLite on the YunoHost server) as the one place the data lives. No rewrite as a desktop app. Later: add offline *viewing* (a service worker that shows the last-seen pages when the server can't be reached). OneDrive gets a one-way daily copy of the database as a backup, never a live copy.
+**Options considered:**
+- Run the app only on the work laptop (`start.bat`), where I use it most. Simpler and works offline, but I'd lose the occasional evening use at home.
+- Offline editing with sync later (like GGC): queued edits are fiddly here because the server builds every page; full offline means rewriting the app in JavaScript.
+- Database in OneDrive / Google Drive, run locally on each laptop: file sync can create conflicting copies or a damaged SQLite file, and the work laptop's school OneDrive is a different account from my personal one.
+**Why:** I mostly use the work laptop but still sometimes plan at home. The server already gives one copy of the data that every device can reach, with no conflicts. Student names only, so GDPR isn't a strong reason to move the data.
+**Revisit if:** the server is often unreachable at school (then consider queued edits for quick actions like homework ticks), or I stop using it at home (then running it on the work laptop only is simpler).
+
 ## 2026-10-20: No real student names in the repo, including history
 **Decision:** The GGC export's student names were replaced with made-up ones, and git history was rewritten (filter-branch + force-push) so no commit contains them.
 **Why:** Security: the repo syncs to GitHub, the server and other laptops. Real student data belongs only in the server database (`data/`, git-ignored).

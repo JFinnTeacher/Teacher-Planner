@@ -194,8 +194,9 @@ In order. Each step should leave a working app that can be pushed and deployed.
 3. **Lesson planner:** `lesson` table; show each lesson's title on Today (like GGC) and link Today / Week cells to it; plan per slot + date (title, objectives, homework + due date, resources, links); mark taught; bump to the next lesson. **Needs answers first** (see below).
 4. **Gradebook (Homework section):** `homework` + `homework_result`; per-student status in / late / missing / excused, optional mark.
 5. **Gradebook (Assessment section):** `assessment` + `assessment_result`; marks out of N or JC descriptors (CBAs); optional weighting; totals.
-6. **Backup:** a "Download backup" button in Settings (the SQLite file); confirm My Webapp is in YunoHost backups.
-7. **Later (from §3):** units / schemes of work, to-do list with marking tasks, calendar (terms, closures, events), CSV / print exports, archiving classes at year end, "move everyone up a year".
+6. **Backup:** a "Download backup" button in Settings (the SQLite file); confirm My Webapp is in YunoHost backups; a daily one-way copy of the database to OneDrive (backup only, never edited there; decided 2026-11-20).
+7. **Offline viewing:** a service worker so Today / Week and recently opened pages still show (read-only, with an "Offline" banner) if the server can't be reached. Viewing only, no offline editing (decided 2026-11-20).
+8. **Later (from §3):** units / schemes of work, to-do list with marking tasks, calendar (terms, closures, events), CSV / print exports, archiving classes at year end, "move everyone up a year".
 
 **Open questions for me:** kept in [claude-memory/open-questions.md](claude-memory/open-questions.md) (bump, homework → gradebook, timetable changes mid-year, time format, archived classes, splitting the All students form). Check it before starting each step.
 
