@@ -107,3 +107,6 @@ Palette chosen by me: Imperial Blue #03256C (top bar), Egyptian Blue #14338F, Pe
 
 ## Site palettes (2026-10-31)
 The free accent picker was replaced by four whole-site palettes: Blue (my original), Green, Purple, Red. Each has the same six roles as the blue one (bar, deep, accent, second, highlight, white) plus tinted light/dark neutrals. All colour values live in `www/assets/style.css` as `--p-*` variables under `[data-palette="…"]`; PHP only stores the palette name (`setting.palette`, list in `PALETTES`). To add a palette: one CSS block + one entry in `PALETTES`.
+
+## Summary cards on the marks grids (2026-12-02)
+Projects, Exams and Homework have summary cards above the grid (Average / Highest / Lowest / Not in; Homework: Done / Not done / Average mark / Feedback given), in a compact layout I chose from a screenshot. **CBAs get no summary cards**: the per-descriptor counts under the table are enough, so keep those and don't add cards there.
