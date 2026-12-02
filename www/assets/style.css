@@ -282,14 +282,35 @@ textarea {
 input.mark { width: 5rem; }
 input.mark.bad { border-color: var(--danger); background: var(--fail); }
 input.mark.absent { color: var(--muted); font-weight: 600; }
+/* The element's maximum beside each mark box (Projects, Exams), so marks can be checked at a glance. */
+.mark-cell { white-space: nowrap; }
+.mark-cell .out-of { margin-left: 0.4rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .results tfoot th, .results tfoot td { border-top: 2px solid var(--line); border-bottom: 0; color: var(--muted); font-weight: 500; text-align: left; }
 .results .total, .results .pct { font-variant-numeric: tabular-nums; font-weight: 600; }
 .table.elements { max-width: 32rem; margin-top: 1rem; }
 .table.elements td:first-child input { width: 100%; }
 .results th label { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 500; }
+.results tfoot tr + tr th, .results tfoot tr + tr td { border-top: 0; }  /* several footer rows (CBA counts): one line above */
 
 /* Tabs: a class's record sections, and the filters on All students */
-.tabs { display: flex; gap: 0.25rem; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: 0.75rem; }
-.tabs a { padding: 0.35rem 0.8rem; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.tabs a:hover { background: var(--hover); }
-.tabs a.current { font-weight: 600; border-bottom-color: var(--accent); }
+/* Folder-style: each tab is a box with rounded top corners sitting on the line below. The current
+   one is white (card colour) with an accent strip on top and no bottom edge, so it joins the page. */
+.tabs { display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: flex-end; border-bottom: 1px solid var(--line); margin-bottom: 0.75rem; padding: 0 0.25rem; }
+.tabs a {
+    padding: 0.45rem 1rem;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--hover);
+    border: 1px solid var(--line);
+    border-radius: 10px 10px 0 0;
+    margin-bottom: -1px;            /* sit on top of the line */
+}
+.tabs a:hover { background: var(--card); color: var(--link); }
+.tabs a.current {
+    font-weight: 600;
+    color: var(--link);
+    background: var(--card);
+    border-top: 3px solid var(--accent);
+    border-bottom-color: var(--card);  /* hide the line under the current tab */
+    padding-top: calc(0.45rem - 2px);   /* same height as the others despite the thicker top */
+}

@@ -16,6 +16,21 @@ require __DIR__ . '/db.php';
 
 const YEAR_GROUPS = ['1st Year', '2nd Year', '3rd Year', 'TY', '5th Year', '6th Year'];
 
+// CBAs are Junior Cycle only, so the CBAs tab appears for these year groups and no others.
+const CBA_YEARS = ['1st Year', '2nd Year', '3rd Year'];
+// The four JC descriptors, best first. Never rename a key: cba_result.descriptor stores it.
+const CBA_DESCRIPTORS = [
+    'exceptional' => 'Exceptional',
+    'above'       => 'Above Expectations',
+    'in_line'     => 'In Line with Expectations',
+    'yet_to_meet' => 'Yet to Meet Expectations',
+];
+
+function has_cbas(array $class): bool
+{
+    return in_array($class['year_group'] ?? '', CBA_YEARS, true);
+}
+
 // SQL to sort classes in school order (1st Year … TY … 6th Year), then by name.
 function class_order(string $table = ''): string
 {
@@ -30,9 +45,13 @@ function class_order(string $table = ''): string
 
 // For a class's record pages (?class=ID): all classes (for the picker) and the chosen one.
 // With no valid class, goes to the first class, or Home if there are none.
-function pick_class(string $page): array
+// $allowed (optional) limits which classes the page is for, e.g. has_cbas for the CBAs page.
+function pick_class(string $page, ?callable $allowed = null): array
 {
-    $classes = db()->query('SELECT id, name, colour FROM class ' . class_order())->fetchAll();
+    $classes = db()->query('SELECT id, name, colour, year_group FROM class ' . class_order())->fetchAll();
+    if ($allowed) {
+        $classes = array_values(array_filter($classes, $allowed));
+    }
     $id = (int) ($_GET['class'] ?? 0);
     $class = current(array_filter($classes, fn($c) => $c['id'] === $id)) ?: null;
     if (!$class) {

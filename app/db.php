@@ -238,6 +238,19 @@ function migrations(): array
             ALTER TABLE assessment_mark_new RENAME TO assessment_mark;
             CREATE INDEX assessment_mark_student ON assessment_mark (student_id);
             SQL,
+
+        11 => <<<'SQL'
+            -- The outcome of CBA 1 and CBA 2 for a student in a Junior Cycle class, as a JC descriptor
+            -- (key from CBA_DESCRIPTORS in app/bootstrap.php). No row = not recorded yet.
+            CREATE TABLE cba_result (
+                class_id   INTEGER NOT NULL REFERENCES class(id) ON DELETE CASCADE,
+                student_id INTEGER NOT NULL REFERENCES student(id) ON DELETE CASCADE,
+                cba        INTEGER NOT NULL CHECK (cba IN (1, 2)),
+                descriptor TEXT    NOT NULL CHECK (descriptor IN ('exceptional', 'above', 'in_line', 'yet_to_meet')),
+                PRIMARY KEY (class_id, student_id, cba)
+            );
+            CREATE INDEX cba_result_student ON cba_result (student_id);
+            SQL,
     ];
 }
 

@@ -9,6 +9,11 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Open questions:**
 -->
 
+## 2026-12-02 (laptop): CBAs tab
+**Did:** Added the CBAs tab (app/pages/cbas.php, app/views/cbas.php, migration 11 `cba_result`). A drop-down for CBA 1 and CBA 2 per student (four JC descriptors, blank = not recorded), with a count per descriptor at the bottom. The tab only shows for 1st, 2nd and 3rd Year classes (`CBA_YEARS`, `has_cbas()`); the CBAs class picker only lists those classes. Tested on a scratch copy with fake names.
+**Then:** Tabs restyled as folder tabs (rounded tops, current one highlighted). Projects / Exams marks grid: each mark box shows "/ max" beside it, and Total always shows "x / max" (out of the parts sat if absent for some).
+**Next:** Topics.
+
 ## 2026-12-02 (laptop): direction change to a record keeper
 **Did:** Jim decided to drop the timetable and planner (paper diary instead) and keep a record keeper: classes, class lists, project results, homework completion, exam results with calculations, CBA results, topic completion. Deleted Periods, Timetable, Today, Week pages, app/schedule.php and their styles/helpers. Home is now "My classes" (cards per class, linking to its students). Classes: removed Usual room and Per week, "Timetable code" now "Class code"; deleting a class clears its old timetable rows. Old tables left in the database. Rewrote CLAUDE.md §1, §3–§5, §9–§10; new decision; open questions replaced. Tested on a scratch copy with fake names.
 **Then:** Jim answered projects (mark + total → %), homework (done / not done, optional grade, feedback-given tick) and exams (one or more elements, each with a total; total mark + final %; no JC/LC grades). Projects and exams will share one assessment + elements structure. CLAUDE.md §4, §5, §10 updated.

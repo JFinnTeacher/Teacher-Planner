@@ -92,12 +92,12 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
                             if ($m !== ABSENT && isset($elementTotals[$elId])) $elementTotals[$elId][] = $m;
                         }
                         if ($result && $result['percent'] !== null) $percentages[] = $result['percent'];
-                        // Total: blank until complete; "Absent" if absent for everything; out of the parts sat if absent for some.
+                        // Total: blank until complete; "Absent" if absent for everything; otherwise out of the
+                        // parts sat (the full total, unless absent for some).
                         $totalText = match (true) {
                             $result === null => '',
                             $result['percent'] === null => 'Absent',
-                            $result['absent'] > 0 => fmt_number($result['total']) . ' / ' . fmt_number($result['out_of']),
-                            default => fmt_number($result['total']),
+                            default => fmt_number($result['total']) . ' / ' . fmt_number($result['out_of']),
                         };
                     ?>
                         <tr>
@@ -105,8 +105,8 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
                             <?php foreach ($elements as $elId => $el):
                                 $value = $typedMarks !== null ? $typedMarks[$s['id']][$elId]
                                     : (!isset($saved[$elId]) ? '' : ($saved[$elId] === ABSENT ? ABSENT : fmt_number($saved[$elId]))); ?>
-                                <td><input name="m[<?= (int) $s['id'] ?>][<?= (int) $elId ?>]" value="<?= e($value) ?>" class="mark<?= is_absent_text($value) ? ' absent' : '' ?>"
-                                           data-max="<?= e(fmt_number((float) $el['out_of'])) ?>" aria-label="<?= e($el['name']) ?> mark for <?= e($s['first_name'] . ' ' . $s['last_name']) ?>"></td>
+                                <td class="mark-cell"><input name="m[<?= (int) $s['id'] ?>][<?= (int) $elId ?>]" value="<?= e($value) ?>" class="mark<?= is_absent_text($value) ? ' absent' : '' ?>"
+                                           data-max="<?= e(fmt_number((float) $el['out_of'])) ?>" aria-label="<?= e($el['name']) ?> mark for <?= e($s['first_name'] . ' ' . $s['last_name']) ?>, out of <?= e(fmt_number((float) $el['out_of'])) ?>"><span class="out-of" aria-hidden="true">/ <?= e(fmt_number((float) $el['out_of'])) ?></span></td>
                             <?php endforeach ?>
                             <?php if (count($elements) > 1): ?><td class="total"><?= e($totalText) ?></td><?php endif ?>
                             <td class="pct"><?= $result === null ? '' : ($result['percent'] === null ? 'Absent' : round($result['percent']) . '%') ?></td>
@@ -163,7 +163,7 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
                 var totalCell = row.querySelector('.total');
                 if (totalCell) {
                     totalCell.textContent = !complete ? '' : allAbsent ? 'Absent'
-                        : round2(total) + (absent ? ' / ' + round2(outOf) : '');
+                        : round2(total) + ' / ' + round2(outOf);
                 }
                 row.querySelector('.pct').textContent = !complete ? '' : allAbsent ? 'Absent' : Math.round(total / outOf * 100) + '%';
             });
