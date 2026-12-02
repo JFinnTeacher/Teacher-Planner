@@ -1,7 +1,7 @@
 <?php
 // The sections of one class's records. Needs $class (with id) and $tab (the current section's page).
-// More tabs (Topics) are added here as they're built. CBAs only show for Junior Cycle classes.
-$classTabs = ['students' => 'Students', 'homework' => 'Homework', 'projects' => 'Projects', 'exams' => 'Exams'];
+// CBAs only show for Junior Cycle classes.
+$classTabs = ['students' => 'Students', 'topics' => 'Topics', 'homework' => 'Homework', 'projects' => 'Projects', 'exams' => 'Exams'];
 if (has_cbas($class)) {
     $classTabs['cbas'] = 'CBAs';
 }

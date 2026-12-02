@@ -281,6 +281,32 @@ function migrations(): array
             );
             CREATE INDEX assessment_feedback_student ON assessment_feedback (student_id);
             SQL,
+        15 => <<<'SQL'
+            -- Topics: named master lists (e.g. "JC Engineering") of topics and their sub-topics.
+            -- Each class chooses the list it follows (class.topic_list_id) and ticks off what it has
+            -- covered, with the date (topic_done). Ticks are kept by topic, so switching a class to
+            -- another list and back loses nothing.
+            CREATE TABLE topic_list (
+                id   INTEGER PRIMARY KEY,
+                name TEXT NOT NULL
+            );
+            CREATE TABLE topic (
+                id        INTEGER PRIMARY KEY,
+                list_id   INTEGER NOT NULL REFERENCES topic_list(id) ON DELETE CASCADE,
+                parent_id INTEGER REFERENCES topic(id) ON DELETE CASCADE,  -- NULL = a topic, else a sub-topic
+                title     TEXT NOT NULL,
+                sort      INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE INDEX topic_list_order ON topic (list_id, sort);
+            ALTER TABLE class ADD COLUMN topic_list_id INTEGER REFERENCES topic_list(id) ON DELETE SET NULL;
+            CREATE TABLE topic_done (
+                class_id  INTEGER NOT NULL REFERENCES class(id) ON DELETE CASCADE,
+                topic_id  INTEGER NOT NULL REFERENCES topic(id) ON DELETE CASCADE,
+                done_date TEXT NOT NULL,  -- 'YYYY-MM-DD'
+                PRIMARY KEY (class_id, topic_id)
+            );
+            CREATE INDEX topic_done_topic ON topic_done (topic_id);
+            SQL,
     ];
 }
 

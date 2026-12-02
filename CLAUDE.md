@@ -55,7 +55,7 @@ Full notes: [claude-memory/features-additio.md](claude-memory/features-additio.m
 | Classroom projects | A total per element; a mark per student; percentage worked out; feedback-given tick per student | Yes | MVP (built) |
 | Exams | One or more elements (e.g. Practical, Written) set up with their marks; a mark per student per element; total and percentage worked out (no grade bands) | Yes | MVP (built) |
 | CBAs | The outcome of CBA 1 and CBA 2 per student as a JC descriptor (Exceptional / Above Expectations / In Line with Expectations / Yet to Meet Expectations). Only for 1st–3rd Year classes. LC coursework not recorded | Yes | MVP (built) |
-| Topic completion | A master list per subject (topics and sub-topics), applied to classes; progress recorded per class | Yes | MVP |
+| Topic completion | Named master lists (topics and sub-topics), one chosen per class; progress ticked per class with the date | Yes | MVP (built) |
 | Reports / export | Export class lists and results to CSV/Excel | Maybe | Later |
 | Timetable / weekly view, lesson planner, cover lessons | **Dropped 2026-12-02** (paper diary instead) | No | |
 | Schemes of work, to-do list, calendar | Dropped with the planner | No | |
@@ -70,7 +70,7 @@ Full notes: [claude-memory/features-additio.md](claude-memory/features-additio.m
    - **Projects (built):** a total for the project and a mark per student; the percentage is worked out.
    - **Exams (built):** one or more elements (e.g. Practical, Written), each with its own total; a mark per student per element; the total mark and final percentage are worked out (no JC / LC grade bands).
    - **CBAs (built):** the outcome of CBA 1 and CBA 2 per student (JC descriptor). Tab shown for 1st, 2nd and 3rd Year classes only. No LC coursework.
-   - **Topics:** a master list per subject (topics + sub-topics), applied to a class; tick progress for that class.
+   - **Topics (built):** named master lists (topics + sub-topics), pasted as an indented list; each class chooses one; tick progress for that class with the date.
 
 All decided 2026-12-02: see [claude-memory/open-questions.md](claude-memory/open-questions.md).
 
@@ -80,7 +80,7 @@ All decided 2026-12-02: see [claude-memory/open-questions.md](claude-memory/open
 
 **SQLite tables, not one JSON document.** Schema lives in `app/db.php` as numbered migrations (never edit one that has run; add a new number). Tables make questions like "who hasn't handed in" simple, keep edits safe when both laptops are in use, and make CSV export easy.
 
-**Built** (migrations 1–14): `class`, `colour`, `setting`, `student`, `class_student`, `homework`, `homework_result`, `assessment`, `assessment_element`, `assessment_mark`, `assessment_feedback`, `cba_result`, `class_note`. Migration 8 dropped the planner's `period` and `timetable_slot` tables and `class.room` / `class.is_temporary`. Results tables reference `student_id` and cascade on delete.
+**Built** (migrations 1–15): `class`, `colour`, `setting`, `student`, `class_student`, `homework`, `homework_result`, `assessment`, `assessment_element`, `assessment_mark`, `assessment_feedback`, `cba_result`, `class_note`, `topic_list`, `topic`, `topic_done`. Migration 8 dropped the planner's `period` and `timetable_slot` tables and `class.room` / `class.is_temporary`. Results tables reference `student_id` and cascade on delete.
 
 | Table | Key fields | Notes |
 |---|---|---|
@@ -97,13 +97,10 @@ All decided 2026-12-02: see [claude-memory/open-questions.md](claude-memory/open
 | `assessment_feedback` | assessment_id, student_id | Feedback given on a project (migration 14). A row = given; no row = not yet. Projects only (`'feedback' => true` in `ASSESSMENT_KINDS`). Saved with the marks; only current class members are touched. |
 | `cba_result` | class_id, student_id, cba (1 / 2), descriptor | descriptor = a key of `CBA_DESCRIPTORS` (exceptional / above / in_line / yet_to_meet). No row = not recorded. Only for classes in `CBA_YEARS` (1st–3rd Year; `has_cbas()`). Page: `cbas`. |
 | `class_note` | class_id, student_id, note, updated ('YYYY-MM-DD') | A note about a student for one class (Notes tab), separate from the general `student.note`. Only changed notes are saved (keeps the date); emptied = row deleted. Kept if the student leaves the class. Page: `notes`. |
-
-**Planned:**
-
-| Table | Key fields | Notes |
-|---|---|---|
-| `topic` | subject, parent_id (NULL = topic, else sub-topic), title, sort | The master list per subject. |
-| `class_topic` | class_id, topic_id, done_date | Topics applied to a class, and when each was covered. |
+| `topic_list` | name | A named master list (e.g. "JC Engineering"), made in Setup → Topics (page `topic-lists`). Deleting it cascades its topics and ticks; classes following it go back to none. |
+| `topic` | list_id, parent_id (NULL = topic, else sub-topic), title, sort | Edited as text (a line per topic, sub-topics indented); saving matches lines to saved topics by title at the same level, so reordering keeps ticks; renaming / removing a ticked one asks first (`app/topics.php`). One running `sort` for the whole list. |
+| `class.topic_list_id` | → topic_list (SET NULL) | The list a class follows, chosen on its Topics tab (migration 15). |
+| `topic_done` | class_id, topic_id, done_date | A sub-topic (or a topic with no sub-topics) covered by a class, and when. No row = not yet. A topic is done when all its sub-topics are (worked out). Page: `topics`. |
 
 ## 6. Project structure
 
@@ -123,6 +120,7 @@ Teacher-Planner/
 │   ├── deploy.php          # git helpers for the Update app button
 │   ├── student_import.php  # paste/CSV parsing and import matching
 │   ├── assessments.php     # projects + exams: shared logic (pages/projects.php, pages/exams.php set the kind)
+│   ├── topics.php          # topic lists: parse the indented text, save it keeping ticks (pages/topic-lists.php, pages/topics.php)
 │   ├── pages/              # one file per page: handles POST, loads data, calls render()
 │   └── views/              # HTML templates; layout.php wraps every page; partials _errors.php, _class_tabs.php (a class's record tabs), _assessment_setup.php
 ├── data/                   # planner.sqlite + backups/ (auto copy before each migration); git-ignored, never committed
@@ -175,7 +173,7 @@ If the app ever needs the MySQL password, it goes in a git-ignored config file o
 
 ## 9. Current status
 
-_Updated 2026-12-02._ **Record keeper (Teacher Records). Setup, Homework, Projects, Exams and CBAs built; topics not started.**
+_Updated 2026-12-02._ **Record keeper (Teacher Records). Setup, Homework, Projects, Exams, CBAs and Topics built: the MVP is complete.**
 
 **Live** at https://bawnaree.nohost.me (YunoHost SSO), deployed from `main` via **Update app**. Settings → Live version shows what the server is running.
 
@@ -186,13 +184,13 @@ _Updated 2026-12-02._ **Record keeper (Teacher Records). Setup, Homework, Projec
 | Students | ✅ Central list + class memberships; edit in place; paste / CSV import with preview and name matching; Add existing; All students view with filters (Current / Not in any class / Archived) and archive / restore / delete ticked |
 | Settings | ✅ Light / dark / match Windows, site palette (Blue / Green / Purple / Red), class colours (tick from a fixed bank), app updates |
 | Home | ✅ Today widget (day, date, live time) at the top; Homework to check (due today or earlier, no done tick / mark / feedback tick yet (blank saved rows don't count), oldest first, links to the homework) plus a Coming up list of homework not due yet; My classes: a card per class, opening its records |
-| Class tabs | ✅ Students · Homework · Projects · Exams · CBAs · Notes (CBAs for 1st–3rd Year only; `_class_tabs.php`) |
+| Class tabs | ✅ Students · Topics · Homework · Projects · Exams · CBAs · Notes (CBAs for 1st–3rd Year only; `_class_tabs.php`) |
 | Autosave | ✅ Homework results, project / exam marks, CBAs and Notes save each student's row as it changes (`www/assets/autosave.js`); status line under the grid; warns before leaving with unsaved changes. Set-up forms keep their buttons |
 | Notes | ✅ A note per student for this class, with the date last changed; general note shown in grey for context |
 | Homework | ✅ List per class (set / due, done count, feedback count, average mark); per piece: done tick, mark / 10, feedback-given tick, tick-whole-column boxes; edit / delete |
 | Projects + Exams | ✅ List per class (date, out of, fully marked count, class average %); set-up with any number of elements; summary cards (Average / Highest / Lowest / Not in, worked out as you type; Homework has Done / Not done / Average mark / Feedback); compact marks grid with live total and % bar, A = absent (left out of total and %), class averages; edit elements / delete. Projects also have a Feedback given tick per student (tick-all box, count on the list) |
 | CBAs | ✅ CBA 1 and CBA 2 descriptor drop-downs per student, count per descriptor; 1st–3rd Year classes only |
-| Topics | ⬜ Not started; design decided |
+| Topics | ✅ Setup → Topics: named master lists edited as an indented text box (paste a whole syllabus); keeps ticks when reordered, asks before removing ticked ones. Class Topics tab: choose the list, tick each sub-topic with the date (today by default, autosaves), progress bar, a count per topic |
 | Timetable / planner | 🗑 Removed 2026-12-02; tables dropped in migration 8 |
 
 **Known gaps:** no backup/download button yet (but a copy is saved in data/backups/ before every schema change); no automated tests; HTMX not added yet; `class.archived` unused; no overview grid of all homework per student yet.
@@ -201,10 +199,9 @@ _Updated 2026-12-02._ **Record keeper (Teacher Records). Setup, Homework, Projec
 
 In order. Each step should leave a working app that can be pushed and deployed.
 
-1. **Topics:** master lists per subject (Setup → Topics, topics + sub-topics); apply one to a class; tick progress per class with the date covered (a topic is done when all its sub-topics are).
-2. **Homework overview:** a grid of every piece for a class (students × homework), if wanted.
-3. **Backup:** a "Download backup" button in Settings (the SQLite file); confirm My Webapp is in YunoHost backups; a daily one-way copy to OneDrive (decided 2026-11-20).
-4. **Later:** CSV / Excel export of results, a student's record across all their classes, archiving classes at year end, "move everyone up a year". Offline viewing (decided 2026-11-20) is less useful without a daily planner; revisit.
+1. **Homework overview:** a grid of every piece for a class (students × homework), if wanted.
+2. **Backup** (deferred 2026-12-02 until the app is in real use): a "Download backup" button in Settings (the SQLite file); confirm My Webapp is in YunoHost backups; a daily one-way copy to OneDrive (decided 2026-11-20).
+3. **Later:** CSV / Excel export of results, a student's record across all their classes, archiving classes at year end, "move everyone up a year". Offline viewing (decided 2026-11-20) is less useful without a daily planner; revisit.
 
 **Open questions for me:** kept in [claude-memory/open-questions.md](claude-memory/open-questions.md). Check it before starting each step.
 

@@ -351,6 +351,19 @@ tr.unsaved td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
 .table.notes td:first-child { width: 30%; }
 .table.notes textarea { width: 100%; min-height: 2.6rem; resize: vertical; field-sizing: content; }
 
+/* Topics: the master list's edit box (Setup → Topics), and a class's Topics tab */
+.topic-text-label { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 1rem; color: var(--muted); font-size: 0.9rem; }
+textarea.topic-text { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.9rem; color: var(--text); tab-size: 4; }
+.topic-list-picker { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.topic-list-picker label { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); }
+.topic-progress { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.5rem; font-size: 1.05rem; }
+.topic-progress .bar { width: 12rem; height: 8px; margin: 0; }
+.topics tr.topic-head th { padding-top: 0.9rem; background: transparent; font-weight: 600; text-align: left; }
+.topics tr.topic-sub td:first-child { padding-left: 1.75rem; }
+.topics input[type="date"] { padding: 0.2rem 0.4rem; }
+.topic-count { margin-left: 0.5rem; font-size: 0.8rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.topic-count.complete { color: var(--ok-line); }
+
 /* Classes page: drag rows into my own order */
 #class-order tr[draggable] { cursor: grab; }
 #class-order .drag-handle { color: var(--muted); font-size: 1.1rem; width: 1.5rem; user-select: none; }

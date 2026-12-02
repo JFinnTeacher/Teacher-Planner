@@ -110,3 +110,9 @@ The free accent picker was replaced by four whole-site palettes: Blue (my origin
 
 ## Summary cards on the marks grids (2026-12-02)
 Projects, Exams and Homework have summary cards above the grid (Average / Highest / Lowest / Not in; Homework: Done / Not done / Average mark / Feedback given), in a compact layout I chose from a screenshot. **CBAs get no summary cards**: the per-descriptor counts under the table are enough, so keep those and don't add cards there.
+
+## Topics design details (2026-12-02)
+- **Master lists are named, and chosen per class** (not matched by subject): e.g. "JC Engineering" and "LC Engineering" can both exist, and each class's Topics tab picks which list it follows.
+- **Entering a list:** paste or type it in one box, a line per topic with its sub-topics indented (or starting with "-") underneath; edit, reorder or delete afterwards.
+- **Recording:** tick a sub-topic (or a topic with no sub-topics) when covered, with the date filled in as today and changeable. A topic is done when all its sub-topics are, shown as a count (e.g. 3 / 5). Progress is per class.
+- **Backup button deferred** until the app is in real use (not in production yet).

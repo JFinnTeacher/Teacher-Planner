@@ -2,7 +2,7 @@
 // Menu (left sidebar): a page => label, or a group name => [page => label] shown as a section that folds up.
 $menu = [
     'home' => 'My classes',
-    'Setup' => ['classes' => 'Classes', 'students' => 'Students'],
+    'Setup' => ['classes' => 'Classes', 'students' => 'Students', 'topic-lists' => 'Topics'],
     'settings' => 'Settings',
 ];
 $currentPage = $_GET['page'] ?? 'home';
