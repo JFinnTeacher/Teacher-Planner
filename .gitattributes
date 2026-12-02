@@ -1,2 +1,6 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Auto detect text files, store them with LF, and keep LF on disk on every device too.
+# Without eol=lf, Git for Windows (core.autocrlf=true) warns "LF will be replaced by CRLF" on every commit.
+* text=auto eol=lf
+
+# Windows batch files need CRLF to run reliably.
+*.bat text eol=crlf
