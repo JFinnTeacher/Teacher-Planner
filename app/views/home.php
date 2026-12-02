@@ -28,27 +28,38 @@
         <h2 id="to-check-heading">Homework to check <?php if ($toCheck): ?><span class="count"><?= count($toCheck) ?></span><?php endif ?></h2>
         <?php if (!$toCheck): ?>
             <p class="muted">All caught up: nothing due is waiting to be checked.</p>
-        <?php else: ?>
+        <?php endif ?>
+        <?php
+        // One table per group. $days is negative for past dates, positive for future ones.
+        $homeworkTable = function (array $list) { ?>
             <table class="table">
                 <thead>
                     <tr><th>Homework</th><th>Class</th><th>Due</th></tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($toCheck as $h):
-                        $due = $h['due_date'] !== '' ? $h['due_date'] : $h['set_date'];
-                        $daysAgo = (int) (new DateTimeImmutable('today'))->diff(new DateTimeImmutable($due))->days;
-                        $when = match (true) { $daysAgo === 0 => 'today', $daysAgo === 1 => 'yesterday', default => "$daysAgo days ago" }; ?>
+                    <?php foreach ($list as $h):
+                        $diff = (new DateTimeImmutable('today'))->diff(new DateTimeImmutable($h['due']));
+                        $days = $diff->invert ? -$diff->days : $diff->days;
+                        $when = match (true) {
+                            $days === 0 => 'today', $days === -1 => 'yesterday', $days === 1 => 'tomorrow',
+                            $days < 0 => -$days . ' days ago', default => "in $days days",
+                        }; ?>
                         <tr>
                             <td><a href="<?= e(url('homework', ['class' => $h['class_id'], 'hw' => $h['id']])) ?>"><?= e($h['title']) ?></a></td>
                             <td><span class="swatch" style="background: <?= e(colour_hex($h['colour'])) ?>"></span> <?= e($h['class_name']) ?></td>
                             <td>
-                                <?= e(date('D j M', strtotime($due))) ?>
+                                <?= e(date('D j M', strtotime($h['due']))) ?>
                                 <span class="muted small">· <?= $h['due_date'] === '' ? 'set ' : '' ?><?= e($when) ?></span>
                             </td>
                         </tr>
                     <?php endforeach ?>
                 </tbody>
             </table>
+        <?php };
+        if ($toCheck) $homeworkTable($toCheck);
+        if ($comingUp): ?>
+            <h3>Coming up <span class="count"><?= count($comingUp) ?></span></h3>
+            <?php $homeworkTable($comingUp) ?>
         <?php endif ?>
     </section>
 <?php endif ?>

@@ -185,7 +185,7 @@ _Updated 2026-12-02._ **Record keeper (Teacher Records). Setup, Homework, Projec
 | Classes | ✅ Name, subject, year group (drop-down), class code, colour swatch; drag rows into my own order (used everywhere; Back to school order resets); can't delete if it has students |
 | Students | ✅ Central list + class memberships; edit in place; paste / CSV import with preview and name matching; Add existing; All students view with filters (Current / Not in any class / Archived) and archive / restore / delete ticked |
 | Settings | ✅ Light / dark / match Windows, site palette (Blue / Green / Purple / Red), class colours (tick from a fixed bank), app updates |
-| Home | ✅ Today widget (day, date, live time) at the top; Homework to check (due today or earlier, nothing recorded yet, oldest first, links to the homework); My classes: a card per class, opening its records |
+| Home | ✅ Today widget (day, date, live time) at the top; Homework to check (due today or earlier, nothing recorded yet, oldest first, links to the homework) plus a Coming up list of homework not due yet; My classes: a card per class, opening its records |
 | Class tabs | ✅ Students · Homework · Projects · Exams · CBAs · Notes (CBAs for 1st–3rd Year only; `_class_tabs.php`) |
 | Autosave | ✅ Homework results, project / exam marks, CBAs and Notes save each student's row as it changes (`www/assets/autosave.js`); status line under the grid; warns before leaving with unsaved changes. Set-up forms keep their buttons |
 | Notes | ✅ A note per student for this class, with the date last changed; general note shown in grey for context |
