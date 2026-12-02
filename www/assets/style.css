@@ -300,6 +300,36 @@ tr.unsaved td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
 .results th label { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 500; }
 .results tfoot tr + tr th, .results tfoot tr + tr td { border-top: 0; }  /* several footer rows (CBA counts): one line above */
 
+/* Compact results grids: small capitals for headings, tighter rows, right-aligned mark boxes. */
+.results thead th {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    border-bottom: 1px solid var(--muted); white-space: nowrap;
+}
+.results thead th .muted { color: inherit; font-size: inherit; }
+.results tbody td { padding: 0.3rem 0.5rem; }
+.results input.mark {
+    width: 5.5rem; padding: 0.3rem 0.65rem; text-align: right;
+    border-radius: 8px; background: var(--hover); font-variant-numeric: tabular-nums;
+}
+.results input.mark:focus { background: var(--card); }
+/* A row's percentage with a small bar behind it (Projects, Exams) */
+.results .pct { white-space: nowrap; font-weight: normal; }
+.pct-num { display: inline-block; min-width: 3rem; text-align: right; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { display: inline-block; vertical-align: middle; width: 6rem; height: 6px; margin-left: 0.6rem; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+
+/* Summary cards at the top of a results grid (Projects, Exams, Homework) */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.75rem; margin: 0.5rem 0 1rem; }
+.stat {
+    display: flex; flex-direction: column; gap: 0.15rem;
+    padding: 0.8rem 1.1rem; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+.stat-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.stat-value { font-size: 2rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.stat-of { font-size: 1rem; color: var(--muted); }
+.stat-note { font-size: 0.85rem; color: var(--muted); }
+
 /* Home: today's day, date and time, in the menu bar's colour */
 .today-widget {
     display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;

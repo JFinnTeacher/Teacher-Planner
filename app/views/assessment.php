@@ -62,8 +62,57 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
         <p class="muted">There are no students in this class yet. <a href="<?= e(url('students', ['class' => $class['id']])) ?>">Add them on the Students tab.</a></p>
     <?php else: ?>
         <?php $errors = $markErrors; require __DIR__ . '/_errors.php' ?>
+        <?php
+        // Each student's result, worked out once for the summary cards and the rows.
+        $results = [];
+        $elementTotals = array_fill_keys(array_keys($elements), []);
+        $percentages = [];
+        $notIn = 0;
+        $allAbsent = 0;
+        foreach ($students as $s) {
+            $saved = $marks[$s['id']] ?? [];
+            $results[$s['id']] = $result = student_result($elements, $saved);
+            foreach ($saved as $elId => $m) {
+                if ($m !== ABSENT && isset($elementTotals[$elId])) $elementTotals[$elId][] = $m;
+            }
+            match (true) {
+                $result === null => $notIn++,
+                $result['percent'] === null => $allAbsent++,
+                default => $percentages[] = $result['percent'],
+            };
+        }
+        $pct = fn(?float $p) => $p === null ? '–' : round($p) . '%';
+        $feedbackCount = count(array_intersect_key($feedback, array_column($students, null, 'id')));
+        ?>
         <form method="post" class="card table-scroll" data-autosave>
             <h2><?= e($assessment['title']) ?></h2>
+            <?php // The cards are worked out again in the browser as marks are typed (script below). ?>
+            <div class="stats" id="marks-stats">
+                <div class="stat">
+                    <span class="stat-label">Average</span>
+                    <span class="stat-value" data-stat="average"><?= $pct($percentages ? array_sum($percentages) / count($percentages) : null) ?></span>
+                    <span class="stat-note" data-stat="marked"><?= count($percentages) ?> marked</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Highest</span>
+                    <span class="stat-value" data-stat="highest"><?= $pct($percentages ? max($percentages) : null) ?></span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Lowest</span>
+                    <span class="stat-value" data-stat="lowest"><?= $pct($percentages ? min($percentages) : null) ?></span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Not in</span>
+                    <span class="stat-value" data-stat="notin"><?= $notIn ?></span>
+                    <span class="stat-note">without a mark<span data-stat="absent"><?= $allAbsent ? " · $allAbsent absent" : '' ?></span></span>
+                </div>
+                <?php if ($kind['feedback']): ?>
+                    <div class="stat">
+                        <span class="stat-label">Feedback given</span>
+                        <span class="stat-value"><span data-stat="feedback"><?= $feedbackCount ?></span><span class="stat-of"> / <?= count($students) ?></span></span>
+                    </div>
+                <?php endif ?>
+            </div>
             <p class="muted small">
                 <?= $assessment['date'] !== '' ? e($day($assessment['date'])) . ' · ' : '' ?>
                 Out of <?= e(fmt_number((float) $outOf)) ?><?= count($elements) > 1 ? ' (' . e($elementSummary($elements)) . ')' : '' ?>.
@@ -88,15 +137,9 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
                 </thead>
                 <tbody>
                     <?php
-                    $elementTotals = array_fill_keys(array_keys($elements), []);
-                    $percentages = [];
                     foreach ($students as $s):
                         $saved = $marks[$s['id']] ?? [];
-                        $result = student_result($elements, $saved);
-                        foreach ($saved as $elId => $m) {
-                            if ($m !== ABSENT && isset($elementTotals[$elId])) $elementTotals[$elId][] = $m;
-                        }
-                        if ($result && $result['percent'] !== null) $percentages[] = $result['percent'];
+                        $result = $results[$s['id']];
                         // Total: blank until complete; "Absent" if absent for everything; otherwise out of the
                         // parts sat (the full total, unless absent for some).
                         $totalText = match (true) {
@@ -114,7 +157,14 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
                                            data-max="<?= e(fmt_number((float) $el['out_of'])) ?>" aria-label="<?= e($el['name']) ?> mark for <?= e($s['first_name'] . ' ' . $s['last_name']) ?>, out of <?= e(fmt_number((float) $el['out_of'])) ?>"><span class="out-of" aria-hidden="true">/ <?= e(fmt_number((float) $el['out_of'])) ?></span></td>
                             <?php endforeach ?>
                             <?php if (count($elements) > 1): ?><td class="total"><?= e($totalText) ?></td><?php endif ?>
-                            <td class="pct"><?= $result === null ? '' : ($result['percent'] === null ? 'Absent' : round($result['percent']) . '%') ?></td>
+                            <?php // data-pct ('' = not complete, 'absent', or the exact %) feeds the summary cards. ?>
+                            <td class="pct" data-pct="<?= $result === null ? '' : ($result['percent'] === null ? 'absent' : e((string) $result['percent'])) ?>">
+                                <?php if ($result !== null && $result['percent'] === null): ?>
+                                    <span class="pct-num">Absent</span>
+                                <?php elseif ($result !== null): ?>
+                                    <span class="pct-num"><?= round($result['percent']) ?>%</span><span class="bar" aria-hidden="true"><span style="width: <?= min(100, round($result['percent'])) ?>%"></span></span>
+                                <?php endif ?>
+                            </td>
                             <?php if ($kind['feedback']): ?>
                                 <td><input type="checkbox" name="fb[<?= (int) $s['id'] ?>]" value="1" data-col="feedback" <?= isset($feedback[$s['id']]) ? 'checked' : '' ?>
                                            aria-label="Feedback given to <?= e($s['first_name'] . ' ' . $s['last_name']) ?>"></td>
@@ -122,17 +172,18 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
                         </tr>
                     <?php endforeach ?>
                 </tbody>
-                <tfoot id="marks-foot" data-live>
-                    <tr>
-                        <th>Class average</th>
-                        <?php foreach ($elements as $elId => $el): $got = $elementTotals[$elId]; ?>
-                            <td><?= $got ? e(fmt_number(round(array_sum($got) / count($got), 1))) : '' ?></td>
-                        <?php endforeach ?>
-                        <?php if (count($elements) > 1): ?><td></td><?php endif ?>
-                        <td><?= $percentages ? round(array_sum($percentages) / count($percentages)) . '%' : '' ?></td>
-                        <?php if ($kind['feedback']): ?><td><?= count(array_intersect_key($feedback, array_column($students, null, 'id'))) ?> / <?= count($students) ?></td><?php endif ?>
-                    </tr>
-                </tfoot>
+                <?php if (count($elements) > 1): // the class's average % is in the cards; this shows each part's average mark ?>
+                    <tfoot id="marks-foot" data-live>
+                        <tr>
+                            <th>Average mark</th>
+                            <?php foreach ($elements as $elId => $el): $got = $elementTotals[$elId]; ?>
+                                <td><?= $got ? e(fmt_number(round(array_sum($got) / count($got), 1))) : '' ?></td>
+                            <?php endforeach ?>
+                            <td></td><td></td>
+                            <?php if ($kind['feedback']): ?><td></td><?php endif ?>
+                        </tr>
+                    </tfoot>
+                <?php endif ?>
             </table>
             <div class="buttons"><button class="primary">Save<?= $kind['feedback'] ? '' : ' marks' ?></button></div>
         </form>
@@ -184,8 +235,57 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
                     totalCell.textContent = !complete ? '' : allAbsent ? 'Absent'
                         : round2(total) + ' / ' + round2(outOf);
                 }
-                row.querySelector('.pct').textContent = !complete ? '' : allAbsent ? 'Absent' : Math.round(total / outOf * 100) + '%';
+                var cell = row.querySelector('.pct');
+                cell.dataset.pct = !complete ? '' : allAbsent ? 'absent' : String(total / outOf * 100);
+                drawPct(cell);
+                updateStats();
             });
+            table.addEventListener('change', function (event) {
+                if (event.target.dataset.col === 'feedback') updateStats();
+            });
+
+            // A row's percentage, with a bar, from its data-pct (same as the server draws it).
+            function drawPct(cell) {
+                var p = cell.dataset.pct;
+                cell.textContent = '';
+                if (p === '') return;
+                var num = document.createElement('span');
+                num.className = 'pct-num';
+                num.textContent = p === 'absent' ? 'Absent' : Math.round(Number(p)) + '%';
+                cell.append(num);
+                if (p === 'absent') return;
+                var bar = document.createElement('span'), fill = document.createElement('span');
+                bar.className = 'bar';
+                bar.setAttribute('aria-hidden', 'true');
+                fill.style.width = Math.min(100, Math.round(Number(p))) + '%';
+                bar.append(fill);
+                cell.append(bar);
+            }
+
+            // The summary cards above the grid, from every row's percentage and feedback tick.
+            function updateStats() {
+                var stats = document.getElementById('marks-stats');
+                if (!stats) return;
+                var pcts = [], notIn = 0, absent = 0;
+                table.querySelectorAll('tbody .pct').forEach(function (cell) {
+                    var p = cell.dataset.pct;
+                    if (p === '') notIn++;
+                    else if (p === 'absent') absent++;
+                    else pcts.push(Number(p));
+                });
+                var set = function (name, text) {
+                    var el = stats.querySelector('[data-stat="' + name + '"]');
+                    if (el) el.textContent = text;
+                };
+                var pct = function (n) { return pcts.length ? Math.round(n) + '%' : '–'; };
+                set('average', pct(pcts.reduce(function (a, b) { return a + b; }, 0) / pcts.length));
+                set('highest', pct(Math.max.apply(null, pcts)));
+                set('lowest', pct(Math.min.apply(null, pcts)));
+                set('marked', pcts.length + ' marked');
+                set('notin', String(notIn));
+                set('absent', absent ? ' · ' + absent + ' absent' : '');
+                set('feedback', String(table.querySelectorAll('[data-col="feedback"]:checked').length));
+            }
         })();
     </script>
 

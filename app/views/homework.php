@@ -63,8 +63,34 @@ $day = fn(string $d) => $d === '' ? '' : date('D j M', strtotime($d));
     <?php if (!$students): ?>
         <p class="muted">There are no students in this class yet. <a href="<?= e(url('students', ['class' => $class['id']])) ?>">Add them on the Students tab.</a></p>
     <?php else: ?>
+        <?php
+        // Summary cards (worked out again in the browser as ticks and marks change; script below).
+        $rowOf = fn($s) => $results[$s['id']] ?? ['done' => 0, 'mark' => '', 'feedback_given' => 0];
+        $doneCount = count(array_filter($students, fn($s) => $rowOf($s)['done']));
+        $markList = array_values(array_filter(array_map(fn($s) => $rowOf($s)['mark'], $students), fn($m) => $m !== ''));
+        $fbCount = count(array_filter($students, fn($s) => $rowOf($s)['feedback_given']));
+        ?>
         <form method="post" class="card" data-autosave>
             <h2><?= e($hw['title']) ?></h2>
+            <div class="stats" id="homework-stats">
+                <div class="stat">
+                    <span class="stat-label">Done</span>
+                    <span class="stat-value"><span data-stat="done"><?= $doneCount ?></span><span class="stat-of"> / <?= count($students) ?></span></span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Not done</span>
+                    <span class="stat-value" data-stat="notdone"><?= count($students) - $doneCount ?></span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Average mark</span>
+                    <span class="stat-value"><span data-stat="average"><?= $markList ? e(number_format(array_sum(array_map('intval', $markList)) / count($markList), 1)) : '–' ?></span><span class="stat-of"> / <?= HOMEWORK_MARK_MAX ?></span></span>
+                    <span class="stat-note" data-stat="marked"><?= count($markList) ?> marked</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Feedback given</span>
+                    <span class="stat-value"><span data-stat="feedback"><?= $fbCount ?></span><span class="stat-of"> / <?= count($students) ?></span></span>
+                </div>
+            </div>
             <p class="muted small">Set <?= e($day($hw['set_date'])) ?><?= $hw['due_date'] !== '' ? ' · due ' . e($day($hw['due_date'])) : '' ?>. A mark counts as done. <span class="autosave-hint">Changes save as you go.</span></p>
             <input type="hidden" name="action" value="results">
             <table class="table results">
@@ -121,6 +147,28 @@ $day = fn(string $d) => $d === '' ? '' : date('D j M', strtotime($d));
                 if (mark.value !== '') mark.closest('tr').querySelector('[data-col="done"]').checked = true;
             });
         });
+        // Keep the summary cards in step with the grid.
+        (function () {
+            var stats = document.getElementById('homework-stats'), table = document.querySelector('table.results');
+            if (!stats || !table) return;
+            var set = function (name, text) { stats.querySelector('[data-stat="' + name + '"]').textContent = text; };
+            function update() {
+                var rows = table.querySelectorAll('tbody tr'), done = 0, feedback = 0, marks = [];
+                rows.forEach(function (row) {
+                    var mark = row.querySelector('.mark').value.trim();
+                    if (row.querySelector('[data-col="done"]').checked || mark !== '') done++;
+                    if (row.querySelector('[data-col="feedback_given"]').checked) feedback++;
+                    if (mark !== '' && !isNaN(Number(mark))) marks.push(Number(mark));
+                });
+                set('done', String(done));
+                set('notdone', String(rows.length - done));
+                set('average', marks.length ? (marks.reduce(function (a, b) { return a + b; }, 0) / marks.length).toFixed(1) : '–');
+                set('marked', marks.length + ' marked');
+                set('feedback', String(feedback));
+            }
+            table.addEventListener('input', update);
+            table.addEventListener('change', update);
+        })();
     </script>
 
 <?php endif ?>
