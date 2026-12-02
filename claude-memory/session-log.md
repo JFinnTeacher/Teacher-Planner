@@ -12,6 +12,10 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 ## 2026-12-02 (laptop): CBAs tab
 **Did:** Added the CBAs tab (app/pages/cbas.php, app/views/cbas.php, migration 11 `cba_result`). A drop-down for CBA 1 and CBA 2 per student (four JC descriptors, blank = not recorded), with a count per descriptor at the bottom. The tab only shows for 1st, 2nd and 3rd Year classes (`CBA_YEARS`, `has_cbas()`); the CBAs class picker only lists those classes. Tested on a scratch copy with fake names.
 **Then:** Tabs restyled as folder tabs (rounded tops, current one highlighted). Projects / Exams marks grid: each mark box shows "/ max" beside it, and Total always shows "x / max" (out of the parts sat if absent for some).
+**Then:** Classes page: drag rows into my own order (migration 12 `class.sort`), used everywhere classes are listed; new classes go last; Back to school order resets it.
+**Then:** Home: a Today widget at the top (day, date, time; ticks live in the browser).
+**Then:** Notes tab on every class (migration 13 `class_note`): a note per student for that class, with the date it last changed.
+**Then:** Home: Homework to check panel. "Not checked" = due today or earlier (set date if no due date) and no result saved for any current student; classes with no students left out.
 **Next:** Topics.
 
 ## 2026-12-02 (laptop): direction change to a record keeper

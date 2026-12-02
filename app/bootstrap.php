@@ -31,16 +31,16 @@ function has_cbas(array $class): bool
     return in_array($class['year_group'] ?? '', CBA_YEARS, true);
 }
 
-// SQL to sort classes in school order (1st Year … TY … 6th Year), then by name.
+// SQL to sort classes: in the order dragged on the Classes page (class.sort), then school order
+// (1st Year … TY … 6th Year), then by name. With no order dragged, every sort is 0, so it's school order.
 function class_order(string $table = ''): string
 {
-    $col = $table !== '' ? "$table.year_group" : 'year_group';
+    $prefix = $table !== '' ? "$table." : '';
     $cases = '';
     foreach (YEAR_GROUPS as $i => $year) {
         $cases .= " WHEN '$year' THEN $i";
     }
-    $name = $table !== '' ? "$table.name" : 'name';
-    return "ORDER BY CASE $col$cases ELSE 99 END, $name COLLATE NOCASE";
+    return "ORDER BY {$prefix}sort, CASE {$prefix}year_group$cases ELSE 99 END, {$prefix}name COLLATE NOCASE";
 }
 
 // For a class's record pages (?class=ID): all classes (for the picker) and the chosen one.

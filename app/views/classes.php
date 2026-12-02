@@ -1,14 +1,19 @@
 <h1>Classes</h1>
 
 <?php if ($classes): ?>
-    <div class="card">
+    <form method="post" class="card" id="class-order">
+        <p class="muted small">
+            Drag a class up or down to change the order, then Save order. Classes are listed in this order everywhere.
+            <?= $customOrder ? '' : 'For now they\'re in school order (year group, then name).' ?>
+        </p>
         <table class="table">
             <thead>
-                <tr><th></th><th>Name</th><th>Subject</th><th>Year</th><th>Class code</th><th>Students</th><th></th></tr>
+                <tr><th></th><th></th><th>Name</th><th>Subject</th><th>Year</th><th>Class code</th><th>Students</th><th></th></tr>
             </thead>
             <tbody>
                 <?php foreach ($classes as $c): ?>
-                    <tr>
+                    <tr draggable="true">
+                        <td class="drag-handle" title="Drag to reorder" aria-hidden="true">⠿<input type="hidden" name="order[]" value="<?= (int) $c['id'] ?>"></td>
                         <td><span class="swatch" style="background: <?= e(colour_hex($c['colour'])) ?>"></span></td>
                         <td><?= e($c['name']) ?></td>
                         <td><?= e($c['subject']) ?></td>
@@ -20,7 +25,46 @@
                 <?php endforeach ?>
             </tbody>
         </table>
-    </div>
+        <div class="buttons">
+            <button class="primary" name="action" value="order" id="save-order" hidden>Save order</button>
+            <?php if ($customOrder): ?>
+                <button name="action" value="reset_order"
+                        onclick="return confirm('Go back to school order (year group, then name)?')">Back to school order</button>
+            <?php endif ?>
+        </div>
+    </form>
+
+    <script>
+        // Drag rows to reorder. Each row carries a hidden order[] input, so the form sends the ids in
+        // their new order. Save order appears once something has moved.
+        (function () {
+            var tbody = document.querySelector('#class-order tbody');
+            var saveButton = document.getElementById('save-order');
+            var dragging = null;
+            tbody.addEventListener('dragstart', function (event) {
+                dragging = event.target.closest('tr');
+                dragging.classList.add('dragging');
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', '');  // Firefox needs some data to start a drag
+            });
+            tbody.addEventListener('dragover', function (event) {
+                if (!dragging) return;
+                event.preventDefault();
+                var row = event.target.closest('tr');
+                if (!row || row === dragging) return;
+                // Drop above the row when over its top half, below it when over its bottom half.
+                var box = row.getBoundingClientRect();
+                var after = event.clientY > box.top + box.height / 2;
+                tbody.insertBefore(dragging, after ? row.nextSibling : row);
+            });
+            tbody.addEventListener('drop', function (event) { event.preventDefault(); });
+            tbody.addEventListener('dragend', function () {
+                dragging.classList.remove('dragging');
+                dragging = null;
+                saveButton.hidden = false;
+            });
+        })();
+    </script>
 <?php else: ?>
     <p class="muted">No classes yet. Add your first one below.</p>
 <?php endif ?>

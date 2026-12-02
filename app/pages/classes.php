@@ -17,7 +17,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_same_origin();
     $id = (int) ($_POST['id'] ?? 0) ?: null;
 
-    if (($_POST['action'] ?? '') === 'delete' && $id) {
+    if (($_POST['action'] ?? '') === 'order') {
+        // The classes in the order they were dragged into: number them 1, 2, 3 …
+        $ids = array_map('intval', (array) ($_POST['order'] ?? []));
+        $save = db()->prepare('UPDATE class SET sort = ? WHERE id = ?');
+        db()->beginTransaction();
+        foreach (array_values($ids) as $i => $classId) {
+            $save->execute([$i + 1, $classId]);
+        }
+        db()->commit();
+        redirect('classes', ['msg' => 'saved']);
+    } elseif (($_POST['action'] ?? '') === 'reset_order') {
+        db()->exec('UPDATE class SET sort = 0');
+        redirect('classes', ['msg' => 'saved']);
+    } elseif (($_POST['action'] ?? '') === 'delete' && $id) {
         $hasStudents = db()->prepare('SELECT COUNT(*) FROM class_student WHERE class_id = ?');
         $hasStudents->execute([$id]);
         if ($hasStudents->fetchColumn() > 0) {
@@ -51,8 +64,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $set = implode(', ', array_map(fn($f) => "$f = ?", CLASS_FIELDS));
                 db()->prepare("UPDATE class SET $set WHERE id = ?")->execute([...$values, $id]);
             } else {
+                // A new class goes at the end of a dragged order (or stays in school order if there's none).
                 $cols = implode(', ', CLASS_FIELDS);
-                db()->prepare("INSERT INTO class ($cols) VALUES (?, ?, ?, ?, ?)")->execute($values);
+                db()->prepare("INSERT INTO class ($cols, sort) VALUES (?, ?, ?, ?, ?,
+                               (SELECT CASE WHEN MAX(sort) > 0 THEN MAX(sort) + 1 ELSE 0 END FROM class))")->execute($values);
             }
             redirect('classes', ['msg' => 'saved']);
         }
@@ -65,4 +80,7 @@ $classes = db()->query(
      FROM class c ' . class_order('c')
 )->fetchAll();
 
-render('classes', ['title' => 'Classes', 'classes' => $classes, 'form' => $form, 'errors' => $errors]);
+$customOrder = (bool) array_filter($classes, fn($c) => $c['sort'] > 0);
+
+render('classes', ['title' => 'Classes', 'classes' => $classes, 'customOrder' => $customOrder,
+    'form' => $form, 'errors' => $errors]);

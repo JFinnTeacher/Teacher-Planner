@@ -5,6 +5,7 @@ $classTabs = ['students' => 'Students', 'homework' => 'Homework', 'projects' => 
 if (has_cbas($class)) {
     $classTabs['cbas'] = 'CBAs';
 }
+$classTabs['notes'] = 'Notes';
 ?>
 <nav class="tabs" aria-label="<?= e($class['name']) ?> records">
     <?php foreach ($classTabs as $tabPage => $label): ?>

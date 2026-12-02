@@ -80,11 +80,11 @@ All decided 2026-12-02: see [claude-memory/open-questions.md](claude-memory/open
 
 **SQLite tables, not one JSON document.** Schema lives in `app/db.php` as numbered migrations (never edit one that has run; add a new number). Tables make questions like "who hasn't handed in" simple, keep edits safe when both laptops are in use, and make CSV export easy.
 
-**Built** (migrations 1–11): `class`, `colour`, `setting`, `student`, `class_student`, `homework`, `homework_result`, `assessment`, `assessment_element`, `assessment_mark`, `cba_result`. Migration 8 dropped the planner's `period` and `timetable_slot` tables and `class.room` / `class.is_temporary`. Results tables reference `student_id` and cascade on delete.
+**Built** (migrations 1–13): `class`, `colour`, `setting`, `student`, `class_student`, `homework`, `homework_result`, `assessment`, `assessment_element`, `assessment_mark`, `cba_result`, `class_note`. Migration 8 dropped the planner's `period` and `timetable_slot` tables and `class.room` / `class.is_temporary`. Results tables reference `student_id` and cascade on delete.
 
 | Table | Key fields | Notes |
 |---|---|---|
-| `class` | name, subject, year_group, tt_code, colour, archived | `tt_code` is shown as "Class code". `colour` = a `colour.slug`. `year_group` is one of 1st Year, 2nd Year, 3rd Year, TY, 5th Year, 6th Year (`YEAR_GROUPS` in app/bootstrap.php); classes sort in that order. |
+| `class` | name, subject, year_group, tt_code, colour, sort, archived | `tt_code` is shown as "Class code". `colour` = a `colour.slug`. `year_group` is one of 1st Year, 2nd Year, 3rd Year, TY, 5th Year, 6th Year (`YEAR_GROUPS` in app/bootstrap.php). `sort` = my own order, dragged on the Classes page (migration 12); all 0 = none chosen. Classes sort by `sort`, then year group, then name (`class_order()`); new classes go to the end. |
 | `colour` | slug, name | Which class colours are offered. The colours themselves are a fixed bank of 14 pastels (`CLASS_COLOURS` in app/bootstrap.php); Settings ticks which to offer. A colour in use stays offered. (`hex` / `sort` columns unused since migration 6.) |
 | `setting` | name, value | App settings: `theme` (light / dark / auto) and `palette` (blue / green / purple / red; colours in style.css). |
 | `student` | first_name, last_name, note, archived | **One central list** (decided 2026-10-20): a student can be in several classes and carries over year to year. `archived` = has left the school: only a student in no class can be archived; hidden from lists, Add existing and import matching until restored. |
@@ -95,6 +95,7 @@ All decided 2026-12-02: see [claude-memory/open-questions.md](claude-memory/open
 | `assessment_element` | assessment_id, name, out_of (REAL > 0), sort | E.g. Practical / Written; a project usually has one (unnamed = "Mark"). Removing one deletes its marks; out_of can't go below a mark already given. |
 | `assessment_mark` | element_id, student_id, mark (REAL ≥ 0, NULL only when absent), absent (0/1) | No row = not entered (not 0). Absent (typed as A) leaves that element out of the student's total and %. Total and % worked out when shown, once every element is marked or absent; % rounded to the nearest whole number. No grade bands. Rebuilt in migration 10 to allow absent. |
 | `cba_result` | class_id, student_id, cba (1 / 2), descriptor | descriptor = a key of `CBA_DESCRIPTORS` (exceptional / above / in_line / yet_to_meet). No row = not recorded. Only for classes in `CBA_YEARS` (1st–3rd Year; `has_cbas()`). Page: `cbas`. |
+| `class_note` | class_id, student_id, note, updated ('YYYY-MM-DD') | A note about a student for one class (Notes tab), separate from the general `student.note`. Only changed notes are saved (keeps the date); emptied = row deleted. Kept if the student leaves the class. Page: `notes`. |
 
 **Planned:**
 
@@ -179,11 +180,12 @@ _Updated 2026-12-02._ **Record keeper (Teacher Records). Setup, Homework, Projec
 | Area | Status |
 |---|---|
 | Server + deploy | ✅ My Webapp `my_webapp__2`, git clone in `repo/`, read-only deploy key, Update app button (check / pull, cache-busted CSS) |
-| Classes | ✅ Name, subject, year group (drop-down, school order), class code, colour swatch; can't delete if it has students |
+| Classes | ✅ Name, subject, year group (drop-down), class code, colour swatch; drag rows into my own order (used everywhere; Back to school order resets); can't delete if it has students |
 | Students | ✅ Central list + class memberships; edit in place; paste / CSV import with preview and name matching; Add existing; All students view with filters (Current / Not in any class / Archived) and archive / restore / delete ticked |
 | Settings | ✅ Light / dark / match Windows, site palette (Blue / Green / Purple / Red), class colours (tick from a fixed bank), app updates |
-| Home | ✅ My classes: a card per class, opening its records |
-| Class tabs | ✅ Students · Homework · Projects · Exams · CBAs (CBAs for 1st–3rd Year only; `_class_tabs.php`) |
+| Home | ✅ Today widget (day, date, live time) at the top; Homework to check (due today or earlier, nothing recorded yet, oldest first, links to the homework); My classes: a card per class, opening its records |
+| Class tabs | ✅ Students · Homework · Projects · Exams · CBAs · Notes (CBAs for 1st–3rd Year only; `_class_tabs.php`) |
+| Notes | ✅ A note per student for this class, with the date last changed; general note shown in grey for context |
 | Homework | ✅ List per class (set / due, done count, feedback count, average mark); per piece: done tick, mark / 10, feedback-given tick, tick-whole-column boxes; edit / delete |
 | Projects + Exams | ✅ List per class (date, out of, fully marked count, class average %); set-up with any number of elements; marks grid with live total and %, A = absent (left out of total and %), class averages; edit elements / delete |
 | CBAs | ✅ CBA 1 and CBA 2 descriptor drop-downs per student, count per descriptor; 1st–3rd Year classes only |

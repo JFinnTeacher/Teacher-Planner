@@ -251,6 +251,25 @@ function migrations(): array
             );
             CREATE INDEX cba_result_student ON cba_result (student_id);
             SQL,
+
+        12 => <<<'SQL'
+            -- My own order for classes (dragged on the Classes page). 0 everywhere = no order chosen,
+            -- so classes fall back to school order (year group, then name).
+            ALTER TABLE class ADD COLUMN sort INTEGER NOT NULL DEFAULT 0;
+            SQL,
+
+        13 => <<<'SQL'
+            -- A note about a student that belongs to one class (Notes tab), separate from student.note,
+            -- which is general. Kept if the student leaves the class, like their other records.
+            CREATE TABLE class_note (
+                class_id   INTEGER NOT NULL REFERENCES class(id) ON DELETE CASCADE,
+                student_id INTEGER NOT NULL REFERENCES student(id) ON DELETE CASCADE,
+                note       TEXT    NOT NULL,
+                updated    TEXT    NOT NULL,          -- 'YYYY-MM-DD', when the note last changed
+                PRIMARY KEY (class_id, student_id)
+            );
+            CREATE INDEX class_note_student ON class_note (student_id);
+            SQL,
     ];
 }
 
