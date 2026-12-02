@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($hw && $action === 'results') {
         // One row per student in the class. A mark counts as done, so it can't be left unticked by mistake.
         $rows = [];
-        foreach ($students as $s) {
+        foreach (posted_rows($students) as $s) {
             $in = (array) ($_POST['r'][$s['id']] ?? []);
             $mark = trim((string) ($in['mark'] ?? ''));
             if ($mark !== '' && (!ctype_digit($mark) || (int) $mark > HOMEWORK_MARK_MAX)) {
@@ -99,16 +99,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 if ($hw) {
-    // Each student's saved record (or the grid as typed, after an error).
-    $results = $posted;
-    if ($results === null) {
-        $stmt = db()->prepare('SELECT student_id, done, mark, feedback_given FROM homework_result WHERE homework_id = ?');
-        $stmt->execute([$hw['id']]);
-        $results = [];
-        foreach ($stmt->fetchAll() as $r) {
-            $results[$r['student_id']] = ['done' => $r['done'], 'mark' => (string) ($r['mark'] ?? ''), 'feedback_given' => $r['feedback_given']];
-        }
+    // Each student's saved record, with the rows as typed on top after an error.
+    $stmt = db()->prepare('SELECT student_id, done, mark, feedback_given FROM homework_result WHERE homework_id = ?');
+    $stmt->execute([$hw['id']]);
+    $results = [];
+    foreach ($stmt->fetchAll() as $r) {
+        $results[$r['student_id']] = ['done' => $r['done'], 'mark' => (string) ($r['mark'] ?? ''), 'feedback_given' => $r['feedback_given']];
     }
+    $results = ($posted ?? []) + $results;
     render('homework', ['title' => $hw['title'] . ' · Homework', 'class' => $class, 'classes' => $classes,
         'hw' => $hw, 'students' => $students, 'results' => $results, 'errors' => $errors]);
 } else {

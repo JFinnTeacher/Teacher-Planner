@@ -138,6 +138,18 @@ function redirect(string $page, array $params = []): never
     exit;
 }
 
+// The students a results grid is saving. Autosave (assets/autosave.js) sends one row at a time with
+// rows[] = that student's id; the Save button (no JavaScript) sends every row. Saving only the rows sent
+// keeps an edit on one laptop from overwriting other rows saved on the other.
+function posted_rows(array $students): array
+{
+    if (!isset($_POST['rows'])) {
+        return $students;
+    }
+    $ids = array_map('intval', (array) $_POST['rows']);
+    return array_values(array_filter($students, fn($s) => in_array((int) $s['id'], $ids, true)));
+}
+
 // Escape text for HTML output.
 function e(?string $text): string
 {

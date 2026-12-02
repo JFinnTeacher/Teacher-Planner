@@ -9,6 +9,10 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Open questions:**
 -->
 
+## 2026-12-02 (laptop): autosave on the record grids
+**Did:** Homework results, project / exam marks, CBAs and Notes now save each student's row as soon as it changes (`www/assets/autosave.js`, `posted_rows()` in bootstrap). Totals refresh from the server after each save. Save buttons kept for no-JS. `.gitattributes` set to `eol=lf` to stop the CRLF warnings.
+**Next:** Jim to try autosave in the browser; then Topics.
+
 ## 2026-12-02 (laptop): feedback tick on projects
 **Did:** Added a Feedback given tick per student to a project's marks grid (tick-all box in the heading, count in the footer and on the projects list). New table `assessment_feedback` (migration 14). Exams don't show it (`'feedback'` flag in `ASSESSMENT_KINDS`).
 **Next:** Topics (CLAUDE.md §10).

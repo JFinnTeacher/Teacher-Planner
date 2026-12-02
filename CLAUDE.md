@@ -115,7 +115,7 @@ Teacher-Planner/
 ├── claude-memory/          # shared Claude memory (committed)
 ├── www/                    # web root (public) → /var/www/my_webapp__2/www is a symlink to repo/www
 │   ├── index.php           # front controller: every page is index.php?page=<name>; list of allowed pages
-│   └── assets/style.css    # all styles; light/dark tokens on :root; linked with ?v=<mtime> (asset())
+│   └── assets/             # style.css (all styles; light/dark tokens on :root) and autosave.js; linked with ?v=<mtime> (asset())
 ├── app/                    # PHP code (not public)
 │   ├── bootstrap.php       # constants (YEAR_GROUPS, THEMES…), helpers: e(), url(), asset(), render(),
 │   │                       #   redirect(), require_same_origin(), setting(), colours(), class_order()
@@ -168,6 +168,7 @@ If the app ever needs the MySQL password, it goes in a git-ignored config file o
   - Always escape output with `e()`. Prepared statements for anything from the request.
   - Schema changes = a new numbered migration in `app/db.php`; never edit one that has already run on the server.
   - Plain PHP and a little inline JS; no frameworks or build step. Comments explain *why*, in plain English.
+  - Results grids autosave a row at a time: `<form data-autosave>`, each student row `<tr data-row="id">`, the handler loops over `posted_rows($students)`. Totals the server works out are marked `data-live` with an id so they refresh after a save. The Save button stays as the no-JavaScript fallback.
 - Keep it simple: prefer fewer dependencies and avoid frameworks I'd have to learn unless they clearly pay off.
 - At the end of a work session, append a short entry to `claude-memory/session-log.md`, and update §9 / §10 below.
 - I commit and push myself unless I ask Claude to. Deploying = push, then **Settings → Update app**.
@@ -186,6 +187,7 @@ _Updated 2026-12-02._ **Record keeper (Teacher Records). Setup, Homework, Projec
 | Settings | ✅ Light / dark / match Windows, site palette (Blue / Green / Purple / Red), class colours (tick from a fixed bank), app updates |
 | Home | ✅ Today widget (day, date, live time) at the top; Homework to check (due today or earlier, nothing recorded yet, oldest first, links to the homework); My classes: a card per class, opening its records |
 | Class tabs | ✅ Students · Homework · Projects · Exams · CBAs · Notes (CBAs for 1st–3rd Year only; `_class_tabs.php`) |
+| Autosave | ✅ Homework results, project / exam marks, CBAs and Notes save each student's row as it changes (`www/assets/autosave.js`); status line under the grid; warns before leaving with unsaved changes. Set-up forms keep their buttons |
 | Notes | ✅ A note per student for this class, with the date last changed; general note shown in grey for context |
 | Homework | ✅ List per class (set / due, done count, feedback count, average mark); per piece: done tick, mark / 10, feedback-given tick, tick-whole-column boxes; edit / delete |
 | Projects + Exams | ✅ List per class (date, out of, fully marked count, class average %); set-up with any number of elements; marks grid with live total and %, A = absent (left out of total and %), class averages; edit elements / delete. Projects also have a Feedback given tick per student (tick-all box, count on the list) |

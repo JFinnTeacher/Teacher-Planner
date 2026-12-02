@@ -62,13 +62,14 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
         <p class="muted">There are no students in this class yet. <a href="<?= e(url('students', ['class' => $class['id']])) ?>">Add them on the Students tab.</a></p>
     <?php else: ?>
         <?php $errors = $markErrors; require __DIR__ . '/_errors.php' ?>
-        <form method="post" class="card table-scroll">
+        <form method="post" class="card table-scroll" data-autosave>
             <h2><?= e($assessment['title']) ?></h2>
             <p class="muted small">
                 <?= $assessment['date'] !== '' ? e($day($assessment['date'])) . ' · ' : '' ?>
                 Out of <?= e(fmt_number((float) $outOf)) ?><?= count($elements) > 1 ? ' (' . e($elementSummary($elements)) . ')' : '' ?>.
                 Type <strong><?= ABSENT ?></strong> for absent: that part is left out of the student's total and percentage.
                 Leave a mark blank if it isn't in yet; the total and percentage appear once every part is filled in.
+                <span class="autosave-hint">Changes save as you go.</span>
             </p>
             <input type="hidden" name="action" value="marks">
             <table class="table results marks">
@@ -104,10 +105,10 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
                             default => fmt_number($result['total']) . ' / ' . fmt_number($result['out_of']),
                         };
                     ?>
-                        <tr>
+                        <tr data-row="<?= (int) $s['id'] ?>">
                             <td><?= e($s['first_name'] . ' ' . $s['last_name']) ?></td>
                             <?php foreach ($elements as $elId => $el):
-                                $value = $typedMarks !== null ? $typedMarks[$s['id']][$elId]
+                                $value = isset($typedMarks[$s['id']][$elId]) ? $typedMarks[$s['id']][$elId]
                                     : (!isset($saved[$elId]) ? '' : ($saved[$elId] === ABSENT ? ABSENT : fmt_number($saved[$elId]))); ?>
                                 <td class="mark-cell"><input name="m[<?= (int) $s['id'] ?>][<?= (int) $elId ?>]" value="<?= e($value) ?>" class="mark<?= is_absent_text($value) ? ' absent' : '' ?>"
                                            data-max="<?= e(fmt_number((float) $el['out_of'])) ?>" aria-label="<?= e($el['name']) ?> mark for <?= e($s['first_name'] . ' ' . $s['last_name']) ?>, out of <?= e(fmt_number((float) $el['out_of'])) ?>"><span class="out-of" aria-hidden="true">/ <?= e(fmt_number((float) $el['out_of'])) ?></span></td>
@@ -121,7 +122,7 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
                         </tr>
                     <?php endforeach ?>
                 </tbody>
-                <tfoot>
+                <tfoot id="marks-foot" data-live>
                     <tr>
                         <th>Class average</th>
                         <?php foreach ($elements as $elId => $el): $got = $elementTotals[$elId]; ?>
@@ -157,7 +158,9 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
             // The tick box in a column heading ticks or unticks that whole column.
             table.querySelectorAll('[data-all]').forEach(function (all) {
                 all.addEventListener('change', function () {
-                    table.querySelectorAll('[data-col="' + all.dataset.all + '"]').forEach(function (box) { box.checked = all.checked; });
+                    table.querySelectorAll('[data-col="' + all.dataset.all + '"]').forEach(function (box) {
+                        if (box.checked !== all.checked) { box.checked = all.checked; box.dispatchEvent(new Event('change', { bubbles: true })); }
+                    });
                 });
             });
             table.addEventListener('input', function (event) {

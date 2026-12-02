@@ -30,15 +30,15 @@ foreach ($students as $s) {
 <?php if (!$students): ?>
     <p class="muted">There are no students in this class yet. <a href="<?= e(url('students', ['class' => $class['id']])) ?>">Add them on the Students tab.</a></p>
 <?php else: ?>
-    <form method="post" class="card table-scroll">
-        <p class="muted small">The Junior Cycle descriptor for each student. Leave blank if not recorded yet.</p>
+    <form method="post" class="card table-scroll" data-autosave>
+        <p class="muted small">The Junior Cycle descriptor for each student. Leave blank if not recorded yet. <span class="autosave-hint">Changes save as you go.</span></p>
         <table class="table results">
             <thead>
                 <tr><th>Student</th><th>CBA 1</th><th>CBA 2</th></tr>
             </thead>
             <tbody>
                 <?php foreach ($students as $s): ?>
-                    <tr>
+                    <tr data-row="<?= (int) $s['id'] ?>">
                         <td><?= e($s['first_name'] . ' ' . $s['last_name']) ?></td>
                         <?php foreach ([1, 2] as $cba): $current = $results[$s['id']][$cba] ?? ''; ?>
                             <td>
@@ -53,7 +53,7 @@ foreach ($students as $s) {
                     </tr>
                 <?php endforeach ?>
             </tbody>
-            <tfoot>
+            <tfoot id="cba-foot" data-live>
                 <?php foreach (CBA_DESCRIPTORS as $key => $label): ?>
                     <tr>
                         <th><?= e($label) ?></th>

@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     );
     $clear = db()->prepare('DELETE FROM class_note WHERE class_id = ? AND student_id = ?');
     db()->beginTransaction();
-    foreach ($students as $s) {
+    foreach (posted_rows($students) as $s) {
         if (!isset($_POST['note'][$s['id']])) {
             continue;
         }

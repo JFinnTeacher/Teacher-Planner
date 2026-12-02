@@ -17,9 +17,10 @@
 <?php if (!$students): ?>
     <p class="muted">There are no students in this class yet. <a href="<?= e(url('students', ['class' => $class['id']])) ?>">Add them on the Students tab.</a></p>
 <?php else: ?>
-    <form method="post" class="card">
+    <form method="post" class="card" data-autosave>
         <p class="muted small">
             Notes for <?= e($class['name']) ?> only. A student's general note (from the Students tab) is shown in grey under their name.
+            <span class="autosave-hint">Notes save as you go.</span>
         </p>
         <table class="table notes">
             <thead>
@@ -27,14 +28,14 @@
             </thead>
             <tbody>
                 <?php foreach ($students as $s): $name = $s['first_name'] . ' ' . $s['last_name']; ?>
-                    <tr>
+                    <tr data-row="<?= (int) $s['id'] ?>">
                         <td>
                             <?= e($name) ?>
                             <?php if ($s['general_note'] !== ''): ?><div class="muted small"><?= e($s['general_note']) ?></div><?php endif ?>
                         </td>
                         <td>
                             <textarea name="note[<?= (int) $s['id'] ?>]" rows="2" aria-label="Note about <?= e($name) ?> for this class"><?= e((string) $s['note']) ?></textarea>
-                            <?php if ($s['updated']): ?><div class="muted small">Updated <?= e(date('j M Y', strtotime($s['updated']))) ?></div><?php endif ?>
+                            <div class="muted small" id="updated-<?= (int) $s['id'] ?>" data-live><?= $s['updated'] ? 'Updated ' . e(date('j M Y', strtotime($s['updated']))) : '' ?></div>
                         </td>
                     </tr>
                 <?php endforeach ?>

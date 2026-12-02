@@ -282,6 +282,14 @@ textarea {
 input.mark { width: 5rem; }
 input.mark.bad { border-color: var(--danger); background: var(--fail); }
 input.mark.absent { color: var(--muted); font-weight: 600; }
+/* Autosave (assets/autosave.js). The hint only shows when the script is running; otherwise there's a Save button. */
+.autosave-hint { display: none; }
+.autosave-on .autosave-hint { display: inline; }
+.autosave-status { margin: 1rem 0 0; min-height: 1.4em; color: var(--muted); }
+.autosave-status.ok { color: var(--ok-line); }
+.autosave-status.fail { color: var(--danger); font-weight: 600; }
+tr.saving td { opacity: 0.7; }
+tr.unsaved td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
 /* The element's maximum beside each mark box (Projects, Exams), so marks can be checked at a glance. */
 .mark-cell { white-space: nowrap; }
 .mark-cell .out-of { margin-left: 0.4rem; color: var(--muted); font-variant-numeric: tabular-nums; }

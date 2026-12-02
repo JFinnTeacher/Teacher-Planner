@@ -17,6 +17,7 @@ $navLink = fn(string $page, string $label) => '<a href="' . e(url($page)) . '"'
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title) ?> · <?= e(APP_NAME) ?></title>
     <link rel="stylesheet" href="<?= e(asset('style.css')) ?>">
+    <script src="<?= e(asset('autosave.js')) ?>" defer></script>
     <script>
         // Open or close the menu before the page draws, so it doesn't flicker. Each laptop remembers
         // its own choice; with none saved, it starts open on wide windows and closed on narrow ones.

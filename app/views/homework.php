@@ -63,9 +63,9 @@ $day = fn(string $d) => $d === '' ? '' : date('D j M', strtotime($d));
     <?php if (!$students): ?>
         <p class="muted">There are no students in this class yet. <a href="<?= e(url('students', ['class' => $class['id']])) ?>">Add them on the Students tab.</a></p>
     <?php else: ?>
-        <form method="post" class="card">
+        <form method="post" class="card" data-autosave>
             <h2><?= e($hw['title']) ?></h2>
-            <p class="muted small">Set <?= e($day($hw['set_date'])) ?><?= $hw['due_date'] !== '' ? ' · due ' . e($day($hw['due_date'])) : '' ?>. A mark counts as done.</p>
+            <p class="muted small">Set <?= e($day($hw['set_date'])) ?><?= $hw['due_date'] !== '' ? ' · due ' . e($day($hw['due_date'])) : '' ?>. A mark counts as done. <span class="autosave-hint">Changes save as you go.</span></p>
             <input type="hidden" name="action" value="results">
             <table class="table results">
                 <thead>
@@ -78,7 +78,7 @@ $day = fn(string $d) => $d === '' ? '' : date('D j M', strtotime($d));
                 </thead>
                 <tbody>
                     <?php foreach ($students as $s): $r = $results[$s['id']] ?? ['done' => 0, 'mark' => '', 'feedback_given' => 0]; $n = "r[{$s['id']}]"; ?>
-                        <tr>
+                        <tr data-row="<?= (int) $s['id'] ?>">
                             <td><?= e($s['first_name'] . ' ' . $s['last_name']) ?></td>
                             <td><input type="checkbox" name="<?= $n ?>[done]" value="1" data-col="done" <?= $r['done'] ? 'checked' : '' ?> aria-label="Done"></td>
                             <td><input type="number" name="<?= $n ?>[mark]" value="<?= e((string) $r['mark']) ?>" min="0" max="<?= HOMEWORK_MARK_MAX ?>" step="1" class="mark" aria-label="Mark out of <?= HOMEWORK_MARK_MAX ?>"></td>
@@ -110,7 +110,9 @@ $day = fn(string $d) => $d === '' ? '' : date('D j M', strtotime($d));
         // The tick box in a column heading ticks or unticks that whole column.
         document.querySelectorAll('[data-all]').forEach(function (all) {
             all.addEventListener('change', function () {
-                document.querySelectorAll('[data-col="' + all.dataset.all + '"]').forEach(function (box) { box.checked = all.checked; });
+                document.querySelectorAll('[data-col="' + all.dataset.all + '"]').forEach(function (box) {
+                    if (box.checked !== all.checked) { box.checked = all.checked; box.dispatchEvent(new Event('change', { bubbles: true })); }
+                });
             });
         });
         // Typing a mark ticks Done, to match how it's saved.

@@ -230,9 +230,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($assessment && $action === 'marks') {
         // m[student_id][element_id]. Only students in the class and this assessment's elements count.
         $typedMarks = [];
-        $typedFeedback = [];
+        $rows = posted_rows($students);
+        // Feedback as typed for the rows sent, as saved for the rest (in case it's shown again).
+        $typedFeedback = $kind['feedback'] ? array_diff_key(feedback_given($assessment['id']), array_column($rows, null, 'id')) : [];
         $changes = [];
-        foreach ($students as $s) {
+        foreach ($rows as $s) {
             if ($kind['feedback'] && !empty($_POST['fb'][$s['id']])) {
                 $typedFeedback[$s['id']] = true;
             }
@@ -267,7 +269,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Only students in the class now are touched, so a past student's tick is kept.
                 $given = db()->prepare('INSERT OR IGNORE INTO assessment_feedback (assessment_id, student_id) VALUES (?, ?)');
                 $notGiven = db()->prepare('DELETE FROM assessment_feedback WHERE assessment_id = ? AND student_id = ?');
-                foreach ($students as $s) {
+                foreach ($rows as $s) {
                     (isset($typedFeedback[$s['id']]) ? $given : $notGiven)->execute([$assessment['id'], $s['id']]);
                 }
             }

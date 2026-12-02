@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     );
     $clear = db()->prepare('DELETE FROM cba_result WHERE class_id = ? AND student_id = ? AND cba = ?');
     db()->beginTransaction();
-    foreach ($students as $s) {
+    foreach (posted_rows($students) as $s) {
         foreach ([1, 2] as $cba) {
             $descriptor = (string) ($_POST['r'][$s['id']][$cba] ?? '');
             if (isset(CBA_DESCRIPTORS[$descriptor])) {
