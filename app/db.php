@@ -270,6 +270,17 @@ function migrations(): array
             );
             CREATE INDEX class_note_student ON class_note (student_id);
             SQL,
+
+        14 => <<<'SQL'
+            -- Feedback given to a student on a project (ticked on the marks grid). A row = given;
+            -- no row = not yet. Separate from marks so it can be ticked before or after marking.
+            CREATE TABLE assessment_feedback (
+                assessment_id INTEGER NOT NULL REFERENCES assessment(id) ON DELETE CASCADE,
+                student_id    INTEGER NOT NULL REFERENCES student(id) ON DELETE CASCADE,
+                PRIMARY KEY (assessment_id, student_id)
+            );
+            CREATE INDEX assessment_feedback_student ON assessment_feedback (student_id);
+            SQL,
     ];
 }
 

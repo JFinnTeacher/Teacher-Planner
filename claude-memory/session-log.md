@@ -9,6 +9,10 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Open questions:**
 -->
 
+## 2026-12-02 (laptop): feedback tick on projects
+**Did:** Added a Feedback given tick per student to a project's marks grid (tick-all box in the heading, count in the footer and on the projects list). New table `assessment_feedback` (migration 14). Exams don't show it (`'feedback'` flag in `ASSESSMENT_KINDS`).
+**Next:** Topics (CLAUDE.md §10).
+
 ## 2026-12-02 (laptop): CBAs tab
 **Did:** Added the CBAs tab (app/pages/cbas.php, app/views/cbas.php, migration 11 `cba_result`). A drop-down for CBA 1 and CBA 2 per student (four JC descriptors, blank = not recorded), with a count per descriptor at the bottom. The tab only shows for 1st, 2nd and 3rd Year classes (`CBA_YEARS`, `has_cbas()`); the CBAs class picker only lists those classes. Tested on a scratch copy with fake names.
 **Then:** Tabs restyled as folder tabs (rounded tops, current one highlighted). Projects / Exams marks grid: each mark box shows "/ max" beside it, and Total always shows "x / max" (out of the parts sat if absent for some).

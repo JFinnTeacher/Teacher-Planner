@@ -14,8 +14,9 @@ function is_absent_text(string $text): bool
 }
 
 const ASSESSMENT_KINDS = [
-    'project' => ['page' => 'projects', 'heading' => 'Projects', 'one' => 'project', 'blank_rows' => 1, 'example' => 'e.g. Bridge project'],
-    'exam'    => ['page' => 'exams',    'heading' => 'Exams',    'one' => 'exam',    'blank_rows' => 2, 'example' => 'e.g. Christmas exam'],
+    // feedback: show a "Feedback given" tick per student (projects only, for now).
+    'project' => ['page' => 'projects', 'heading' => 'Projects', 'one' => 'project', 'blank_rows' => 1, 'example' => 'e.g. Bridge project', 'feedback' => true],
+    'exam'    => ['page' => 'exams',    'heading' => 'Exams',    'one' => 'exam',    'blank_rows' => 2, 'example' => 'e.g. Christmas exam', 'feedback' => false],
 ];
 
 // A number as typed: '12', '12.5' or '12,5'. Null if it isn't one.
@@ -56,6 +57,14 @@ function element_marks(array $elementIds): array
         $marks[$m['student_id']][$m['element_id']] = $m['absent'] ? ABSENT : (float) $m['mark'];
     }
     return $marks;
+}
+
+// Students who have been given feedback on an assessment, as [student_id => true].
+function feedback_given(int $assessmentId): array
+{
+    $stmt = db()->prepare('SELECT student_id FROM assessment_feedback WHERE assessment_id = ?');
+    $stmt->execute([$assessmentId]);
+    return array_fill_keys($stmt->fetchAll(PDO::FETCH_COLUMN), true);
 }
 
 // A student's result once every element has a mark or is absent (null until then):
@@ -189,6 +198,7 @@ if (isset($_GET['a'])) {
 $errors = [];
 $markErrors = [];
 $typedMarks = null; // the marks grid as typed, if it has to be shown again with an error
+$typedFeedback = null; // likewise the feedback ticks, as [student_id => true]
 $blankRows = fn(int $n) => array_fill(0, $n, ['id' => null, 'name' => '', 'out_of' => '']);
 $form = ['title' => '', 'date' => date('Y-m-d'), 'elements' => $blankRows($kind['blank_rows'])];
 if ($assessment) {
@@ -220,8 +230,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($assessment && $action === 'marks') {
         // m[student_id][element_id]. Only students in the class and this assessment's elements count.
         $typedMarks = [];
+        $typedFeedback = [];
         $changes = [];
         foreach ($students as $s) {
+            if ($kind['feedback'] && !empty($_POST['fb'][$s['id']])) {
+                $typedFeedback[$s['id']] = true;
+            }
             foreach ($elements as $elId => $el) {
                 $text = trim((string) ($_POST['m'][$s['id']][$elId] ?? ''));
                 $typedMarks[$s['id']][$elId] = $text;
@@ -249,6 +263,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     default => $save->execute([$elId, $studentId, $mark, 0]),
                 };
             }
+            if ($kind['feedback']) {
+                // Only students in the class now are touched, so a past student's tick is kept.
+                $given = db()->prepare('INSERT OR IGNORE INTO assessment_feedback (assessment_id, student_id) VALUES (?, ?)');
+                $notGiven = db()->prepare('DELETE FROM assessment_feedback WHERE assessment_id = ? AND student_id = ?');
+                foreach ($students as $s) {
+                    (isset($typedFeedback[$s['id']]) ? $given : $notGiven)->execute([$assessment['id'], $s['id']]);
+                }
+            }
             db()->commit();
             redirect($page, ['class' => $class['id'], 'a' => $assessment['id'], 'msg' => 'saved']);
         }
@@ -262,6 +284,7 @@ $vars = ['title' => ($assessment ? $assessment['title'] . ' · ' : '') . $kind['
 if ($assessment) {
     $marks = element_marks(array_keys($elements));
     render('assessment', $vars + ['elements' => $elements, 'marks' => $marks, 'typedMarks' => $typedMarks,
+        'feedback' => $typedFeedback ?? feedback_given($assessment['id']),
         'markErrors' => $markErrors, 'outOf' => array_sum(array_column($elements, 'out_of'))]);
 } else {
     // Every assessment of this kind for the class, newest first, with how many students are fully
@@ -274,8 +297,11 @@ if ($assessment) {
         $marks = element_marks(array_keys($els));
         $complete = 0;
         $percents = [];
+        $feedback = $kind['feedback'] ? feedback_given($a['id']) : [];
+        $feedbackCount = 0;
         foreach ($students as $s) {
             $r = student_result($els, $marks[$s['id']] ?? []);
+            $feedbackCount += isset($feedback[$s['id']]) ? 1 : 0;
             if ($r !== null) {
                 $complete++;
                 if ($r['percent'] !== null) {
@@ -287,6 +313,7 @@ if ($assessment) {
             'elements' => $els,
             'out_of' => array_sum(array_column($els, 'out_of')),
             'complete' => $complete,
+            'feedback' => $feedbackCount,
             'average' => $percents ? round(array_sum($percents) / count($percents)) . '%' : '',
         ];
     }

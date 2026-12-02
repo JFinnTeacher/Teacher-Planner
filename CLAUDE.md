@@ -52,7 +52,7 @@ Full notes: [claude-memory/features-additio.md](claude-memory/features-additio.m
 | Student import | Paste from Excel / a list, or upload a CSV; preview before saving; matches students already in my list | Yes | MVP (built) |
 | Appearance | Light / dark / match Windows, site palette (Blue / Green / Purple / Red), class colours from a fixed bank of compatible pastels | Yes | MVP (built) |
 | Homework completion | One entry per piece of homework set; per student: done / not done, optional mark out of 10, feedback-given tick | Yes | MVP (built) |
-| Classroom projects | A total per element; a mark per student; percentage worked out | Yes | MVP (built) |
+| Classroom projects | A total per element; a mark per student; percentage worked out; feedback-given tick per student | Yes | MVP (built) |
 | Exams | One or more elements (e.g. Practical, Written) set up with their marks; a mark per student per element; total and percentage worked out (no grade bands) | Yes | MVP (built) |
 | CBAs | The outcome of CBA 1 and CBA 2 per student as a JC descriptor (Exceptional / Above Expectations / In Line with Expectations / Yet to Meet Expectations). Only for 1st–3rd Year classes. LC coursework not recorded | Yes | MVP (built) |
 | Topic completion | A master list per subject (topics and sub-topics), applied to classes; progress recorded per class | Yes | MVP |
@@ -80,7 +80,7 @@ All decided 2026-12-02: see [claude-memory/open-questions.md](claude-memory/open
 
 **SQLite tables, not one JSON document.** Schema lives in `app/db.php` as numbered migrations (never edit one that has run; add a new number). Tables make questions like "who hasn't handed in" simple, keep edits safe when both laptops are in use, and make CSV export easy.
 
-**Built** (migrations 1–13): `class`, `colour`, `setting`, `student`, `class_student`, `homework`, `homework_result`, `assessment`, `assessment_element`, `assessment_mark`, `cba_result`, `class_note`. Migration 8 dropped the planner's `period` and `timetable_slot` tables and `class.room` / `class.is_temporary`. Results tables reference `student_id` and cascade on delete.
+**Built** (migrations 1–14): `class`, `colour`, `setting`, `student`, `class_student`, `homework`, `homework_result`, `assessment`, `assessment_element`, `assessment_mark`, `assessment_feedback`, `cba_result`, `class_note`. Migration 8 dropped the planner's `period` and `timetable_slot` tables and `class.room` / `class.is_temporary`. Results tables reference `student_id` and cascade on delete.
 
 | Table | Key fields | Notes |
 |---|---|---|
@@ -94,6 +94,7 @@ All decided 2026-12-02: see [claude-memory/open-questions.md](claude-memory/open
 | `assessment` | class_id, kind (project / exam), title, date ('' = none) | Projects and exams share it; separate tabs. Deleted with its class. Logic in `app/assessments.php`. |
 | `assessment_element` | assessment_id, name, out_of (REAL > 0), sort | E.g. Practical / Written; a project usually has one (unnamed = "Mark"). Removing one deletes its marks; out_of can't go below a mark already given. |
 | `assessment_mark` | element_id, student_id, mark (REAL ≥ 0, NULL only when absent), absent (0/1) | No row = not entered (not 0). Absent (typed as A) leaves that element out of the student's total and %. Total and % worked out when shown, once every element is marked or absent; % rounded to the nearest whole number. No grade bands. Rebuilt in migration 10 to allow absent. |
+| `assessment_feedback` | assessment_id, student_id | Feedback given on a project (migration 14). A row = given; no row = not yet. Projects only (`'feedback' => true` in `ASSESSMENT_KINDS`). Saved with the marks; only current class members are touched. |
 | `cba_result` | class_id, student_id, cba (1 / 2), descriptor | descriptor = a key of `CBA_DESCRIPTORS` (exceptional / above / in_line / yet_to_meet). No row = not recorded. Only for classes in `CBA_YEARS` (1st–3rd Year; `has_cbas()`). Page: `cbas`. |
 | `class_note` | class_id, student_id, note, updated ('YYYY-MM-DD') | A note about a student for one class (Notes tab), separate from the general `student.note`. Only changed notes are saved (keeps the date); emptied = row deleted. Kept if the student leaves the class. Page: `notes`. |
 
@@ -187,7 +188,7 @@ _Updated 2026-12-02._ **Record keeper (Teacher Records). Setup, Homework, Projec
 | Class tabs | ✅ Students · Homework · Projects · Exams · CBAs · Notes (CBAs for 1st–3rd Year only; `_class_tabs.php`) |
 | Notes | ✅ A note per student for this class, with the date last changed; general note shown in grey for context |
 | Homework | ✅ List per class (set / due, done count, feedback count, average mark); per piece: done tick, mark / 10, feedback-given tick, tick-whole-column boxes; edit / delete |
-| Projects + Exams | ✅ List per class (date, out of, fully marked count, class average %); set-up with any number of elements; marks grid with live total and %, A = absent (left out of total and %), class averages; edit elements / delete |
+| Projects + Exams | ✅ List per class (date, out of, fully marked count, class average %); set-up with any number of elements; marks grid with live total and %, A = absent (left out of total and %), class averages; edit elements / delete. Projects also have a Feedback given tick per student (tick-all box, count on the list) |
 | CBAs | ✅ CBA 1 and CBA 2 descriptor drop-downs per student, count per descriptor; 1st–3rd Year classes only |
 | Topics | ⬜ Not started; design decided |
 | Timetable / planner | 🗑 Removed 2026-12-02; tables dropped in migration 8 |

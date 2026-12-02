@@ -26,7 +26,7 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
         <div class="card table-scroll">
             <table class="table">
                 <thead>
-                    <tr><th><?= e(ucfirst($kind['one'])) ?></th><th>Date</th><th>Marked out of</th><th>Fully marked</th><th>Class average</th></tr>
+                    <tr><th><?= e(ucfirst($kind['one'])) ?></th><th>Date</th><th>Marked out of</th><th>Fully marked</th><th>Class average</th><?php if ($kind['feedback']): ?><th>Feedback given</th><?php endif ?></tr>
                 </thead>
                 <tbody>
                     <?php foreach ($list as $a): ?>
@@ -39,6 +39,7 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
                             </td>
                             <td><?= (int) $a['complete'] ?> / <?= count($students) ?></td>
                             <td><?= e($a['average']) ?></td>
+                            <?php if ($kind['feedback']): ?><td><?= (int) $a['feedback'] ?> / <?= count($students) ?></td><?php endif ?>
                         </tr>
                     <?php endforeach ?>
                 </tbody>
@@ -79,6 +80,9 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
                         <?php endforeach ?>
                         <?php if (count($elements) > 1): ?><th>Total <span class="muted small">/ <?= e(fmt_number((float) $outOf)) ?></span></th><?php endif ?>
                         <th>%</th>
+                        <?php if ($kind['feedback']): ?>
+                            <th><label><input type="checkbox" data-all="feedback" aria-label="Tick feedback given for everyone"> Feedback given</label></th>
+                        <?php endif ?>
                     </tr>
                 </thead>
                 <tbody>
@@ -110,6 +114,10 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
                             <?php endforeach ?>
                             <?php if (count($elements) > 1): ?><td class="total"><?= e($totalText) ?></td><?php endif ?>
                             <td class="pct"><?= $result === null ? '' : ($result['percent'] === null ? 'Absent' : round($result['percent']) . '%') ?></td>
+                            <?php if ($kind['feedback']): ?>
+                                <td><input type="checkbox" name="fb[<?= (int) $s['id'] ?>]" value="1" data-col="feedback" <?= isset($feedback[$s['id']]) ? 'checked' : '' ?>
+                                           aria-label="Feedback given to <?= e($s['first_name'] . ' ' . $s['last_name']) ?>"></td>
+                            <?php endif ?>
                         </tr>
                     <?php endforeach ?>
                 </tbody>
@@ -121,10 +129,11 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
                         <?php endforeach ?>
                         <?php if (count($elements) > 1): ?><td></td><?php endif ?>
                         <td><?= $percentages ? round(array_sum($percentages) / count($percentages)) . '%' : '' ?></td>
+                        <?php if ($kind['feedback']): ?><td><?= count(array_intersect_key($feedback, array_column($students, null, 'id'))) ?> / <?= count($students) ?></td><?php endif ?>
                     </tr>
                 </tfoot>
             </table>
-            <div class="buttons"><button class="primary">Save marks</button></div>
+            <div class="buttons"><button class="primary">Save<?= $kind['feedback'] ? '' : ' marks' ?></button></div>
         </form>
     <?php endif ?>
 
@@ -145,7 +154,14 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
             var table = document.querySelector('table.marks');
             if (!table) return;
             var round2 = function (n) { return String(Math.round(n * 100) / 100); };
+            // The tick box in a column heading ticks or unticks that whole column.
+            table.querySelectorAll('[data-all]').forEach(function (all) {
+                all.addEventListener('change', function () {
+                    table.querySelectorAll('[data-col="' + all.dataset.all + '"]').forEach(function (box) { box.checked = all.checked; });
+                });
+            });
             table.addEventListener('input', function (event) {
+                if (!event.target.classList.contains('mark')) return; // tick boxes fire input too
                 var row = event.target.closest('tr');
                 var total = 0, outOf = 0, absent = 0, complete = true;
                 row.querySelectorAll('input.mark').forEach(function (input) {
