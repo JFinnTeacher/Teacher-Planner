@@ -15,6 +15,7 @@
     </form>
 </div>
 
+<?php if ($class): $tab = 'students'; require __DIR__ . '/_class_tabs.php'; endif ?>
 <?php require __DIR__ . '/_errors.php' ?>
 
 <?php if ($preview !== null): ?>

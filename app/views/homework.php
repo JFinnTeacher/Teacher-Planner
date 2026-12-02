@@ -1,0 +1,124 @@
+<?php
+// 'YYYY-MM-DD' as 'Wed 2 Dec'
+$day = fn(string $d) => $d === '' ? '' : date('D j M', strtotime($d));
+?>
+<div class="page-head">
+    <h1>Homework</h1>
+    <form method="get" class="class-picker">
+        <input type="hidden" name="page" value="homework">
+        <span class="swatch" style="background: <?= e(colour_hex($class['colour'])) ?>"></span>
+        <select name="class" onchange="this.form.submit()" aria-label="Class">
+            <?php foreach ($classes as $c): ?>
+                <option value="<?= (int) $c['id'] ?>" <?= $c['id'] === $class['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option>
+            <?php endforeach ?>
+        </select>
+        <noscript><button>Show</button></noscript>
+    </form>
+</div>
+
+<?php $tab = 'homework'; require __DIR__ . '/_class_tabs.php' ?>
+<?php require __DIR__ . '/_errors.php' ?>
+
+<?php if ($hw === null): ?>
+
+    <?php if ($list): ?>
+        <div class="card table-scroll">
+            <table class="table">
+                <thead>
+                    <tr><th>Homework</th><th>Set</th><th>Due</th><th>Done</th><th>Feedback given</th><th>Average mark</th></tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($list as $h): ?>
+                        <tr>
+                            <td><a href="<?= e(url('homework', ['class' => $class['id'], 'hw' => $h['id']])) ?>"><?= e($h['title']) ?></a></td>
+                            <td><?= e($day($h['set_date'])) ?></td>
+                            <td><?= e($day($h['due_date'])) ?></td>
+                            <td><?= (int) $h['done_count'] ?> / <?= (int) $studentCount ?></td>
+                            <td><?= (int) $h['feedback_count'] ?></td>
+                            <td><?= $h['average_mark'] === null ? '' : e(number_format((float) $h['average_mark'], 1)) . ' / ' . HOMEWORK_MARK_MAX ?></td>
+                        </tr>
+                    <?php endforeach ?>
+                </tbody>
+            </table>
+        </div>
+    <?php else: ?>
+        <p class="muted">No homework recorded for <?= e($class['name']) ?> yet.</p>
+    <?php endif ?>
+
+    <form method="post" class="card">
+        <h2>Set homework</h2>
+        <input type="hidden" name="action" value="add">
+        <div class="fields">
+            <label>Title <input name="title" value="<?= e($new['title']) ?>" required placeholder="e.g. Exercise 3.2"></label>
+            <label>Set on <input type="date" name="set_date" value="<?= e($new['set_date']) ?>" required></label>
+            <label>Due <input type="date" name="due_date" value="<?= e($new['due_date']) ?>"></label>
+        </div>
+        <div class="buttons"><button class="primary">Add homework</button></div>
+    </form>
+
+<?php else: ?>
+
+    <p><a href="<?= e(url('homework', ['class' => $class['id']])) ?>">‹ All homework for <?= e($class['name']) ?></a></p>
+
+    <?php if (!$students): ?>
+        <p class="muted">There are no students in this class yet. <a href="<?= e(url('students', ['class' => $class['id']])) ?>">Add them on the Students tab.</a></p>
+    <?php else: ?>
+        <form method="post" class="card">
+            <h2><?= e($hw['title']) ?></h2>
+            <p class="muted small">Set <?= e($day($hw['set_date'])) ?><?= $hw['due_date'] !== '' ? ' · due ' . e($day($hw['due_date'])) : '' ?>. A mark counts as done.</p>
+            <input type="hidden" name="action" value="results">
+            <table class="table results">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th><label><input type="checkbox" data-all="done" aria-label="Tick everyone as done"> Done</label></th>
+                        <th>Mark / <?= HOMEWORK_MARK_MAX ?></th>
+                        <th><label><input type="checkbox" data-all="feedback_given" aria-label="Tick feedback given for everyone"> Feedback given</label></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($students as $s): $r = $results[$s['id']] ?? ['done' => 0, 'mark' => '', 'feedback_given' => 0]; $n = "r[{$s['id']}]"; ?>
+                        <tr>
+                            <td><?= e($s['first_name'] . ' ' . $s['last_name']) ?></td>
+                            <td><input type="checkbox" name="<?= $n ?>[done]" value="1" data-col="done" <?= $r['done'] ? 'checked' : '' ?> aria-label="Done"></td>
+                            <td><input type="number" name="<?= $n ?>[mark]" value="<?= e((string) $r['mark']) ?>" min="0" max="<?= HOMEWORK_MARK_MAX ?>" step="1" class="mark" aria-label="Mark out of <?= HOMEWORK_MARK_MAX ?>"></td>
+                            <td><input type="checkbox" name="<?= $n ?>[feedback_given]" value="1" data-col="feedback_given" <?= $r['feedback_given'] ? 'checked' : '' ?> aria-label="Feedback given"></td>
+                        </tr>
+                    <?php endforeach ?>
+                </tbody>
+            </table>
+            <div class="buttons"><button class="primary">Save</button></div>
+        </form>
+    <?php endif ?>
+
+    <form method="post" class="card">
+        <h2>Details</h2>
+        <input type="hidden" name="action" value="details">
+        <div class="fields">
+            <label>Title <input name="title" value="<?= e($hw['title']) ?>" required></label>
+            <label>Set on <input type="date" name="set_date" value="<?= e($hw['set_date']) ?>" required></label>
+            <label>Due <input type="date" name="due_date" value="<?= e($hw['due_date']) ?>"></label>
+        </div>
+        <div class="buttons">
+            <button>Save details</button>
+            <button name="action" value="delete" class="danger" formnovalidate
+                    onclick="return confirm('Delete this homework and everything recorded for it?')">Delete homework</button>
+        </div>
+    </form>
+
+    <script>
+        // The tick box in a column heading ticks or unticks that whole column.
+        document.querySelectorAll('[data-all]').forEach(function (all) {
+            all.addEventListener('change', function () {
+                document.querySelectorAll('[data-col="' + all.dataset.all + '"]').forEach(function (box) { box.checked = all.checked; });
+            });
+        });
+        // Typing a mark ticks Done, to match how it's saved.
+        document.querySelectorAll('.results .mark').forEach(function (mark) {
+            mark.addEventListener('input', function () {
+                if (mark.value !== '') mark.closest('tr').querySelector('[data-col="done"]').checked = true;
+            });
+        });
+    </script>
+
+<?php endif ?>

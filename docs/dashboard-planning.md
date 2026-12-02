@@ -1,5 +1,7 @@
 # Teacher Planner: dashboard planning
 
+> **Out of date (2026-12-02):** the timetable, Today view and lesson planner were dropped; the app is now a record keeper. Kept for history only. See CLAUDE.md §1 and §10.
+
 _Summary from 20 November 2026. Review it, tick boxes and fill in the blanks, then draw the wireframe with Excalidraw in Section 4._
 
 ---

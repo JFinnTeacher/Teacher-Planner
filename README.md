@@ -1,25 +1,25 @@
-# Teacher Planner
+# Teacher Records
 
-A personal planner and tracker for an Irish secondary school teacher. It combines the lesson planning I like from **GGC Teacher Planner** with the flexible mark recording of **Additio**, and drops the features of both that I don't use.
+A personal record keeper for an Irish secondary school teacher: class lists, plus the results of homework, classroom projects, exams and CBAs, and which topics each class has covered. Flexible recording in the style of **Additio**, without the parts I don't use. (Daily planning is done on paper; the timetable and lesson planner were dropped in December 2026.)
 
 It's a small PHP web app, self-hosted on my YunoHost server, so the same data is available on my work and home laptops.
 
 ## Features
 
 **Built**
-- **Periods:** the bell schedule, including breaks and lunch.
-- **Classes:** name, subject, year group (1st Year … TY … 6th Year), room, timetable code and colour.
+- **My classes (Home):** a card for each class, opening its records in tabs.
+- **Classes:** name, subject, year group (1st Year … TY … 6th Year), class code and colour.
 - **Students:** one central list, with students linked to one or more classes so they carry over from year to year. Paste a list from Excel or import a CSV, with a preview before anything is saved. Names you already have are matched, not duplicated, and Irish names with fadas are handled correctly.
-- **Timetable:** a fixed Monday–Friday grid. A double is the same class in back-to-back periods.
-- **Today and Week:** the timetable on real dates, with doubles joined, breaks, rooms and the current period marked.
 - **Settings:** light, dark or match-Windows mode, a site palette (blue, green, purple or red), which class colours to offer, and an **Update app** button that pulls the latest version from GitHub.
 
-**Planned for the alpha**
-- One-off cover lessons for a temporary class.
-- A lesson planner: title, objectives, homework and due date, resources and links. Mark lessons as taught, or bump them to the next lesson.
-- A gradebook with separate **Homework** (handed in / late / missing) and **Assessment** sections (marks out of N, or JC descriptors for CBAs).
+- **Homework:** each piece set for a class, and per student: done or not, a mark out of 10 and whether feedback was given.
+- **Projects** and **Exams:** set up with one or more elements (e.g. Practical and Written) and their marks; enter marks per student; the total and percentage are worked out, with class averages.
 
-**Later:** schemes of work, a to-do list, term dates and closures, and CSV / print exports.
+**Planned**
+- **CBAs:** the outcome of CBA 1 and CBA 2 for each student (JC descriptors).
+- **Topics:** a master list per subject, with topics and sub-topics, applied to classes to record progress.
+
+**Later:** CSV / Excel exports, a backup button, year-end archiving.
 
 Up-to-date status and next steps are in [CLAUDE.md §9–§10](CLAUDE.md#9-current-status).
 
@@ -39,7 +39,7 @@ Up-to-date status and next steps are in [CLAUDE.md §9–§10](CLAUDE.md#9-curre
    ```
 4. Open http://localhost:8000.
 
-The database (`data/planner.sqlite`) is created automatically on first use, with the bell schedule preloaded. Schema changes are applied automatically too, after a copy of the database is saved in `data/backups/`.
+The database (`data/planner.sqlite`) is created automatically on first use. Schema changes are applied automatically too, after a copy of the database is saved in `data/backups/`.
 
 ## Deploying
 

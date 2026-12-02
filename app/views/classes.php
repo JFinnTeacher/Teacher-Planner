@@ -4,7 +4,7 @@
     <div class="card">
         <table class="table">
             <thead>
-                <tr><th></th><th>Name</th><th>Subject</th><th>Year</th><th>Timetable code</th><th>Per week</th><th>Students</th><th></th></tr>
+                <tr><th></th><th>Name</th><th>Subject</th><th>Year</th><th>Class code</th><th>Students</th><th></th></tr>
             </thead>
             <tbody>
                 <?php foreach ($classes as $c): ?>
@@ -14,7 +14,6 @@
                         <td><?= e($c['subject']) ?></td>
                         <td><?= e($c['year_group']) ?></td>
                         <td><?= e($c['tt_code']) ?></td>
-                        <td><?= (int) $c['lessons_per_week'] ?></td>
                         <td><a href="<?= e(url('students', ['class' => $c['id']])) ?>"><?= (int) $c['student_count'] ?></a></td>
                         <td><a href="<?= e(url('classes', ['edit' => $c['id']])) ?>">Edit</a></td>
                     </tr>
@@ -46,8 +45,7 @@
                 <?php endif ?>
             </select>
         </label>
-        <label>Usual room <input name="room" value="<?= e($form['room']) ?>"></label>
-        <label>Timetable code <input name="tt_code" value="<?= e($form['tt_code']) ?>" placeholder="e.g. 2Cod C"></label>
+        <label>Class code <input name="tt_code" value="<?= e($form['tt_code']) ?>" placeholder="e.g. 2Cod C"></label>
     </div>
 
     <fieldset class="colours">

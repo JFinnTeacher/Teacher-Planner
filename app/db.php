@@ -159,6 +159,85 @@ function migrations(): array
             -- archived; they're hidden from the lists, Add existing and import matching until restored.
             ALTER TABLE student ADD COLUMN archived INTEGER NOT NULL DEFAULT 0;
             SQL,
+
+        8 => <<<'SQL'
+            -- The timetable and planner were dropped (2026-12-02): the app now only keeps records.
+            -- The automatic backup made before this runs keeps a copy of the old data.
+            DROP TABLE timetable_slot;
+            DROP TABLE period;
+            ALTER TABLE class DROP COLUMN room;
+            ALTER TABLE class DROP COLUMN is_temporary;
+
+            -- A piece of homework set for a class.
+            CREATE TABLE homework (
+                id       INTEGER PRIMARY KEY AUTOINCREMENT,
+                class_id INTEGER NOT NULL REFERENCES class(id) ON DELETE CASCADE,
+                title    TEXT    NOT NULL,
+                set_date TEXT    NOT NULL,             -- 'YYYY-MM-DD'
+                due_date TEXT    NOT NULL DEFAULT ''   -- 'YYYY-MM-DD', or '' if none
+            );
+            CREATE INDEX homework_class ON homework (class_id, set_date);
+
+            -- Each student's record for a piece of homework. No row = nothing recorded yet.
+            CREATE TABLE homework_result (
+                homework_id    INTEGER NOT NULL REFERENCES homework(id) ON DELETE CASCADE,
+                student_id     INTEGER NOT NULL REFERENCES student(id) ON DELETE CASCADE,
+                done           INTEGER NOT NULL DEFAULT 0,
+                mark           INTEGER CHECK (mark BETWEEN 0 AND 10),  -- out of 10, NULL = no mark
+                feedback_given INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (homework_id, student_id)
+            );
+            CREATE INDEX homework_result_student ON homework_result (student_id);
+            SQL,
+
+        9 => <<<'SQL'
+            -- A project or exam for a class, made of one or more elements (e.g. Practical, Written),
+            -- each marked out of its own total. Totals and percentages are worked out, never stored.
+            CREATE TABLE assessment (
+                id       INTEGER PRIMARY KEY AUTOINCREMENT,
+                class_id INTEGER NOT NULL REFERENCES class(id) ON DELETE CASCADE,
+                kind     TEXT    NOT NULL CHECK (kind IN ('project', 'exam')),
+                title    TEXT    NOT NULL,
+                date     TEXT    NOT NULL DEFAULT ''   -- 'YYYY-MM-DD', or '' if none
+            );
+            CREATE INDEX assessment_class ON assessment (class_id, kind, date);
+
+            CREATE TABLE assessment_element (
+                id            INTEGER PRIMARY KEY AUTOINCREMENT,
+                assessment_id INTEGER NOT NULL REFERENCES assessment(id) ON DELETE CASCADE,
+                name          TEXT    NOT NULL,
+                out_of        REAL    NOT NULL CHECK (out_of > 0),
+                sort          INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE INDEX assessment_element_assessment ON assessment_element (assessment_id, sort);
+
+            -- A student's mark for one element. No row = not entered yet (not the same as 0).
+            CREATE TABLE assessment_mark (
+                element_id INTEGER NOT NULL REFERENCES assessment_element(id) ON DELETE CASCADE,
+                student_id INTEGER NOT NULL REFERENCES student(id) ON DELETE CASCADE,
+                mark       REAL    NOT NULL CHECK (mark >= 0),
+                PRIMARY KEY (element_id, student_id)
+            );
+            CREATE INDEX assessment_mark_student ON assessment_mark (student_id);
+            SQL,
+
+        10 => <<<'SQL'
+            -- A student can be absent for an element (e.g. missed the practical): no mark, and the
+            -- element is left out of their total and percentage. SQLite can't relax NOT NULL on a
+            -- column, so the table is rebuilt with its rows copied across.
+            CREATE TABLE assessment_mark_new (
+                element_id INTEGER NOT NULL REFERENCES assessment_element(id) ON DELETE CASCADE,
+                student_id INTEGER NOT NULL REFERENCES student(id) ON DELETE CASCADE,
+                mark       REAL    CHECK (mark >= 0),        -- NULL only when absent
+                absent     INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (element_id, student_id),
+                CHECK ((absent = 1 AND mark IS NULL) OR (absent = 0 AND mark IS NOT NULL))
+            );
+            INSERT INTO assessment_mark_new (element_id, student_id, mark) SELECT element_id, student_id, mark FROM assessment_mark;
+            DROP TABLE assessment_mark;
+            ALTER TABLE assessment_mark_new RENAME TO assessment_mark;
+            CREATE INDEX assessment_mark_student ON assessment_mark (student_id);
+            SQL,
     ];
 }
 

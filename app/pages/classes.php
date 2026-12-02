@@ -1,6 +1,6 @@
 <?php
 
-const CLASS_FIELDS = ['name', 'subject', 'year_group', 'room', 'tt_code', 'colour'];
+const CLASS_FIELDS = ['name', 'subject', 'year_group', 'tt_code', 'colour'];
 
 $errors = [];
 $blank = ['id' => null, 'colour' => array_key_first(colours())] + array_fill_keys(CLASS_FIELDS, '');
@@ -18,13 +18,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int) ($_POST['id'] ?? 0) ?: null;
 
     if (($_POST['action'] ?? '') === 'delete' && $id) {
-        $inTimetable = db()->prepare('SELECT COUNT(*) FROM timetable_slot WHERE class_id = ?');
-        $inTimetable->execute([$id]);
         $hasStudents = db()->prepare('SELECT COUNT(*) FROM class_student WHERE class_id = ?');
         $hasStudents->execute([$id]);
-        if ($inTimetable->fetchColumn() > 0) {
-            $errors[] = 'This class is in the timetable. Remove it from the timetable first.';
-        } elseif ($hasStudents->fetchColumn() > 0) {
+        if ($hasStudents->fetchColumn() > 0) {
             $errors[] = 'This class has students. Remove them from it on the Students page first (they stay in your list).';
         } else {
             db()->prepare('DELETE FROM class WHERE id = ?')->execute([$id]);
@@ -56,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 db()->prepare("UPDATE class SET $set WHERE id = ?")->execute([...$values, $id]);
             } else {
                 $cols = implode(', ', CLASS_FIELDS);
-                db()->prepare("INSERT INTO class ($cols) VALUES (?, ?, ?, ?, ?, ?)")->execute($values);
+                db()->prepare("INSERT INTO class ($cols) VALUES (?, ?, ?, ?, ?)")->execute($values);
             }
             redirect('classes', ['msg' => 'saved']);
         }
@@ -65,9 +61,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $classes = db()->query(
     'SELECT c.*,
-            (SELECT COUNT(*) FROM timetable_slot s WHERE s.class_id = c.id) AS lessons_per_week,
             (SELECT COUNT(*) FROM class_student cs WHERE cs.class_id = c.id) AS student_count
-     FROM class c WHERE is_temporary = 0 ' . class_order('c')
+     FROM class c ' . class_order('c')
 )->fetchAll();
 
 render('classes', ['title' => 'Classes', 'classes' => $classes, 'form' => $form, 'errors' => $errors]);

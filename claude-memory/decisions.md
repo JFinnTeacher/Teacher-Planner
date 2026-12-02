@@ -11,6 +11,45 @@ Record each decision with the date, what was chosen, and why. Newest at the top.
 -->
 
 
+## 2026-12-02: Projects and exams built; topic and totals assumptions confirmed
+**Confirmed:** topic progress is recorded per class (ticked with the date covered; a topic is done when all its sub-topics are), and there is no combined or weighted total across sections.
+**How projects and exams work (Claude's defaults, Jim to correct as it's used):**
+- One shared structure (`assessment` + `assessment_element` + `assessment_mark`, migration 9); Projects and Exams are separate tabs.
+- Set-up: title, optional date, and one or more elements each with "marked out of". A single element with no name is called "Mark". Elements can be added, renamed or removed later (removing deletes that element's marks). A total can't be lowered below a mark already given.
+- Marks can have decimals (12.5, or 12,5). Blank = not entered (not 0). A student's total and % appear only once every element has a mark or is absent.
+- **Absent (Jim, 2026-12-02):** type A (or abs / absent) in a mark box. Absent is per element; absent elements are left out of that student's total and % (e.g. absent for Practical, 50/60 Written → "50 / 60", 83%). Absent for everything → "Absent", no %. Absences are left out of class averages. Stored as `assessment_mark.absent = 1` with `mark` NULL (migration 10).
+- **% (Jim, 2026-12-02):** a whole number, rounded to the nearest (72.5 → 73, 72.4 → 72). Class average = average of students' %; per-element averages of entered marks.
+- The marks grid works out totals and % as you type; the server works them out again when the page loads.
+**Revisit if:** absent should count as 0 for some assessments.
+
+
+## 2026-12-02: Homework marks, CBAs, topics, assessment setup; renamed Teacher Records
+**Decision:**
+- **Homework mark:** a whole number out of 10 (optional). A mark counts as done.
+- **CBAs:** record only the outcome of CBA 1 and CBA 2 per student (the four JC descriptors). **LC coursework is not recorded** (I don't correct it).
+- **Topics:** a **master list per subject**, with topics and sub-topics. A master list is applied to a class, and progress is recorded for that class.
+- **Assessments (projects, exams):** when setting one up I choose how many elements and the marks (total) for each; marks are then entered per student per element.
+- **Name:** the app is now **Teacher Records** (APP_NAME). The repo, folder and database file (`planner.sqlite`) keep their names so the server setup doesn't change.
+- **Old data:** migration 8 dropped `period`, `timetable_slot`, `class.room` and `class.is_temporary` (the automatic backup before it keeps a copy).
+**Not answered, assumed:** no combined or weighted total across sections; each section stands alone. Topic progress is per class (not per student). Confirm when building topics.
+
+
+## 2026-12-02: How projects, homework and exams are recorded
+**Decision:**
+- **Projects:** each project has a total (out of N); each student gets a mark; the app works out the percentage.
+- **Homework:** each piece is marked done / not done per student, with an optional grade and a "feedback given" tick box.
+- **Exams:** one or more elements (e.g. Practical and Written), each with its own total. A mark per student per element; the app adds up the total mark for the exam and works out the final percentage. **No JC or LC grade bands**: the percentage is the result.
+**How to apply:** Projects and exams share one structure: an assessment with one or more elements (a project is simply one element). Percent = sum of marks / sum of element totals; it's worked out when shown, never stored. A blank mark is "not entered", not zero.
+
+
+## 2026-12-02: Record keeper only; timetable and planner dropped
+**Decision:** The app becomes a record keeper for my classes. It keeps classes and class lists, and adds five kinds of record: classroom project results, homework completion, exam results (with calculations), CBA results and topic completion. The timetable, periods, Today / Week views, cover lessons and the lesson planner are dropped. Daily planning moves to a paper diary.
+**Why:** Based on how I actually use my tools, the record keeping (the Additio side) is what I need on both laptops; planning works better on paper.
+**Done the same day:** Periods, Timetable, Today and Week pages and `app/schedule.php` deleted. Home is now "My classes" (a card per class). "Usual room" removed from Classes; "Timetable code" renamed "Class code". The `period` and `timetable_slot` tables were left in the database, unused, until I confirm they can be dropped. Deleting a class clears its old timetable rows.
+**No longer applies:** the open questions on bump, lesson homework → gradebook, mid-year timetable changes and time format; the Today dashboard plan (docs/dashboard-planning.md). Offline viewing (2026-11-20) was mainly for Today / Week, so it's now a "maybe".
+**Revisit if:** the paper diary stops working for me. The removed code is in git history (last commit with it: d9db26a).
+
+
 ## 2026-11-20: Stay on the YunoHost server; OneDrive for backups only
 **Decision:** Keep the current setup (PHP + SQLite on the YunoHost server) as the one place the data lives. No rewrite as a desktop app. Later: add offline *viewing* (a service worker that shows the last-seen pages when the server can't be reached). OneDrive gets a one-way daily copy of the database as a backup, never a live copy.
 **Options considered:**

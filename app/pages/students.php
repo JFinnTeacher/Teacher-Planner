@@ -69,7 +69,7 @@ function add_to_class(int $classId, int $studentId): void
     db()->prepare('INSERT OR IGNORE INTO class_student (class_id, student_id) VALUES (?, ?)')->execute([$classId, $studentId]);
 }
 
-$classes = db()->query('SELECT id, name, colour FROM class WHERE is_temporary = 0 ' . class_order())->fetchAll();
+$classes = db()->query('SELECT id, name, colour FROM class ' . class_order())->fetchAll();
 $showAll = ($_GET['class'] ?? '') === 'all';
 $class = null;
 if (!$showAll) {

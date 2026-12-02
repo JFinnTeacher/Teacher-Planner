@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 // Repo root: the folder holding app/, www/ and data/ (locally and on the server).
 define('ROOT', dirname(__DIR__));
-define('APP_NAME', 'Teacher Planner');
+define('APP_NAME', 'Teacher Records');
 
 // Running on this laptop with `php -S`, rather than on the server.
 define('IS_LOCAL', PHP_SAPI === 'cli-server');
@@ -13,8 +13,6 @@ define('IS_LOCAL', PHP_SAPI === 'cli-server');
 date_default_timezone_set('Europe/Dublin');
 
 require __DIR__ . '/db.php';
-
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
 const YEAR_GROUPS = ['1st Year', '2nd Year', '3rd Year', 'TY', '5th Year', '6th Year'];
 
@@ -30,10 +28,34 @@ function class_order(string $table = ''): string
     return "ORDER BY CASE $col$cases ELSE 99 END, $name COLLATE NOCASE";
 }
 
-// The bell schedule, in order through the day.
-function periods(): array
+// For a class's record pages (?class=ID): all classes (for the picker) and the chosen one.
+// With no valid class, goes to the first class, or Home if there are none.
+function pick_class(string $page): array
 {
-    return db()->query('SELECT * FROM period ORDER BY start_time')->fetchAll();
+    $classes = db()->query('SELECT id, name, colour FROM class ' . class_order())->fetchAll();
+    $id = (int) ($_GET['class'] ?? 0);
+    $class = current(array_filter($classes, fn($c) => $c['id'] === $id)) ?: null;
+    if (!$class) {
+        $classes ? redirect($page, ['class' => $classes[0]['id']]) : redirect('home');
+    }
+    return [$class, $classes];
+}
+
+// A class's students, by surname.
+function class_members(int $classId): array
+{
+    $stmt = db()->prepare('SELECT s.id, s.first_name, s.last_name FROM student s
+                           JOIN class_student cs ON cs.student_id = s.id AND cs.class_id = ?
+                           ORDER BY s.last_name COLLATE NOCASE, s.first_name COLLATE NOCASE');
+    $stmt->execute([$classId]);
+    return $stmt->fetchAll();
+}
+
+// 'YYYY-MM-DD' and a real date.
+function valid_date(string $date): bool
+{
+    $d = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+    return $d && $d->format('Y-m-d') === $date;
 }
 
 const THEMES = ['light' => 'Light', 'dark' => 'Dark', 'auto' => 'Match Windows'];
@@ -95,11 +117,6 @@ function redirect(string $page, array $params = []): never
 {
     header('Location: ' . url($page, $params));
     exit;
-}
-
-function valid_time(string $time): bool
-{
-    return (bool) preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time);
 }
 
 // Escape text for HTML output.

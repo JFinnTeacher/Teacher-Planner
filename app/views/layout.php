@@ -1,9 +1,8 @@
 <?php
 // Menu (left sidebar): a page => label, or a group name => [page => label] shown as a section that folds up.
 $menu = [
-    'home' => 'Today',
-    'week' => 'Week',
-    'Setup' => ['periods' => 'Periods', 'classes' => 'Classes', 'students' => 'Students', 'timetable' => 'Timetable'],
+    'home' => 'My classes',
+    'Setup' => ['classes' => 'Classes', 'students' => 'Students'],
     'settings' => 'Settings',
 ];
 $currentPage = $_GET['page'] ?? 'home';
