@@ -154,7 +154,7 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
                                 $value = isset($typedMarks[$s['id']][$elId]) ? $typedMarks[$s['id']][$elId]
                                     : (!isset($saved[$elId]) ? '' : ($saved[$elId] === ABSENT ? ABSENT : fmt_number($saved[$elId]))); ?>
                                 <td class="mark-cell"><input name="m[<?= (int) $s['id'] ?>][<?= (int) $elId ?>]" value="<?= e($value) ?>" class="mark<?= is_absent_text($value) ? ' absent' : '' ?>"
-                                           data-max="<?= e(fmt_number((float) $el['out_of'])) ?>" aria-label="<?= e($el['name']) ?> mark for <?= e($s['first_name'] . ' ' . $s['last_name']) ?>, out of <?= e(fmt_number((float) $el['out_of'])) ?>"><span class="out-of" aria-hidden="true">/ <?= e(fmt_number((float) $el['out_of'])) ?></span></td>
+                                           data-max="<?= e(fmt_number((float) $el['out_of'])) ?>" aria-label="<?= e($el['name']) ?> mark for <?= e($s['first_name'] . ' ' . $s['last_name']) ?>, out of <?= e(fmt_number((float) $el['out_of'])) ?>"></td>
                             <?php endforeach ?>
                             <?php if (count($elements) > 1): ?><td class="total"><?= e($totalText) ?></td><?php endif ?>
                             <?php // data-pct ('' = not complete, 'absent', or the exact %) feeds the summary cards. ?>
