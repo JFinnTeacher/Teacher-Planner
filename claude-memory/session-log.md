@@ -11,7 +11,7 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 
 ## 2026-12-02 (laptop): Home homework fixes, summary cards, Topics
 **Did:** Home's homework panel: added a Coming up list (not due yet); unchecked homework no longer hidden by blank rows saved with the grid's Save button (only a done tick, mark or feedback tick counts). Classes with no students still skipped (Jim's choice). Projects / Exams / Homework grids: summary cards (Average / Highest / Lowest / Not in; Homework: Done / Not done / Average mark / Feedback), compact rows, % bar, cards update as you type; dropped "/ max" beside each mark box. CBAs keep their counts, no cards. Built Topics (migration 15): Setup → Topics (named lists as indented text, ticks kept by title match, confirm before removing ticked ones) and a class Topics tab (choose list, tick + date, autosave, progress). Backup deferred until the app is in real use. Tested on a scratch copy with fake names.
-**Next:** Jim to try Topics with a real syllabus; then Homework overview (if wanted).
+**Next:** use it for real (a real syllabus in Topics, a real exam); then CSV / Excel export (Christmas reports), a student's record page, Homework overview. Order and reasons in CLAUDE.md §10; summary for Jim's own plan in docs/summary-2026-12-02.md.
 
 ## 2026-12-02 (laptop): autosave on the record grids
 **Did:** Homework results, project / exam marks, CBAs and Notes now save each student's row as soon as it changes (`www/assets/autosave.js`, `posted_rows()` in bootstrap). Totals refresh from the server after each save. Save buttons kept for no-JS. `.gitattributes` set to `eol=lf` to stop the CRLF warnings.

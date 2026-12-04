@@ -199,9 +199,14 @@ _Updated 2026-12-02._ **Record keeper (Teacher Records). Setup, Homework, Projec
 
 In order. Each step should leave a working app that can be pushed and deployed.
 
-1. **Homework overview:** a grid of every piece for a class (students × homework), if wanted.
-2. **Backup** (deferred 2026-12-02 until the app is in real use): a "Download backup" button in Settings (the SQLite file); confirm My Webapp is in YunoHost backups; a daily one-way copy to OneDrive (decided 2026-11-20).
-3. **Later:** CSV / Excel export of results, a student's record across all their classes, archiving classes at year end, "move everyone up a year". Offline viewing (decided 2026-11-20) is less useful without a daily planner; revisit.
+Suggested order (2026-12-02). Summary for my own plan: [docs/summary-2026-12-02.md](docs/summary-2026-12-02.md).
+
+1. **Try it in real use:** paste a real syllabus into Topics; mark a real exam and some homework with the new layout. Fix whatever comes up before adding more.
+2. **CSV / Excel export:** a Download button on each exam, project and homework, and a whole-class sheet (students down the side, every piece across the top). Timely for Christmas exams and reports. CSV, no new library.
+3. **A student's record:** one page per student with all their marks, homework, CBAs and notes across their classes (parent-teacher meetings).
+4. **Homework overview:** a grid of every piece for a class (students × homework), to spot who keeps missing it.
+5. **Backup** (deferred 2026-12-02 until the app is in real use): a "Download backup" button in Settings (the SQLite file); confirm My Webapp is in YunoHost backups; a daily one-way copy to OneDrive (decided 2026-11-20).
+6. **Later (year end):** archiving classes, "move everyone up a year". Offline viewing (decided 2026-11-20) is less useful without a daily planner; revisit.
 
 **Open questions for me:** kept in [claude-memory/open-questions.md](claude-memory/open-questions.md). Check it before starting each step.
 
