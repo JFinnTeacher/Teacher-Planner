@@ -80,7 +80,7 @@ All decided 2026-12-02: see [claude-memory/open-questions.md](claude-memory/open
 
 **SQLite tables, not one JSON document.** Schema lives in `app/db.php` as numbered migrations (never edit one that has run; add a new number). Tables make questions like "who hasn't handed in" simple, keep edits safe when both laptops are in use, and make CSV export easy.
 
-**Built** (migrations 1–15): `class`, `colour`, `setting`, `student`, `class_student`, `homework`, `homework_result`, `assessment`, `assessment_element`, `assessment_mark`, `assessment_feedback`, `cba_result`, `class_note`, `topic_list`, `topic`, `topic_done`. Migration 8 dropped the planner's `period` and `timetable_slot` tables and `class.room` / `class.is_temporary`. Results tables reference `student_id` and cascade on delete.
+**Built** (migrations 1–16): `class`, `colour`, `setting`, `student`, `class_student`, `homework`, `homework_result`, `assessment`, `assessment_element`, `assessment_mark`, `assessment_feedback`, `cba_result`, `class_note`, `topic_list`, `topic`, `topic_done`. Migration 8 dropped the planner's `period` and `timetable_slot` tables and `class.room` / `class.is_temporary`. Results tables reference `student_id` and cascade on delete.
 
 | Table | Key fields | Notes |
 |---|---|---|
@@ -95,7 +95,7 @@ All decided 2026-12-02: see [claude-memory/open-questions.md](claude-memory/open
 | `assessment_element` | assessment_id, name, out_of (REAL > 0), sort | E.g. Practical / Written; a project usually has one (unnamed = "Mark"). Removing one deletes its marks; out_of can't go below a mark already given. |
 | `assessment_mark` | element_id, student_id, mark (REAL ≥ 0, NULL only when absent), absent (0/1) | No row = not entered (not 0). Absent (typed as A) leaves that element out of the student's total and %. Total and % worked out when shown, once every element is marked or absent; % rounded to the nearest whole number. No grade bands. Rebuilt in migration 10 to allow absent. |
 | `assessment_feedback` | assessment_id, student_id | Feedback given on a project (migration 14). A row = given; no row = not yet. Projects only (`'feedback' => true` in `ASSESSMENT_KINDS`). Saved with the marks; only current class members are touched. |
-| `cba_result` | class_id, student_id, cba (1 / 2), descriptor | descriptor = a key of `CBA_DESCRIPTORS` (exceptional / above / in_line / yet_to_meet). No row = not recorded. Only for classes in `CBA_YEARS` (1st–3rd Year; `has_cbas()`). Page: `cbas`. |
+| `cba_result` | class_id, student_id, cba (1 / 2), descriptor | descriptor = a key of `CBA_DESCRIPTORS` (exceptional / above / in_line / yet_to_meet / not_reported; Not Reported shows in red, migration 16). No row = not recorded. Only for classes in `CBA_YEARS` (1st–3rd Year; `has_cbas()`). Page: `cbas`. |
 | `class_note` | class_id, student_id, note, updated ('YYYY-MM-DD') | A note about a student for one class (Notes tab), separate from the general `student.note`. Only changed notes are saved (keeps the date); emptied = row deleted. Kept if the student leaves the class. Page: `notes`. |
 | `topic_list` | name | A named master list (e.g. "JC Engineering"), made in Setup → Topics (page `topic-lists`). Deleting it cascades its topics and ticks; classes following it go back to none. |
 | `topic` | list_id, parent_id (NULL = topic, else sub-topic), title, sort | Edited as text (a line per topic, sub-topics indented); saving matches lines to saved topics by title at the same level, so reordering keeps ticks; renaming / removing a ticked one asks first (`app/topics.php`). One running `sort` for the whole list. |
@@ -189,7 +189,7 @@ _Updated 2026-12-02._ **Record keeper (Teacher Records). Setup, Homework, Projec
 | Notes | ✅ A note per student for this class, with the date last changed; general note shown in grey for context |
 | Homework | ✅ List per class (set / due, done count, feedback count, average mark); per piece: done tick, mark / 10, feedback-given tick, tick-whole-column boxes; edit / delete |
 | Projects + Exams | ✅ List per class (date, out of, fully marked count, class average %); set-up with any number of elements; summary cards (Average / Highest / Lowest / Not in, worked out as you type; Homework has Done / Not done / Average mark / Feedback); compact marks grid with live total and % bar, A = absent (left out of total and %), class averages; edit elements / delete. Projects also have a Feedback given tick per student (tick-all box, count on the list) |
-| CBAs | ✅ CBA 1 and CBA 2 descriptor drop-downs per student, count per descriptor; 1st–3rd Year classes only |
+| CBAs | ✅ CBA 1 and CBA 2 descriptor drop-downs per student (plus Not Reported, highlighted red), count per descriptor; 1st–3rd Year classes only |
 | Topics | ✅ Setup → Topics: named master lists edited as an indented text box (paste a whole syllabus); keeps ticks when reordered, asks before removing ticked ones. Class Topics tab: choose the list, tick each sub-topic with the date (today by default, autosaves), progress bar, a count per topic |
 | Timetable / planner | 🗑 Removed 2026-12-02; tables dropped in migration 8 |
 

@@ -281,6 +281,8 @@ textarea {
 /* Results grids (Homework, Projects, Exams) */
 input.mark { width: 5rem; }
 input.mark.bad { border-color: var(--danger); background: var(--fail); }
+/* A CBA marked Not Reported stands out in red (updates as soon as it is picked). */
+select:has(option[value="not_reported"]:checked) { border-color: var(--danger); background: var(--fail); color: var(--danger); font-weight: 600; }
 input.mark.absent { color: var(--muted); font-weight: 600; }
 /* Autosave (assets/autosave.js). The hint only shows when the script is running; otherwise there's a Save button. */
 .autosave-hint { display: none; }

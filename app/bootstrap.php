@@ -18,12 +18,14 @@ const YEAR_GROUPS = ['1st Year', '2nd Year', '3rd Year', 'TY', '5th Year', '6th 
 
 // CBAs are Junior Cycle only, so the CBAs tab appears for these year groups and no others.
 const CBA_YEARS = ['1st Year', '2nd Year', '3rd Year'];
-// The four JC descriptors, best first. Never rename a key: cba_result.descriptor stores it.
+// The four JC descriptors, best first, then Not Reported (shown in red).
+// Never rename a key: cba_result.descriptor stores it.
 const CBA_DESCRIPTORS = [
     'exceptional' => 'Exceptional',
     'above'       => 'Above Expectations',
     'in_line'     => 'In Line with Expectations',
     'yet_to_meet' => 'Yet to Meet Expectations',
+    'not_reported' => 'Not Reported',
 ];
 
 function has_cbas(array $class): bool

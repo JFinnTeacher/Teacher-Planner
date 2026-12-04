@@ -307,6 +307,21 @@ function migrations(): array
             );
             CREATE INDEX topic_done_topic ON topic_done (topic_id);
             SQL,
+
+        16 => <<<'SQL'
+            -- Allow 'not_reported' as a CBA outcome. SQLite can't change a CHECK, so rebuild the table.
+            CREATE TABLE cba_result_new (
+                class_id   INTEGER NOT NULL REFERENCES class(id) ON DELETE CASCADE,
+                student_id INTEGER NOT NULL REFERENCES student(id) ON DELETE CASCADE,
+                cba        INTEGER NOT NULL CHECK (cba IN (1, 2)),
+                descriptor TEXT    NOT NULL CHECK (descriptor IN ('exceptional', 'above', 'in_line', 'yet_to_meet', 'not_reported')),
+                PRIMARY KEY (class_id, student_id, cba)
+            );
+            INSERT INTO cba_result_new (class_id, student_id, cba, descriptor) SELECT class_id, student_id, cba, descriptor FROM cba_result;
+            DROP TABLE cba_result;
+            ALTER TABLE cba_result_new RENAME TO cba_result;
+            CREATE INDEX cba_result_student ON cba_result (student_id);
+            SQL,
     ];
 }
 
