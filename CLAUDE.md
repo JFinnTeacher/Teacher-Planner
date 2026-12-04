@@ -207,6 +207,7 @@ Suggested order (2026-12-02). Summary for my own plan: [docs/summary-2026-12-02.
 4. **Homework overview:** a grid of every piece for a class (students × homework), to spot who keeps missing it.
 5. **Backup** (deferred 2026-12-02 until the app is in real use): a "Download backup" button in Settings (the SQLite file); confirm My Webapp is in YunoHost backups; a daily one-way copy to OneDrive (decided 2026-11-20).
 6. **Later (year end):** archiving classes, "move everyone up a year". Offline viewing (decided 2026-11-20) is less useful without a daily planner; revisit.
+7. **Beta / release for other teachers** (when I'm happy with the app): standalone Windows zip or install on their own server, safe updates, login for servers. Full plan: [claude-memory/future-plans.md](claude-memory/future-plans.md).
 
 **Open questions for me:** kept in [claude-memory/open-questions.md](claude-memory/open-questions.md). Check it before starting each step.
 
