@@ -6,6 +6,7 @@ require ROOT . '/app/topics.php';
 
 $list = null;
 $tree = [];
+$outcomes = [];
 if (isset($_GET['list'])) {
     $stmt = db()->prepare('SELECT * FROM topic_list WHERE id = ?');
     $stmt->execute([(int) $_GET['list']]);
@@ -14,11 +15,12 @@ if (isset($_GET['list'])) {
         redirect('topic-lists');
     }
     $tree = topic_tree($list['id']);
+    $outcomes = list_outcomes($list['id']);
 }
 
 $errors = [];
 $confirm = []; // ticked topics the edit would remove, as [id => title], waiting for a yes
-$form = ['name' => $list['name'] ?? '', 'text' => topic_text($tree)];
+$form = ['name' => $list['name'] ?? '', 'text' => topic_text($tree), 'outcomes' => outcome_text($outcomes)];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_same_origin();
@@ -28,6 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $form = [
             'name' => trim((string) ($_POST['name'] ?? '')),
             'text' => str_replace("\r\n", "\n", (string) ($_POST['text'] ?? '')),
+            'outcomes' => str_replace("\r\n", "\n", (string) ($_POST['outcomes'] ?? '')),
         ];
         if ($form['name'] === '') {
             $errors[] = 'Give the list a name, e.g. JC Engineering.';
@@ -39,12 +42,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         $parsed = parse_topic_text($form['text'], $errors);
+        $parsedOutcomes = parse_outcome_text($form['outcomes'], $errors);
+        check_topic_codes($parsed, $parsedOutcomes, $errors);
         if (!$errors) {
             [$plan, $removed] = plan_topic_sync($tree, $parsed);
             // Removing something a class has already ticked off loses that record: ask first.
             $confirm = ticked_topics($removed);
             if (!$confirm || !empty($_POST['confirm'])) {
-                $id = save_topic_list($list['id'] ?? null, $form['name'], $plan, $removed);
+                $id = save_topic_list($list['id'] ?? null, $form['name'], $plan, $removed, $parsedOutcomes);
                 redirect('topic-lists', ['list' => $id, 'msg' => 'saved']);
             }
         }
@@ -65,6 +70,7 @@ if ($list) {
         "SELECT l.id, l.name,
                 (SELECT COUNT(*) FROM topic t WHERE t.list_id = l.id AND t.parent_id IS NULL) AS topics,
                 (SELECT COUNT(*) FROM topic t WHERE t.list_id = l.id AND t.parent_id IS NOT NULL) AS subs,
+                (SELECT COUNT(*) FROM outcome o WHERE o.list_id = l.id) AS outcomes,
                 (SELECT GROUP_CONCAT(c.name, ', ') FROM class c WHERE c.topic_list_id = l.id) AS classes
          FROM topic_list l ORDER BY l.name COLLATE NOCASE"
     )->fetchAll();

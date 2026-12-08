@@ -1,0 +1,86 @@
+1.1 Evaluate and discuss the evolution of engineering practice
+1.2 Describe the impact that engineering developments have had on our world
+1.3 Describe the role of the engineer within a range of engineering disciplines
+1.4 Evaluate the environmental considerations, economic, and societal impacts of engineering decisions in historical and modern times
+1.5 Demonstrate proficiency in the use of measuring instruments, handcraft skills, machining techniques and assembly techniques on a range of materials, ensuring an adherence to precision, quality and finish
+1.6 Describe and use a range of additive and subtractive manufacturing techniques
+1.7 Describe the fundamental principles and theories of manufacturing processes and assembly techniques and apply appropriately to a range of contexts for required applications
+1.8 Demonstrate proficiency in using hand and machine tools
+1.9 Apply safe working techniques and practices and display an awareness of the importance of health and safety
+1.10 Describe the fundamental concepts and principles of computer aided manufacturing techniques
+1.11 Export data from CAD software systems to manufacture components
+1.12 Perform a manufacturing sequence on digitally controlled equipment
+1.13 Recognise emerging trends and technologies in digital manufacturing
+1.14 Explain the effects of heat treatments on materials, their properties, and their applications
+1.15 Select appropriate materials for required applications based on their properties, displaying an awareness for sustainable design and the impact on our environment
+1.16 Plan the manufacturing sequence for a range of projects and tasks
+1.17 Manage time and resources within the allocated timeframe to produce a product
+1.18 Evaluate and critically reflect on the outcome of work completed
+1.19 Document work appropriately in tandem with a design process
+1.20 Describe the necessity for a unified system of measurement
+1.21 Demonstrate the correct use of simple and precision measuring tools and processes
+1.22 Evaluate developments in manufacturing technologies and their impacts on manufacturing and society
+1.23 Outline the features and the operations of an automated manufacturing facility
+1.24 Describe key concepts involved in quality management, statistical process control and sampling
+1.25 Explain machine maintenance intervals and outline examples of preventative maintenance
+2.1 Determine the functional requirements of an engineering control system
+2.2 Model systems inputs, processes, outputs, and the relationships between them using state machine diagrams
+2.3 Recognise the key role that control and energy systems play in engineering
+2.4 Identify appropriate inputs and outputs for an automated system
+2.5 Specify and configure sensors and actuators for a range of simple automated systems
+2.6 Describe the design of a control system using an appropriate technical format
+2.7 Identify suitable energy sources to meet input and output requirements
+2.8 Evaluate the relevant inputs and outputs for any energy requirements
+2.9 Recognise the importance of energy efficiency and the necessity to use renewable energy sources
+2.10 Appreciate control and monitoring design practice, in terms of the user experience, safety and inclusion
+2.11 Implement hardware, software, local control and monitoring interfaces using system analysis specifications
+2.12 Use wired and/or wireless communication techniques to remotely control devices
+2.13 Test and debug wired and/or wireless communication control and monitoring systems
+2.14 Describe the difference between open and closed loop control systems
+2.15 Describe the advancements of autonomous control systems
+2.16 Describe the role of control systems in advanced manufacturing and society
+2.17 Solve design problems using suitable levels of control and automation technology
+3.1 Use sketching in visualising concepts and documenting designs
+3.2 Create models to communicate the physical form of a design
+3.3 Communicate engineering concepts and designs using appropriate media incorporating technical symbols and norms
+3.4 Analyse and interpret technical sketches and drawings to extract relevant information
+3.5 Create engineering working drawings that adhere to established drafting standards
+3.6 Describe and apply the steps involved in the engineering design process
+3.7 Create a design folio to document and evaluate the engineering design process
+3.8 Demonstrate sustainable design practices incorporating ethical design decisions and appropriate safety considerations
+3.9 Describe the main stages and characteristics of the product lifecycle
+3.10 Apply principles of product functionality during the design process
+3.11 Apply principles of human-centred design and universal design
+3.12 Use engineering judgement and/or basic calculations to specify mechanical components
+3.13 Select the correct electrical components for engineering applications using technical data
+3.14 Calculate the specifications and dimensions required for the design of machine components and powered systems
+3.15 Apply tolerances, limits and fits to the design of assembled components
+3.16 Create working prototypes to explore ideas, test functionality and refine design decisions
+3.17 Appreciate the importance of testing in the engineering design and product development process
+4.1 Calculate engineering quantities using appropriate SI units for design and manufacture
+4.2 Describe the production of engineering materials
+4.3 Explain the impact of production and disposal of materials on the environment
+4.4 Identify approaches used to conserve natural resources
+4.5 Describe the various tests available to assess material properties
+4.6 Interpret and communicate test data from material tests to make informed material selection choices
+4.7 Describe the relationship between microstructure and material properties
+4.8 Explain the effects of heat treatment processes for altering the properties of metals
+4.9 Identify the effects of mechanical working on material properties
+4.10 Explain the process of corrosion and preventative measures
+4.11 Calculate the requirements for energy, work and power in the context of engineering systems
+4.12 Describe the energy conversions occurring in engineering systems and processes
+4.13 Analyse closed systems or steady flow systems using a simplified energy balance
+4.14 Calculate mechanical and electrical power demands and the energy efficiency of engineering systems
+4.15 Describe the types and applications of forces and motion
+4.16 Apply calculations of static forces in the design of load bearing elements and components
+4.17 Design linkages and mechanisms to produce given motion profiles
+4.18 Describe and use different power transfer systems and drive systems
+4.19 Calculate and determine friction forces for drive and braking applications
+4.20 Calculate mechanical advantage, velocity ratio and efficiency for simple machines
+4.21 Apply calculations for forces and power in the specification of mechanisms and motor driven systems
+4.22 Identify and describe applications of AC and DC based power
+4.23 Analyse DC circuits for sensor and drive systems
+4.24 Design and build circuits to integrate with control applications
+4.25 Calculate the forces acting on master and slave cylinders involving static fluid pressure using Pascal's Law
+4.26 Interpret and apply fluid circuit diagrams involving valves, cylinders and energy supplies
+4.27 Describe the applications of fluid-based systems in real life

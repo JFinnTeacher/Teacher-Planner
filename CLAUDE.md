@@ -55,7 +55,7 @@ Full notes: [claude-memory/features-additio.md](claude-memory/features-additio.m
 | Classroom projects | A total per element; a mark per student; percentage worked out; feedback-given tick per student | Yes | MVP (built) |
 | Exams | One or more elements (e.g. Practical, Written) set up with their marks; a mark per student per element; total and percentage worked out (no grade bands) | Yes | MVP (built) |
 | CBAs | The outcome of CBA 1 and CBA 2 per student as a JC descriptor (Exceptional / Above Expectations / In Line with Expectations / Yet to Meet Expectations). Only for 1st–3rd Year classes. LC coursework not recorded | Yes | MVP (built) |
-| Topic completion | Named master lists (topics and sub-topics), one chosen per class; progress ticked per class with the date | Yes | MVP (built) |
+| Topic completion | Named master lists (topics and sub-topics), one chosen per class; progress ticked per class with the date. Learning outcomes per list, linked to topics; outcomes covered worked out per class (from my old Theory Tracker spreadsheet, 2026-12-08) | Yes | MVP (built) |
 | Reports / export | Export class lists and results to CSV/Excel | Maybe | Later |
 | Timetable / weekly view, lesson planner, cover lessons | **Dropped 2026-12-02** (paper diary instead) | No | |
 | Schemes of work, to-do list, calendar | Dropped with the planner | No | |
@@ -80,7 +80,7 @@ All decided 2026-12-02: see [claude-memory/open-questions.md](claude-memory/open
 
 **SQLite tables, not one JSON document.** Schema lives in `app/db.php` as numbered migrations (never edit one that has run; add a new number). Tables make questions like "who hasn't handed in" simple, keep edits safe when both laptops are in use, and make CSV export easy.
 
-**Built** (migrations 1–16): `class`, `colour`, `setting`, `student`, `class_student`, `homework`, `homework_result`, `assessment`, `assessment_element`, `assessment_mark`, `assessment_feedback`, `cba_result`, `class_note`, `topic_list`, `topic`, `topic_done`. Migration 8 dropped the planner's `period` and `timetable_slot` tables and `class.room` / `class.is_temporary`. Results tables reference `student_id` and cascade on delete.
+**Built** (migrations 1–17): `class`, `colour`, `setting`, `student`, `class_student`, `homework`, `homework_result`, `assessment`, `assessment_element`, `assessment_mark`, `assessment_feedback`, `cba_result`, `class_note`, `topic_list`, `topic`, `topic_done`, `outcome`, `topic_outcome`. Migration 8 dropped the planner's `period` and `timetable_slot` tables and `class.room` / `class.is_temporary`. Results tables reference `student_id` and cascade on delete.
 
 | Table | Key fields | Notes |
 |---|---|---|
@@ -101,6 +101,8 @@ All decided 2026-12-02: see [claude-memory/open-questions.md](claude-memory/open
 | `topic` | list_id, parent_id (NULL = topic, else sub-topic), title, sort | Edited as text (a line per topic, sub-topics indented); saving matches lines to saved topics by title at the same level, so reordering keeps ticks; renaming / removing a ticked one asks first (`app/topics.php`). One running `sort` for the whole list. |
 | `class.topic_list_id` | → topic_list (SET NULL) | The list a class follows, chosen on its Topics tab (migration 15). |
 | `topic_done` | class_id, topic_id, done_date | A sub-topic (or a topic with no sub-topics) covered by a class, and when. No row = not yet. A topic is done when all its sub-topics are (worked out). Page: `topics`. |
+| `outcome` | list_id, code (e.g. '1.10'), title, sort | A topic list's learning outcomes (migration 17), edited as text in Setup → Topics (a line each, code first). Matched by code on save, so rewording keeps links. Strand = the number before the first dot (worked out). |
+| `topic_outcome` | topic_id, outcome_id | Which outcomes a topic or sub-topic covers; typed as `[1.1, 3.2]` at the end of its line and rewritten from the text on each save. An outcome is covered by a class once any linked topic is done (worked out, `outcome_coverage()`). |
 
 ## 6. Project structure
 
@@ -127,6 +129,8 @@ Teacher-Planner/
 ├── data/                   # planner.sqlite + backups/ (auto copy before each migration); git-ignored, never committed
 ├── docs/server-setup.md    # one-time YunoHost setup (done 2026-10-20)
 ├── tools/server-check.php  # one-off server capability check (not deployed to www)
+├── tools/theory-tracker-to-text.py  # one-off: my old Theory Tracker spreadsheet → paste-ready topic lists
+├── reference/topic-lists/  # paste-ready topics + learning outcomes per subject (from the spreadsheet; no student data)
 └── reference/ggc/export/   # GGC JSON export (reference only; student names scrubbed 2026-10-20)
 ```
 On the server the repo is cloned to `/var/www/my_webapp__2/repo/`; `www` → `repo/www`; the database is `repo/data/planner.sqlite`.
@@ -193,6 +197,7 @@ _Updated 2026-12-08._ **Record keeper (Teacher Records). Setup, Homework, Projec
 | CBAs | ✅ CBA 1 and CBA 2 descriptor drop-downs per student (plus Not Reported, highlighted red), count per descriptor; 1st–3rd Year classes only |
 | Student record | ✅ First version (2026-12-08): click a name on any results grid (or View on Students). A card per class (clicked class first; classes left but still holding records shown last): projects + exams with marks, total, % and class average, CBAs, class note. General and class notes editable (autosave). No homework yet |
 | Topics | ✅ Setup → Topics: named master lists edited as an indented text box (paste a whole syllabus); keeps ticks when reordered, asks before removing ticked ones. Class Topics tab: choose the list, tick each sub-topic with the date (today by default, autosaves), progress bar, a count per topic |
+| Learning outcomes | ✅ (2026-12-08) A second box in Setup → Topics for a list's outcomes; topics name theirs as `[1.1, 3.2]`. Class Topics tab: "X of Y outcomes covered" and a table by strand (✓, the topics covering each, "No topic covers this yet"). Lists from my Theory Tracker spreadsheet are ready to paste in reference/topic-lists/ |
 | Timetable / planner | 🗑 Removed 2026-12-02; tables dropped in migration 8 |
 
 **Known gaps:** no backup/download button yet (but a copy is saved in data/backups/ before every schema change); no automated tests; HTMX not added yet; `class.archived` unused; no overview grid of all homework per student yet.
@@ -203,13 +208,14 @@ In order. Each step should leave a working app that can be pushed and deployed.
 
 Suggested order (2026-12-02). Summary for my own plan: [docs/summary-2026-12-02.md](docs/summary-2026-12-02.md).
 
-1. **Try it in real use:** paste a real syllabus into Topics; mark a real exam and some homework with the new layout. Fix whatever comes up before adding more.
+1. **Try it in real use:** paste the lists in reference/topic-lists/ into Setup → Topics on the server and tick what each class has done (reference/topic-lists/ticks-from-spreadsheet.md); mark a real exam and some homework with the new layout. Fix whatever comes up before adding more.
 2. **CSV / Excel export:** a Download button on each exam, project and homework, and a whole-class sheet (students down the side, every piece across the top). Timely for Christmas exams and reports. CSV, no new library.
 3. **A student's record:** first version built 2026-12-08 (page `student`). Still to do: homework on it, and a print-friendly view for parent-teacher meetings.
 4. **Homework overview:** a grid of every piece for a class (students × homework), to spot who keeps missing it.
 5. **Backup** (deferred 2026-12-02 until the app is in real use): a "Download backup" button in Settings (the SQLite file); confirm My Webapp is in YunoHost backups; a daily one-way copy to OneDrive (decided 2026-11-20).
-6. **Later (year end):** archiving classes, "move everyone up a year". Offline viewing (decided 2026-11-20) is less useful without a daily planner; revisit.
-7. **Beta / release for other teachers** (when I'm happy with the app): standalone Windows zip or install on their own server, safe updates, login for servers. Full plan: [claude-memory/future-plans.md](claude-memory/future-plans.md).
+6. **Topics overview** (from the Theory Tracker's Dashboard): every class's topics and outcomes progress side by side, maybe on Home.
+7. **Later (year end):** archiving classes, "move everyone up a year". Offline viewing (decided 2026-11-20) is less useful without a daily planner; revisit.
+8. **Beta / release for other teachers** (when I'm happy with the app): standalone Windows zip or install on their own server, safe updates, login for servers. Full plan: [claude-memory/future-plans.md](claude-memory/future-plans.md).
 
 **Open questions for me:** kept in [claude-memory/open-questions.md](claude-memory/open-questions.md). Check it before starting each step.
 

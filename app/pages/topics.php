@@ -61,5 +61,10 @@ $stmt = db()->prepare('SELECT topic_id, done_date FROM topic_done WHERE class_id
 $stmt->execute([$class['id']]);
 $done = array_filter(($typed ?? []) + $stmt->fetchAll(PDO::FETCH_KEY_PAIR), fn($d) => $d !== null);
 
+// The list's learning outcomes, and which of them this class has covered.
+$outcomes = $listId ? list_outcomes((int) $listId) : [];
+$coverage = outcome_coverage($tree, $outcomes, $done);
+
 render('topics', ['title' => 'Topics · ' . $class['name'], 'class' => $class, 'classes' => $classes,
-    'lists' => $lists, 'listId' => $listId, 'tree' => $tree, 'tickables' => $tickables, 'done' => $done, 'errors' => $errors]);
+    'lists' => $lists, 'listId' => $listId, 'tree' => $tree, 'tickables' => $tickables, 'done' => $done, 'errors' => $errors,
+    'outcomes' => $outcomes, 'coverage' => $coverage]);

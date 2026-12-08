@@ -122,3 +122,11 @@ Students are added to and removed from a class only on Classes → Edit (with th
 tab and All students are read-only lists whose names open the student's page. A name can be fixed on the
 set-up screen or the student's page; archive / restore / delete are on the student's page. This also ended
 the All students `max_input_vars` problem (open question 4), since that list no longer posts a form.
+
+## 2026-12-08: learning outcomes in Topics (from the Theory Tracker spreadsheet)
+Each topic list can have learning outcomes; a topic or sub-topic lists the outcomes it covers as `[1.1, 3.2]`
+at the end of its line, so the whole list stays one pasteable text box. Coverage is worked out from the class's
+ticks, never stored (as in the spreadsheet): an outcome is covered once any linked topic is done, and a topic
+with sub-topics is done when all of them are. Strands come from the code (1.x = Strand 1), so they aren't stored.
+The spreadsheet's lists were turned into paste-ready text rather than imported straight into the database, since
+the live data is on the server and the spreadsheet's classes don't map one-to-one onto the app's.

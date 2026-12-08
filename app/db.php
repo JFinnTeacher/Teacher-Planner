@@ -322,6 +322,26 @@ function migrations(): array
             ALTER TABLE cba_result_new RENAME TO cba_result;
             CREATE INDEX cba_result_student ON cba_result (student_id);
             SQL,
+
+        17 => <<<'SQL'
+            -- Learning outcomes: a topic list's outcomes (e.g. "1.1 Understand the concepts…"), and which
+            -- outcomes each topic or sub-topic covers. Whether a class has covered an outcome is worked out
+            -- from its topic ticks, never stored. The strand is the number before the first dot of the code.
+            CREATE TABLE outcome (
+                id      INTEGER PRIMARY KEY,
+                list_id INTEGER NOT NULL REFERENCES topic_list(id) ON DELETE CASCADE,
+                code    TEXT NOT NULL,  -- e.g. '1.10'
+                title   TEXT NOT NULL,
+                sort    INTEGER NOT NULL DEFAULT 0,
+                UNIQUE (list_id, code)
+            );
+            CREATE TABLE topic_outcome (
+                topic_id   INTEGER NOT NULL REFERENCES topic(id) ON DELETE CASCADE,
+                outcome_id INTEGER NOT NULL REFERENCES outcome(id) ON DELETE CASCADE,
+                PRIMARY KEY (topic_id, outcome_id)
+            );
+            CREATE INDEX topic_outcome_outcome ON topic_outcome (outcome_id);
+            SQL,
     ];
 }
 

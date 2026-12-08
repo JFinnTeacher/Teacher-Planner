@@ -1,0 +1,59 @@
+1.1 Describe a systematic process for solving problems and making decisions
+1.2 Explain how the power of computing enables different solutions to difficult problems
+1.3 Solve problems by deconstructing them into smaller units using a systematic approach in an iterative fashion
+1.4 Solve problems using skills of logic
+1.5 Evaluate alternative solutions to computational problems
+1.6 Explain the operation of a variety of algorithms
+1.7 Develop algorithms to implement chosen solutions
+1.8 Evaluate the costs and benefits of the use of computing technology in automating processes
+1.9 Use modelling and simulation in relevant situations
+1.10 Discuss when heuristics should and could be used and explain the limitations of using heuristics
+1.11 Discuss the complex relationship between computing technologies and society including issues of ethics
+1.12 Compare the positive and negative impacts of computing on culture and society
+1.13 Identify important computing developments that have taken place in the last 100 years and consider emerging trends that could shape future computing technologies
+1.14 Explain when and what machine learning and AI algorithms might be used in certain contexts
+1.15 Consider the quality of the user experience when interacting with computers and list the principles of universal design, including the role of a user interface and the factors that contribute to its usability
+1.16 Compare two different user interfaces and identify different design decisions that shape the user experience
+1.17 Describe the role that adaptive technology can play in the lives of people with special needs
+1.18 Recognise the diverse roles and careers that use computing technologies
+1.19 Identify features of both staged and iterative design and development processes
+1.20 Collaborate and assign roles and responsibilities within a team to tackle a computing task
+1.21 Identify alternative perspectives, considering different disciplines, stakeholders and end users
+1.22 Read, write, test, and modify computer programs
+1.23 Reflect and communicate on the design and development process
+2.1 Use abstraction to describe systems and to explain the relationship between wholes and parts
+2.2 Use a range of methods for identifying patterns and abstract common features
+2.3 Implement modular design to develop hardware or software modules that perform a specific function
+2.4 Illustrate examples of abstract models
+2.5 Use pseudo code to outline the functionality of an algorithm
+2.6 Construct algorithms using appropriate sequences, selections/conditionals, loops and operators to solve a range of problems, to fulfil a specific requirement
+2.7 Implement algorithms using a programming language to solve a range of problems
+2.8 Apply basic search and sorting algorithms and describe the limitations and advantages of each algorithm
+2.9 Assemble existing algorithms or create new ones that use functions (including recursive), procedures, and modules
+2.10 Explain the common measures of algorithmic efficiency using any algorithms studied
+2.11 Describe the different components within a computer and the function of those components
+2.12 Describe the different types of logic gates and explain how they can be arranged into larger units to perform more complex tasks
+2.13 Describe the rationale for using the binary number system in digital computing and how to convert between binary, hexadecimal and decimal
+2.14 Describe the difference between digital and analogue input
+2.15 Explain what is meant by the World Wide Web (WWW) and the Internet, including the client server model, hardware components and communication protocols
+2.16 Use data types that are common to procedural high-level languages
+2.17 Use ASCII and Unicode character sets to encode/decode a message and consider the importance of having such standards
+2.18 Collect, store and sort both continuous and discrete data
+2.19 Test solutions and decisions to determine their short-term and long-term outcomes
+2.20 Identify and fix/debug warnings and errors in computer code and modify as required
+2.21 Critically reflect on and identify limitations in completed code and suggest possible improvements
+2.22 Explain the different stages in software testing
+3.1 Understand and list user needs/requirements before defining a solution
+3.2 Create a basic relational database to store and retrieve a variety of forms of data types
+3.3 Use appropriate programming languages to develop an interactive website that can display information from a database that meets a set of users' needs
+3.4 Develop algorithms that can find the frequency, mean, median and mode of a data set
+3.5 Structure and transform raw data to prepare it for analysis
+3.6 Represent data to effectively communicate in a graphical form
+3.7 Use algorithms to analyse and interpret data in a way that informs decision-making
+3.8 Develop a model that will allow different scenarios to be tested
+3.9 Analyse and interpret the outcome of simulations both before and after modifications have been made
+3.10 Explain the benefits of using agent-based modelling and how it can be used to demonstrate emergent behaviours
+3.11 Use and control digital inputs and outputs within an embedded system
+3.12 Measure and store data returned from an analogue input
+3.13 Develop a program that utilises digital and analogue inputs
+3.14 Design automated applications using embedded systems

@@ -1,0 +1,32 @@
+1.1 Present and share examples of what computers are used for and discuss their importance in modern society and in their lives
+1.2 Describe the main components of a computer system (CPU, memory, main storage, I/O devices, buses)
+1.3 Explain how computers are devices for executing programs via the use of programming languages
+1.4 Discuss the ethical and legal issues that could be encountered when using computers, applications, or digital devices, or when engaging online
+1.5 Develop appropriate algorithms using pseudo-code and/or flow charts
+1.6 Construct code to implement algorithms
+1.7 Discuss and implement core features of structured programming languages, including variables, operators, loops, decisions, assignment and modules
+1.8 Test the code to determine its functionality and to identify and manage errors
+1.9 Evaluate the results in groups of two or three and discuss how the code worked and potential modifications to help improve it
+2.1 Discuss the basic concepts underpinning the internet
+2.2 Investigate and describe how data is transported on the internet and how computers communicate and cooperate through protocols
+2.3 Explain the difference between search engines and web browsers
+2.4 Investigate how search engines deliver results
+2.5 Create a small website using HTML and CSS to showcase their learning
+2.6 Explain how computers represent data using 0s and 1s
+2.7 Investigate how drawings and photos are represented in computing devices
+2.8 Identify different AI models and how they can be applied in coding
+2.9 Discuss the use of AI models when applied in coding, their potential advantages and limitations and any ethical and safety issues which may arise
+2.10 Identify a topic or a challenge in computer science that inspires them
+2.11 Investigate the chosen topic/challenge including the related ethical, legal and technical issues
+2.12 Present the proposed topic or challenge to be addressed for discussion and reflect on feedback received
+2.13 Justify continuing with the proposed topic or challenge to be addressed outlining why it is worthwhile and any modifications made
+3.1 Creatively design and write code for short programming tasks to demonstrate the use of operators for assignment, arithmetic, comparison, and Boolean combinations
+3.2 Realise short programming tasks using basic linear data structures (such as array or list)
+3.3 Demonstrate how functions and/or procedures (definition and call) capture abstractions
+3.4 Describe program flow control, e.g. parallel or sequential flow of control (language dependent)
+3.5 Investigate any potential ethical or legal considerations which might be required by their chosen programming task(s)
+3.6 Document programs to explain how they work
+3.7 Present the documented code to each other in small groups
+3.8 Test their work with external users to better understand the user experience of the code/program they have developed
+3.9 Analyse code to determine its function and identify errors or potential errors
+3.10 Meaningfully reflect on how their learning has developed over time as they review and document the development of their code

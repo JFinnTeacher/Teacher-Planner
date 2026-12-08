@@ -9,6 +9,10 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Open questions:**
 -->
 
+## 2026-12-08 (laptop): learning outcomes, Theory Tracker lists brought across
+**Did:** Looked at Jim's old Theory Tracker spreadsheet (reference/). Added learning outcomes to Topics (migration 17: `outcome`, `topic_outcome`): a Learning outcomes box in Setup → Topics, codes in [ ] on topic lines, and an outcomes-covered count + table by strand on a class's Topics tab. tools/theory-tracker-to-text.py turned the spreadsheet into paste-ready text in reference/topic-lists/ (JC Engineering, JC Coding, LCCS; LC Engineering outcomes only). Tested on a scratch copy: with the spreadsheet's ticks, outcomes covered matched it for every class (2, 17, 16, 4, 39).
+**Next:** Deploy, paste the lists into the live app, tick each class's progress. Then a topics overview across classes (the spreadsheet's Dashboard).
+
 ## 2026-12-08 (laptop): students set up only on Classes → Edit
 **Did:** Jim's decision: students are added only on the class set-up screen. Classes → Edit now shows the class details plus its students (edit names / notes, new row, Add existing, paste / CSV import with preview, remove from class); saving stays on that screen and a new class opens it. The Students tab and All students are read-only lists (clickable name, other classes, general note). Name, archive / restore and delete for good are on the student's page (Details box) as well as names on the set-up screen. Shared helpers moved to app/students.php. "No students yet" hints and Home point to Setup → Classes. Open question 4 (max_input_vars on All students) no longer applies.
 **Next:** Try it in real use.

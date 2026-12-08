@@ -6,12 +6,16 @@ $topicsDone = count(array_filter($tree, fn($t) => $t['subs']
     ? !array_diff(array_column($t['subs'], 'id'), array_keys($done))
     : isset($done[$t['id']])));
 $listName = $listId ? (current(array_filter($lists, fn($l) => $l['id'] === $listId))['name'] ?? '') : '';
+$outcomesCovered = count(array_filter($coverage, fn($c) => $c['covered']));
+
+// A topic's learning outcome codes, small and grey after its title.
+$codes = fn(array $t) => $t['codes'] ? ' <span class="outcome-codes">' . e(implode(', ', $t['codes'])) . '</span>' : '';
 
 // One tickable row: a sub-topic, or a topic with no sub-topics ($own = true, shown in bold).
-$tickRow = function (array $t, bool $own) use ($done) {
+$tickRow = function (array $t, bool $own) use ($done, $codes) {
     $date = $done[$t['id']] ?? ''; ?>
     <tr data-row="<?= (int) $t['id'] ?>" class="<?= $own ? 'topic-own' : 'topic-sub' ?>">
-        <td><?= $own ? '<strong>' . e($t['title']) . '</strong>' : e($t['title']) ?></td>
+        <td><?= $own ? '<strong>' . e($t['title']) . '</strong>' : e($t['title']) ?><?= $codes($t) ?></td>
         <td><input type="checkbox" name="done[<?= (int) $t['id'] ?>]" value="1" <?= $date !== '' ? 'checked' : '' ?> aria-label="Covered: <?= e($t['title']) ?>"></td>
         <td><input type="date" name="date[<?= (int) $t['id'] ?>]" value="<?= e($date) ?>" aria-label="Date covered: <?= e($t['title']) ?>"></td>
     </tr>
@@ -61,6 +65,9 @@ $tickRow = function (array $t, bool $own) use ($done) {
                 <span><strong><?= $covered ?></strong> of <?= $total ?> covered · <?= $total ? round($covered / $total * 100) : 0 ?>%</span>
                 <span class="bar" aria-hidden="true"><span style="width: <?= $total ? round($covered / $total * 100) : 0 ?>%"></span></span>
                 <span class="muted small"><?= $topicsDone ?> of <?= count($tree) ?> topics complete</span>
+                <?php if ($outcomes): ?>
+                    <a class="small" href="#outcomes"><?= $outcomesCovered ?> of <?= count($outcomes) ?> learning outcomes covered</a>
+                <?php endif ?>
             </div>
             <p class="muted small">Tick each sub-topic as it's covered; the date fills in as today and can be changed. A topic is done when all its sub-topics are. <span class="autosave-hint">Changes save as you go.</span></p>
             <input type="hidden" name="action" value="progress">
@@ -76,7 +83,7 @@ $tickRow = function (array $t, bool $own) use ($done) {
                             $subsDone = count(array_intersect_key($done, array_column($t['subs'], null, 'id'))); ?>
                             <tr class="topic-head">
                                 <th colspan="3">
-                                    <?= e($t['title']) ?>
+                                    <?= e($t['title']) ?><?= $codes($t) ?>
                                     <span class="topic-count<?= $subsDone === count($t['subs']) ? ' complete' : '' ?>" id="topic-count-<?= (int) $t['id'] ?>" data-live><?= $subsDone ?> / <?= count($t['subs']) ?><?= $subsDone === count($t['subs']) ? ' ✓' : '' ?></span>
                                 </th>
                             </tr>
@@ -85,6 +92,37 @@ $tickRow = function (array $t, bool $own) use ($done) {
                     <?php endforeach ?>
                 </tbody>
             </table>
+
+            <?php if ($outcomes): // worked out from the ticks above; refreshed after each autosave (data-live) ?>
+                <div id="outcomes" data-live>
+                    <h2 class="outcomes-head">
+                        Learning outcomes
+                        <span class="muted small"><?= $outcomesCovered ?> of <?= count($outcomes) ?> covered · <?= round($outcomesCovered / count($outcomes) * 100) ?>%</span>
+                    </h2>
+                    <p class="muted small">An outcome is covered once <?= e($class['name']) ?> has done any topic that covers it (codes in [ ] in Setup → Topics).</p>
+                    <table class="table outcomes">
+                        <tbody>
+                            <?php $strand = null; foreach ($outcomes as $id => $o): $c = $coverage[$id];
+                                if (outcome_strand($o['code']) !== $strand): $strand = outcome_strand($o['code']); ?>
+                                    <tr class="topic-head"><th colspan="3"><?= e($strand) ?></th></tr>
+                                <?php endif ?>
+                                <tr class="<?= $c['covered'] ? 'covered' : '' ?>">
+                                    <td class="outcome-tick"><?= $c['covered'] ? '<span aria-label="Covered">✓</span>' : '<span class="visually-hidden">Not covered yet</span>' ?></td>
+                                    <td><span class="outcome-code"><?= e($o['code']) ?></span> <?= e($o['title']) ?></td>
+                                    <td class="small">
+                                        <?php if (!$c['topics']): ?>
+                                            <span class="warn">No topic covers this yet</span>
+                                        <?php else: ?>
+                                            <?php foreach ($c['topics'] as $i => $t): ?><?= $i ? ', ' : '' ?><span class="<?= $t['done'] ? '' : 'muted' ?>"><?= e($t['title']) ?></span><?php endforeach ?>
+                                        <?php endif ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif ?>
+
             <div class="buttons"><button class="primary">Save</button></div>
         </form>
 

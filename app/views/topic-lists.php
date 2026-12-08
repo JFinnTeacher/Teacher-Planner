@@ -3,7 +3,17 @@
 // with its sub-topics indented (or starting with -) underneath.
 $rows = max(14, substr_count($form['text'], "\n") + 4);
 $help = 'One line per topic. Put its sub-topics on the lines below it, indented or starting with "-". '
-      . 'Move lines to reorder. You can paste a whole list in at once.';
+      . 'Move lines to reorder. You can paste a whole list in at once. '
+      . 'Put the learning outcomes a topic or sub-topic covers in square brackets at the end of its line, e.g. Engines [1.1, 3.2].';
+$outcomeRows = max(8, substr_count($form['outcomes'], "\n") + 3);
+// The learning outcomes box, the same for a new list and an existing one.
+$outcomesBox = function () use ($form, $outcomeRows) { ?>
+    <label class="topic-text-label">Learning outcomes <span class="small">(optional)</span>
+        <textarea name="outcomes" rows="<?= $outcomeRows ?>" class="topic-text" spellcheck="true"
+                  placeholder="1.1 Understand the concepts and approaches required when solving an engineering problem&#10;1.2 Demonstrate a range of manufacturing processes&#10;2.1 …"><?= e($form['outcomes']) ?></textarea>
+    </label>
+    <p class="muted small">One per line, starting with its code (e.g. 1.1). Strands come from the first number (1.x is Strand 1), and "Strand" heading lines are skipped. Changing an outcome's wording keeps its links; removing an outcome takes it off every topic.</p>
+<?php };
 ?>
 <h1>Topics</h1>
 <?php require __DIR__ . '/_errors.php' ?>
@@ -14,7 +24,7 @@ $help = 'One line per topic. Put its sub-topics on the lines below it, indented 
         <div class="card table-scroll">
             <table class="table">
                 <thead>
-                    <tr><th>Topic list</th><th>Topics</th><th>Sub-topics</th><th>Used by</th></tr>
+                    <tr><th>Topic list</th><th>Topics</th><th>Sub-topics</th><th>Learning outcomes</th><th>Used by</th></tr>
                 </thead>
                 <tbody>
                     <?php foreach ($lists as $l): ?>
@@ -22,6 +32,7 @@ $help = 'One line per topic. Put its sub-topics on the lines below it, indented 
                             <td><a href="<?= e(url('topic-lists', ['list' => $l['id']])) ?>"><?= e($l['name']) ?></a></td>
                             <td><?= (int) $l['topics'] ?></td>
                             <td><?= (int) $l['subs'] ?></td>
+                            <td><?= (int) $l['outcomes'] ?></td>
                             <td><?= $l['classes'] === null ? '<span class="muted">No classes yet</span>' : e($l['classes']) ?></td>
                         </tr>
                     <?php endforeach ?>
@@ -41,9 +52,10 @@ $help = 'One line per topic. Put its sub-topics on the lines below it, indented 
         </div>
         <label class="topic-text-label">Topics and sub-topics
             <textarea name="text" rows="<?= $rows ?>" class="topic-text" spellcheck="true"
-                      placeholder="Materials&#10;  - Woods&#10;  - Metals&#10;Mechanisms&#10;  - Levers"><?= e($form['text']) ?></textarea>
+                      placeholder="Materials [1.4, 2.3]&#10;  - Woods&#10;  - Metals&#10;Mechanisms [1.1, 3.3]&#10;  - Levers"><?= e($form['text']) ?></textarea>
         </label>
         <p class="muted small"><?= e($help) ?></p>
+        <?php $outcomesBox() ?>
         <div class="buttons"><button class="primary">Add list</button></div>
     </form>
 
@@ -63,7 +75,8 @@ $help = 'One line per topic. Put its sub-topics on the lines below it, indented 
         <label class="topic-text-label">Topics and sub-topics
             <textarea name="text" rows="<?= $rows ?>" class="topic-text" spellcheck="true"><?= e($form['text']) ?></textarea>
         </label>
-        <p class="muted small"><?= e($help) ?> Renaming or removing a line a class has ticked off removes that tick; you'll be asked first.</p>
+        <p class="muted small"><?= e($help) ?> Renaming or removing a line a class has ticked off removes that tick; you'll be asked first. Changing only the codes in [ ] keeps the ticks.</p>
+        <?php $outcomesBox() ?>
 
         <?php if ($confirm): ?>
             <div class="result fail">
