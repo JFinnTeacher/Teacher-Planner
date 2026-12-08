@@ -80,7 +80,7 @@ All decided 2026-12-02: see [claude-memory/open-questions.md](claude-memory/open
 
 **SQLite tables, not one JSON document.** Schema lives in `app/db.php` as numbered migrations (never edit one that has run; add a new number). Tables make questions like "who hasn't handed in" simple, keep edits safe when both laptops are in use, and make CSV export easy.
 
-**Built** (migrations 1–17): `class`, `colour`, `setting`, `student`, `class_student`, `homework`, `homework_result`, `assessment`, `assessment_element`, `assessment_mark`, `assessment_feedback`, `cba_result`, `class_note`, `topic_list`, `topic`, `topic_done`, `outcome`, `topic_outcome`. Migration 8 dropped the planner's `period` and `timetable_slot` tables and `class.room` / `class.is_temporary`. Results tables reference `student_id` and cascade on delete.
+**Built** (migrations 1–18): `class`, `colour`, `setting`, `student`, `class_student`, `homework`, `homework_result`, `assessment`, `assessment_element`, `assessment_mark`, `assessment_feedback`, `cba_result`, `class_note`, `topic_list`, `topic`, `topic_done`, `outcome`. Migration 8 dropped the planner's `period` and `timetable_slot` tables and `class.room` / `class.is_temporary`. Results tables reference `student_id` and cascade on delete.
 
 | Table | Key fields | Notes |
 |---|---|---|
@@ -102,7 +102,7 @@ All decided 2026-12-02: see [claude-memory/open-questions.md](claude-memory/open
 | `class.topic_list_id` | → topic_list (SET NULL) | The list a class follows, chosen on its Topics tab (migration 15). |
 | `topic_done` | class_id, topic_id, done_date | A sub-topic (or a topic with no sub-topics) covered by a class, and when. No row = not yet. A topic is done when all its sub-topics are (worked out). Page: `topics`. |
 | `outcome` | list_id, code (e.g. '1.10'), title, sort | A topic list's learning outcomes (migration 17), edited as text in Setup → Topics (a line each, code first). Matched by code on save, so rewording keeps links. Strand = the number before the first dot (worked out). |
-| `topic_outcome` | topic_id, outcome_id | Which outcomes a topic or sub-topic covers; typed as `[1.1, 3.2]` at the end of its line and rewritten from the text on each save. An outcome is covered by a class once any linked topic is done (worked out, `outcome_coverage()`). |
+| `topic.outcome_codes` | e.g. '1.1, 3.2' | Which outcomes a topic or sub-topic covers, as typed in `[1.1, 3.2]` at the end of its line (migration 18 replaced the `topic_outcome` link table from 17). Kept even if the list has no such outcome yet; matched to `outcome.code` when shown, and unmatched codes listed in Setup → Topics (`unknown_topic_codes()`). An outcome is covered by a class once any linked topic is done (worked out, `outcome_coverage()`). |
 
 ## 6. Project structure
 
@@ -180,7 +180,7 @@ If the app ever needs the MySQL password, it goes in a git-ignored config file o
 
 ## 9. Current status
 
-_Updated 2026-12-08._ **Version 0.8.3.** **Record keeper (Teacher Records). Setup, Homework, Projects, Exams, CBAs and Topics built: the MVP is complete.**
+_Updated 2026-12-08._ **Version 0.8.4.** **Record keeper (Teacher Records). Setup, Homework, Projects, Exams, CBAs and Topics built: the MVP is complete.**
 
 **Live** at https://bawnaree.nohost.me (YunoHost SSO), deployed from `main` via **Update app**. About → App updates shows what the server is running.
 

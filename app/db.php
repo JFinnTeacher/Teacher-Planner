@@ -342,6 +342,20 @@ function migrations(): array
             );
             CREATE INDEX topic_outcome_outcome ON topic_outcome (outcome_id);
             SQL,
+
+        18 => <<<'SQL'
+            -- Keep a topic's outcome codes as typed (e.g. '1.2, 3.1') on the topic itself, instead of links to
+            -- outcomes, so a list can be saved with codes before its learning outcomes are pasted in. Codes are
+            -- matched to the list's outcomes when shown. Existing links are copied across, in outcome order.
+            ALTER TABLE topic ADD COLUMN outcome_codes TEXT NOT NULL DEFAULT '';
+            UPDATE topic SET outcome_codes = COALESCE((
+                SELECT GROUP_CONCAT(code, ', ') FROM (
+                    SELECT o.code FROM topic_outcome tou JOIN outcome o ON o.id = tou.outcome_id
+                    WHERE tou.topic_id = topic.id ORDER BY o.sort, o.id
+                )
+            ), '');
+            DROP TABLE topic_outcome;
+            SQL,
     ];
 }
 

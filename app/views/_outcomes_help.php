@@ -21,7 +21,7 @@ $open = trim($form['outcomes']) === '';
   - Metals
 Mechanisms [1.1, 3.3]</pre>
         </li>
-        <li><strong>Save the list.</strong> A code that isn't in the Learning outcomes box is pointed out, so typos can't slip through.</li>
+        <li><strong>Save the list.</strong> The two boxes can be filled in either order: codes are kept on the topics even before their outcomes are added. Any code that isn't in the Learning outcomes box is listed after saving, so a typo is easy to spot.</li>
         <li>
             <strong>See the coverage</strong> on each class's Topics tab: how many outcomes are covered, which topics cover each one,
             and any outcome no topic covers yet.

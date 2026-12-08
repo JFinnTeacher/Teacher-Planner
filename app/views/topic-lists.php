@@ -12,7 +12,7 @@ $outcomesBox = function () use ($form, $outcomeRows) { ?>
         <textarea name="outcomes" rows="<?= $outcomeRows ?>" class="topic-text" spellcheck="true"
                   placeholder="1.1 Understand the concepts and approaches required when solving an engineering problem&#10;1.2 Demonstrate a range of manufacturing processes&#10;2.1 …"><?= e($form['outcomes']) ?></textarea>
     </label>
-    <p class="muted small">One per line, starting with its code (e.g. 1.1). See <a href="#outcomes-help">How to add learning outcomes</a> above. Removing an outcome takes it off every topic.</p>
+    <p class="muted small">One per line, starting with its code (e.g. 1.1). See <a href="#outcomes-help">How to add learning outcomes</a> above. Codes on topics are kept even if the outcome isn't here (yet).</p>
 <?php };
 ?>
 <h1>Topics</h1>
@@ -79,6 +79,18 @@ $outcomesBox = function () use ($form, $outcomeRows) { ?>
         </label>
         <p class="muted small"><?= e($help) ?> Renaming or removing a line a class has ticked off removes that tick; you'll be asked first. Changing only the codes in [ ] keeps the ticks.</p>
         <?php $outcomesBox() ?>
+
+        <?php if ($unknownCodes): ?>
+            <div class="callout-note" id="unknown-codes">
+                <p><strong>Codes not in the Learning outcomes box<?= $outcomes ? '' : ' yet' ?>.</strong>
+                    They're saved on the topics and will link up once the outcomes are added<?= $outcomes ? '. Check for typos' : ': paste the outcomes into the box above' ?>.</p>
+                <ul class="small">
+                    <?php foreach ($unknownCodes as $title => $codes): ?>
+                        <li><?= e($title) ?>: <?= e(implode(', ', $codes)) ?></li>
+                    <?php endforeach ?>
+                </ul>
+            </div>
+        <?php endif ?>
 
         <?php if ($confirm): ?>
             <div class="result fail">

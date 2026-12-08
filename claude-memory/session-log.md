@@ -9,6 +9,10 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Open questions:**
 -->
 
+## 2026-12-08 (laptop): 0.8.4, outcome codes no longer block saving
+**Did:** Jim hit "no learning outcome … in this list" when pasting topics with codes but no outcomes, though the box says optional. Migration 18: codes now live on `topic.outcome_codes` as typed (link table `topic_outcome` dropped, links copied across), matched to outcomes when shown. Unmatched codes are a notice under the boxes, not an error. Tested the migration on a copy with 101 linked topics: no differences, coverage unchanged. Also restyled the menu (asked for items to look like buttons): tinted bands, deeper on hover, solid accent band for the current page; Setup / About start folded and open only for their own pages (no longer remembered per laptop).
+**Next:** Deploy (Update app runs migration 18, backup first), then paste the lists in.
+
 ## 2026-12-08 (laptop): 0.8.3, MIT licence
 **Did:** Added LICENSE (MIT, © 2026 Jim Finn), set `APP_LICENCE = 'MIT'`; the About page shows the licence with a plain-English summary and a link; README has a Licence section.
 Removed the Theory Tracker spreadsheet and its converter script (no longer needed; in git history up to v0.8.2); the paste-ready lists in reference/topic-lists/ stay.

@@ -45,7 +45,8 @@ $navLink = fn(string $page, string $label) => '<a href="' . e(url($page)) . '"'
     <nav class="sidenav" id="sidenav" aria-label="Main menu">
         <?php foreach ($menu as $key => $item): ?>
             <?php if (is_array($item)): ?>
-                <details class="nav-group" data-group="<?= e($key) ?>" open>
+                <?php // Sections start folded up, except the one holding the page you're on. ?>
+                <details class="nav-group" data-group="<?= e($key) ?>"<?= isset($item[$currentPage]) ? ' open' : '' ?>>
                     <summary><?= e($key) ?></summary>
                     <?php foreach ($item as $page => $label): ?><?= $navLink($page, $label) ?><?php endforeach ?>
                 </details>
@@ -73,15 +74,6 @@ $navLink = fn(string $page, string $label) => '<a href="' . e(url($page)) . '"'
             show();
         });
         show();
-
-        // Remember which menu sections are folded up. A section holding the current page always opens.
-        document.querySelectorAll('.nav-group').forEach(function (group) {
-            var key = 'nav-group-' + group.dataset.group;
-            if (localStorage.getItem(key) === 'closed' && !group.querySelector('.current')) group.open = false;
-            group.addEventListener('toggle', function () {
-                localStorage.setItem(key, group.open ? 'open' : 'closed');
-            });
-        });
     })();
 </script>
 </body>

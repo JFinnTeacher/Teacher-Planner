@@ -11,7 +11,7 @@ define('APP_NAME', 'Teacher Records');
 // 1.0.0 is the first public release (0.x = not yet released to others; "-beta" for a test release).
 // Change it with every release, add the changes to CHANGELOG.md, and tag the commit (e.g. v0.8.0).
 // The database has its own number (migrations in app/db.php), shown alongside it on the About page.
-const APP_VERSION = '0.8.3';
+const APP_VERSION = '0.8.4';
 const APP_RELEASED = '2026-12-08';
 
 // Shown on the About page. Change APP_SOURCE_URL to the public repo when there is one (see

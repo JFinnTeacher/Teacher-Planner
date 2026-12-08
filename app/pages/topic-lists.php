@@ -43,7 +43,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $parsed = parse_topic_text($form['text'], $errors);
         $parsedOutcomes = parse_outcome_text($form['outcomes'], $errors);
-        check_topic_codes($parsed, $parsedOutcomes, $errors);
         if (!$errors) {
             [$plan, $removed] = plan_topic_sync($tree, $parsed);
             // Removing something a class has already ticked off loses that record: ask first.
@@ -64,6 +63,7 @@ if ($list) {
     $stmt = db()->prepare('SELECT name FROM class WHERE topic_list_id = ? ' . class_order());
     $stmt->execute([$list['id']]);
     render('topic-lists', ['title' => $list['name'] . ' · Topics', 'list' => $list, 'form' => $form,
+        'unknownCodes' => unknown_topic_codes($tree, $outcomes), 'outcomes' => $outcomes,
         'errors' => $errors, 'confirm' => $confirm, 'usedBy' => $stmt->fetchAll(PDO::FETCH_COLUMN)]);
 } else {
     $lists = db()->query(

@@ -141,3 +141,8 @@ first public release. The database keeps its own number (migrations), since seve
 The app is released under the MIT licence (LICENSE, © 2026 Jim Finn), as planned in future-plans.md: other teachers
 may use, change and share it freely, keeping the notice; no warranty. It covers the code only; student data stays in
 the git-ignored data/ folder. Shown on the About page (`APP_LICENCE` in app/bootstrap.php).
+
+## 2026-12-08: outcome codes kept on topics as typed
+Codes in `[ ]` are stored on the topic (`topic.outcome_codes`, migration 18) rather than as links to outcomes, so a list
+can be saved before its outcomes are pasted in (the Learning outcomes box is optional) and codes link up later.
+Codes with no matching outcome are shown as a notice, not an error, so typos are still visible.

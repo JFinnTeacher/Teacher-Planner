@@ -6,6 +6,8 @@
 //
 // A list can also have learning outcomes (a line each: "1.1 Understand …"), and a topic or sub-topic
 // names the outcomes it covers in square brackets at the end of its line: "Engines [1.1, 3.2]".
+// The codes are kept on the topic as typed (topic.outcome_codes), even before the list has those
+// outcomes, and matched to the list's outcomes by code when shown.
 // A class has covered an outcome once it has done any topic that covers it (worked out, not stored).
 
 const TOPIC_TITLE_MAX = 200;
@@ -16,19 +18,12 @@ const OUTCOME_CODE = '\\d+(?:\\.\\d+)*[a-z]?';
 // A list's topics in order, as [id => topic + 'subs' => [sub-topic, ...]].
 function topic_tree(int $listId): array
 {
-    $stmt = db()->prepare('SELECT id, parent_id, title FROM topic WHERE list_id = ? ORDER BY sort, id');
+    $stmt = db()->prepare('SELECT id, parent_id, title, outcome_codes FROM topic WHERE list_id = ? ORDER BY sort, id');
     $stmt->execute([$listId]);
     $rows = $stmt->fetchAll();
-    // Each topic's outcome codes, in outcome order.
-    $stmt = db()->prepare('SELECT tou.topic_id, o.code FROM topic_outcome tou JOIN outcome o ON o.id = tou.outcome_id
-                           WHERE o.list_id = ? ORDER BY o.sort, o.id');
-    $stmt->execute([$listId]);
-    $codes = [];
-    foreach ($stmt->fetchAll() as $c) {
-        $codes[$c['topic_id']][] = $c['code'];
-    }
     foreach ($rows as &$r) {
-        $r['codes'] = $codes[$r['id']] ?? [];
+        $r['codes'] = $r['outcome_codes'] === '' ? [] : array_map('trim', explode(',', $r['outcome_codes']));
+        unset($r['outcome_codes']);
     }
     unset($r);
     $tree = [];
@@ -200,19 +195,21 @@ function parse_outcome_text(string $text, array &$errors): array
     return array_values($outcomes);
 }
 
-// Every outcome code used on a topic line must be one of the list's outcomes.
-function check_topic_codes(array $parsed, array $outcomes, array &$errors): void
+// Codes on topic lines that aren't among the list's outcomes, as [topic title => [code, ...]]. Not an error:
+// they're kept and link up once the outcomes are added. Shown so a typo (1.21 for 1.2) can be spotted.
+function unknown_topic_codes(array $tree, array $outcomes): array
 {
     $known = array_flip(array_map(fn($o) => strtolower($o['code']), $outcomes));
-    foreach ($parsed as $t) {
+    $unknown = [];
+    foreach ($tree as $t) {
         foreach ([$t, ...$t['subs']] as $line) {
-            $unknown = array_filter($line['codes'], fn($c) => !isset($known[strtolower($c)]));
-            if ($unknown) {
-                $errors[] = "{$line['title']}: no learning outcome " . implode(', ', $unknown) . ' in this list.'
-                    . ($outcomes ? '' : ' Add the outcomes in the Learning outcomes box first.');
+            $missing = array_values(array_filter($line['codes'], fn($c) => !isset($known[strtolower($c)])));
+            if ($missing) {
+                $unknown[$line['title']] = $missing;
             }
         }
     }
+    return $unknown;
 }
 
 // Whether a class has covered each outcome, given its ticks ($done: [topic id => date]):
@@ -251,8 +248,8 @@ function outcome_strand(string $code): string
 }
 
 // Saves a new or edited list from plan_topic_sync(), with its outcomes (from parse_outcome_text()).
-// Outcomes are matched by code, so editing an outcome's wording keeps its links. Removed topics take
-// their ticks with them.
+// Topics keep their codes as typed; outcomes are matched to them by code when shown, so rewording an
+// outcome keeps its links. Removed topics take their ticks with them.
 function save_topic_list(?int $listId, string $name, array $plan, array $removed, array $outcomes = []): int
 {
     $pdo = db();
@@ -263,58 +260,43 @@ function save_topic_list(?int $listId, string $name, array $plan, array $removed
         $pdo->prepare('INSERT INTO topic_list (name) VALUES (?)')->execute([$name]);
         $listId = (int) $pdo->lastInsertId();
     }
-    $insert = $pdo->prepare('INSERT INTO topic (list_id, parent_id, title, sort) VALUES (?, ?, ?, ?)');
-    $update = $pdo->prepare('UPDATE topic SET parent_id = ?, title = ?, sort = ? WHERE id = ? AND list_id = ?');
+    $insert = $pdo->prepare('INSERT INTO topic (list_id, parent_id, title, outcome_codes, sort) VALUES (?, ?, ?, ?, ?)');
+    $update = $pdo->prepare('UPDATE topic SET parent_id = ?, title = ?, outcome_codes = ?, sort = ? WHERE id = ? AND list_id = ?');
     // One running order for the whole list: topics and sub-topics both sort by it.
     $sort = 0;
-    $put = function (?int $id, ?int $parent, string $title) use ($insert, $update, $listId, $pdo, &$sort): int {
+    $put = function (?int $id, ?int $parent, array $line) use ($insert, $update, $listId, $pdo, &$sort): int {
         $sort++;
+        $codes = implode(', ', $line['codes']);
         if ($id) {
-            $update->execute([$parent, $title, $sort, $id, $listId]);
+            $update->execute([$parent, $line['title'], $codes, $sort, $id, $listId]);
             return $id;
         }
-        $insert->execute([$listId, $parent, $title, $sort]);
+        $insert->execute([$listId, $parent, $line['title'], $codes, $sort]);
         return (int) $pdo->lastInsertId();
     };
-    $codesFor = []; // topic id => its outcome codes
     foreach ($plan as $t) {
-        $topicId = $put($t['id'], null, $t['title']);
-        $codesFor[$topicId] = $t['codes'];
+        $topicId = $put($t['id'], null, $t);
         foreach ($t['subs'] as $s) {
-            $codesFor[$put($s['id'], $topicId, $s['title'])] = $s['codes'];
+            $put($s['id'], $topicId, $s);
         }
     }
 
-    // Outcomes: update those whose code is still there, add new ones, remove the rest (and their links).
+    // Outcomes: update those whose code is still there, add new ones, remove the rest.
     $saved = [];
     foreach (list_outcomes($listId) as $o) {
         $saved[strtolower($o['code'])] = $o['id'];
     }
-    $outcomeIds = []; // lower-case code => id
     foreach ($outcomes as $i => $o) {
         $key = strtolower($o['code']);
         if (isset($saved[$key])) {
             $pdo->prepare('UPDATE outcome SET code = ?, title = ?, sort = ? WHERE id = ?')->execute([$o['code'], $o['title'], $i, $saved[$key]]);
-            $outcomeIds[$key] = $saved[$key];
             unset($saved[$key]);
         } else {
             $pdo->prepare('INSERT INTO outcome (list_id, code, title, sort) VALUES (?, ?, ?, ?)')->execute([$listId, $o['code'], $o['title'], $i]);
-            $outcomeIds[$key] = (int) $pdo->lastInsertId();
         }
     }
     foreach ($saved as $id) {
         $pdo->prepare('DELETE FROM outcome WHERE id = ?')->execute([$id]);
-    }
-
-    // Links between topics and outcomes: written again from the text each time.
-    $pdo->prepare('DELETE FROM topic_outcome WHERE topic_id IN (SELECT id FROM topic WHERE list_id = ?)')->execute([$listId]);
-    $linkStmt = $pdo->prepare('INSERT OR IGNORE INTO topic_outcome (topic_id, outcome_id) VALUES (?, ?)');
-    foreach ($codesFor as $topicId => $codes) {
-        foreach ($codes as $code) {
-            if (isset($outcomeIds[strtolower($code)])) {
-                $linkStmt->execute([$topicId, $outcomeIds[strtolower($code)]]);
-            }
-        }
     }
     // Last, so a sub-topic moved out from under a removed topic has its new parent first.
     $delete = $pdo->prepare('DELETE FROM topic WHERE id = ? AND list_id = ?');

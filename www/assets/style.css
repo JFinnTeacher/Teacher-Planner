@@ -129,29 +129,47 @@ a { color: var(--link); }
     border-right: 1px solid var(--line);
 }
 .nav-closed .sidenav { display: none; }
+.sidenav { gap: 0.3rem; padding-left: 0.6rem; padding-right: 0.6rem; }
+/* Menu items are horizontal bands, so each one reads as something to click: a soft tint of the palette
+   colour, deeper on hover, and solid for the page you're on. Sections (Setup, About) look the same, with
+   an arrow, and their items sit indented underneath. */
 .sidenav a, .nav-group > summary {
-    display: block;
-    padding: 0.45rem 1.25rem;
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0.85rem;
+    border-radius: 8px;
     color: var(--text);
     text-decoration: none;
-    border-left: 3px solid transparent;
+    background: color-mix(in srgb, var(--accent) 7%, var(--card));
+    border: 1px solid color-mix(in srgb, var(--accent) 12%, var(--line));
+    transition: background-color 0.12s, border-color 0.12s;
 }
-.sidenav a:hover, .nav-group > summary:hover { background: var(--hover); }
-.sidenav a.current { font-weight: 600; color: var(--link); background: var(--hover); border-left-color: var(--accent); }
-.nav-group { margin: 0.5rem 0; }
+.sidenav a:hover, .nav-group > summary:hover {
+    background: color-mix(in srgb, var(--accent) 16%, var(--card));
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+.sidenav a:focus-visible, .nav-group > summary:focus-visible { outline: 2px solid var(--highlight); outline-offset: 1px; }
+.sidenav a.current, .sidenav a.current:hover {
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+.nav-group { display: flex; flex-direction: column; gap: 0.3rem; }
 .nav-group > summary {
     cursor: pointer;
     list-style: none;
-    color: var(--muted);
-    font-size: 0.8rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    justify-content: space-between;
 }
 .nav-group > summary::-webkit-details-marker { display: none; }
-.nav-group > summary::after { content: "▾"; float: right; }
-.nav-group:not([open]) > summary::after { content: "▸"; }
-.nav-group a { padding-left: 2rem; }
+.nav-group > summary::after { content: "▸"; color: var(--muted); font-size: 0.85rem; }
+.nav-group[open] > summary::after { content: "▾"; }
+/* A section holding the page you're on: its heading is tinted a little more. */
+.nav-group:has(a.current) > summary { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.nav-group a { margin-left: 0.9rem; padding-top: 0.4rem; padding-bottom: 0.4rem; font-size: 0.95rem;
+    background: color-mix(in srgb, var(--accent) 4%, var(--card)); }
 
 /* Narrow windows: the menu slides over the page instead of pushing it across. */
 @media (max-width: 800px) {
@@ -433,8 +451,8 @@ textarea.student-note { width: 100%; min-height: 2.6rem; resize: vertical; field
 .table.outcomes td:last-child { width: 32%; }
 
 /* Version at the foot of the menu, and the About page */
-.sidenav a.nav-version { margin-top: auto; font-size: 0.8rem; color: var(--muted); }
-.sidenav a.nav-version:hover { color: var(--link); }
+.sidenav a.nav-version { margin-top: auto; font-size: 0.8rem; color: var(--muted); background: none; border-color: transparent; }
+.sidenav a.nav-version:hover { color: var(--link); background: none; border-color: transparent; }
 .about-title { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; font-size: 1.15rem; margin-top: 0; }
 .about-version {
     font-size: 0.8rem; font-weight: 600; padding: 0.1rem 0.55rem; border-radius: 999px;

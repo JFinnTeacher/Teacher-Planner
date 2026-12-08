@@ -6,6 +6,12 @@ Version numbers are `MAJOR.MINOR.PATCH`: a new feature adds 1 to the middle numb
 adds 1 to the last. Versions before 1.0.0 are not yet released to other teachers.
 The About page shows the top section of this file as "What's new", so keep each entry short and plain.
 
+## 0.8.4 (2026-12-08)
+
+- Fixed: a topic list with outcome codes like [1.2, 1.7] couldn't be saved until its learning outcomes were added, even though the outcomes box is optional. Codes are now kept on the topics either way and link up once the outcomes are pasted in.
+- Codes that don't match an outcome in the list are listed under the boxes after saving, so typos are easy to spot.
+- The menu stands out more: each item is a tinted band, darker when you point at it, and the page you're on is a solid band. Setup and About start folded up, and open by themselves when you're on one of their pages.
+
 ## 0.8.3 (2026-12-08)
 
 - Released under the MIT licence (the LICENSE file). The About page shows it, in plain English.
