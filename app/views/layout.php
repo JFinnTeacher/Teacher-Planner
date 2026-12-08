@@ -4,6 +4,7 @@ $menu = [
     'home' => 'My classes',
     'Setup' => ['classes' => 'Classes', 'students' => 'Students', 'topic-lists' => 'Topics'],
     'settings' => 'Settings',
+    'About' => ['about' => 'About', 'updates' => 'App updates'],
 ];
 $currentPage = $_GET['page'] ?? 'home';
 $palette = setting('palette', 'blue');
@@ -52,7 +53,7 @@ $navLink = fn(string $page, string $label) => '<a href="' . e(url($page)) . '"'
                 <?= $navLink($key, $item) ?>
             <?php endif ?>
         <?php endforeach ?>
-        <a class="nav-version" href="<?= e(url('settings')) ?>#about" title="About <?= e(APP_NAME) ?>">Version <?= e(APP_VERSION) ?></a>
+        <a class="nav-version" href="<?= e(url('about')) ?>" title="About <?= e(APP_NAME) ?>">Version <?= e(APP_VERSION) ?> · © <?= e(APP_AUTHOR) ?></a>
     </nav>
     <main>
         <?php $flash = ['saved' => 'Saved.', 'deleted' => 'Deleted.', 'imported' => 'Students added.',

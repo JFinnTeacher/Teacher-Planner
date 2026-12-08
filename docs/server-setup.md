@@ -1,6 +1,6 @@
 # One-time server setup (YunoHost, My Webapp `my_webapp__2`)
 
-Run these once, over SSH as the YunoHost admin. After this, updates happen from the **Update app** button in the planner's Settings page (it runs `git pull` inside `repo/`).
+Run these once, over SSH as the YunoHost admin. After this, updates happen from the **Update app** button on the app's **About → App updates** page (it runs `git pull` inside `repo/`).
 
 ## Resulting layout on the server
 
@@ -57,7 +57,7 @@ sudo ln -s repo/www $D/www
 sudo -u $APP git -C $D/repo pull --ff-only     # should say "Already up to date."
 ls -l $D                                       # www should show "www -> repo/www"
 ```
-Then open `https://bawnaree.nohost.me/` (plus the path you chose for My Webapp) and go to **Settings**. It should show the live version, matching your latest commit on GitHub. Press **Check for updates**: "Already up to date" means the deploy key and git are working.
+Then open `https://bawnaree.nohost.me/` (plus the path you chose for My Webapp) and go to **About → App updates**. It should show the live commit, matching your latest commit on GitHub. Press **Check for updates**: "Already up to date" means the deploy key and git are working.
 
 ## Later
 

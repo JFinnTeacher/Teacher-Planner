@@ -10,9 +10,17 @@ define('APP_NAME', 'Teacher Records');
 // The app's version: MAJOR.MINOR.PATCH. A new feature adds 1 to MINOR, a fix only adds 1 to PATCH;
 // 1.0.0 is the first public release (0.x = not yet released to others; "-beta" for a test release).
 // Change it with every release, add the changes to CHANGELOG.md, and tag the commit (e.g. v0.8.0).
-// The database has its own number (migrations in app/db.php), shown alongside it in Settings → About.
-const APP_VERSION = '0.8.1';
+// The database has its own number (migrations in app/db.php), shown alongside it on the About page.
+const APP_VERSION = '0.8.2';
 const APP_RELEASED = '2026-12-08';
+
+// Shown on the About page. Change APP_SOURCE_URL to the public repo when there is one (see
+// claude-memory/future-plans.md). APP_LICENCE stays '' (all rights reserved) until a licence is chosen,
+// e.g. 'MIT'; add the matching LICENSE file to the repo at the same time.
+const APP_SOURCE_URL = 'https://github.com/JFinnTeacher/Teacher-Planner';
+const APP_AUTHOR = 'Jim Finn';
+const APP_COPYRIGHT_YEARS = '2026';
+const APP_LICENCE = '';
 
 // Running on this laptop with `php -S`, rather than on the server.
 define('IS_LOCAL', PHP_SAPI === 'cli-server');

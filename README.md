@@ -10,7 +10,8 @@ It's a small PHP web app, self-hosted on my YunoHost server, so the same data is
 - **My classes (Home):** a card for each class, opening its records in tabs.
 - **Classes:** name, subject, year group (1st Year … TY … 6th Year), class code and colour.
 - **Students:** one central list, with students linked to one or more classes so they carry over from year to year. Paste a list from Excel or import a CSV, with a preview before anything is saved. Names you already have are matched, not duplicated, and Irish names with fadas are handled correctly.
-- **Settings:** light, dark or match-Windows mode, a site palette (blue, green, purple or red), which class colours to offer, and an **Update app** button that pulls the latest version from GitHub.
+- **Settings:** light, dark or match-Windows mode, a site palette (blue, green, purple or red) and which class colours to offer.
+- **About:** the version, what's new, what the app is built with, and copyright; **App updates** has the **Update app** button that pulls the latest version from GitHub.
 
 - **Homework:** each piece set for a class, and per student: done or not, a mark out of 10 and whether feedback was given.
 - **Projects** and **Exams:** set up with one or more elements (e.g. Practical and Written) and their marks; enter marks per student; the total and percentage are worked out, with class averages.
@@ -46,7 +47,7 @@ The database (`data/planner.sqlite`) is created automatically on first use. Sche
 The server holds a git clone of this repo. To release a change:
 
 1. Commit and push to `main`.
-2. On the live site, open **Settings → App updates** and press **Update app**.
+2. On the live site, open **About → App updates** and press **Update app**.
 
 The one-time server setup (deploy key, clone and web root symlink) is in [docs/server-setup.md](docs/server-setup.md).
 

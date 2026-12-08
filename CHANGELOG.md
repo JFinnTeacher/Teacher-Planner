@@ -4,7 +4,12 @@ What changed in each version of Teacher Records, newest first.
 
 Version numbers are `MAJOR.MINOR.PATCH`: a new feature adds 1 to the middle number, a fix-only release
 adds 1 to the last. Versions before 1.0.0 are not yet released to other teachers.
-Settings → About shows the top section of this file as "What's new", so keep each entry short and plain.
+The About page shows the top section of this file as "What's new", so keep each entry short and plain.
+
+## 0.8.2 (2026-12-08)
+
+- A new About section in the menu, with two pages: About (version, what's new, what the app is built with, source code link and copyright) and App updates (moved from Settings).
+- Settings now holds just Appearance and Class colours.
 
 ## 0.8.1 (2026-12-08)
 

@@ -9,6 +9,10 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Open questions:**
 -->
 
+## 2026-12-08 (laptop): 0.8.2, About menu section
+**Did:** New About group in the menu: About page (version, what's new, Built with list, GitHub source link, copyright: © 2026 Jim Finn, all rights reserved until a licence is chosen) and App updates page, both moved out of Settings. Repo link / author / licence are constants in bootstrap.php (change `APP_SOURCE_URL` when the public repo exists). README and docs/server-setup.md point to About → App updates.
+**Next:** Choose a licence before going public (MIT suggested in future-plans.md).
+
 ## 2026-12-08 (laptop): 0.8.1, learning outcomes guide
 **Did:** "How to add learning outcomes" callout (app/views/_outcomes_help.php) on Setup → Topics, open while a list has no outcomes; a note on a class's Topics tab linking to it when its list has none. Version 0.8.1.
 **Next:** Tag v0.8.1 once pushed.
