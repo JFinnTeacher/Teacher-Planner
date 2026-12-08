@@ -6,6 +6,11 @@ Version numbers are `MAJOR.MINOR.PATCH`: a new feature adds 1 to the middle numb
 adds 1 to the last. Versions before 1.0.0 are not yet released to other teachers.
 Settings → About shows the top section of this file as "What's new", so keep each entry short and plain.
 
+## 0.8.1 (2026-12-08)
+
+- Setup → Topics: a "How to add learning outcomes" guide above the boxes, with examples. It opens by itself until a list has outcomes.
+- A class's Topics tab points to the guide when its list has no learning outcomes yet.
+
 ## 0.8.0 (2026-12-08)
 
 The first numbered version. Everything built so far:

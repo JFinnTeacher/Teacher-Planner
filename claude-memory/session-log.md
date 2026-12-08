@@ -9,6 +9,10 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Open questions:**
 -->
 
+## 2026-12-08 (laptop): 0.8.1, learning outcomes guide
+**Did:** "How to add learning outcomes" callout (app/views/_outcomes_help.php) on Setup → Topics, open while a list has no outcomes; a note on a class's Topics tab linking to it when its list has none. Version 0.8.1.
+**Next:** Tag v0.8.1 once pushed.
+
 ## 2026-12-08 (laptop): version numbers and About
 **Did:** Version numbering decided: `MAJOR.MINOR.PATCH`, starting at 0.8.0 (MVP complete, not released to others); feature = MINOR, fix = PATCH, 0.9.0-beta for the first test release to others, 1.0.0 public. `APP_VERSION` / `APP_RELEASED` in app/bootstrap.php, CHANGELOG.md at the root, Settings → About (version, release date, database version, PHP / SQLite, data file when local, What's new from the changelog), version at the foot of the menu.
 **Next:** Tag the commit `v0.8.0` once pushed.

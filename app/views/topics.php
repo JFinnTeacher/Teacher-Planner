@@ -126,6 +126,13 @@ $tickRow = function (array $t, bool $own) use ($done, $codes) {
             <div class="buttons"><button class="primary">Save</button></div>
         </form>
 
+        <?php if (!$outcomes): ?>
+            <p class="callout-note">
+                <?= e($listName) ?> has no learning outcomes yet. Add them to see which outcomes <?= e($class['name']) ?> has covered:
+                <a href="<?= e(url('topic-lists', ['list' => $listId])) ?>#outcomes-help">how to add learning outcomes</a>.
+            </p>
+        <?php endif ?>
+
         <script>
             // Ticking fills in today's date; unticking clears it; picking a date ticks the box.
             // (Runs before autosave sees the change, since it listens on the table, inside the form.)

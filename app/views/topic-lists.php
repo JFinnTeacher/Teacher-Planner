@@ -8,11 +8,11 @@ $help = 'One line per topic. Put its sub-topics on the lines below it, indented 
 $outcomeRows = max(8, substr_count($form['outcomes'], "\n") + 3);
 // The learning outcomes box, the same for a new list and an existing one.
 $outcomesBox = function () use ($form, $outcomeRows) { ?>
-    <label class="topic-text-label">Learning outcomes <span class="small">(optional)</span>
+    <label class="topic-text-label"><span>Learning outcomes <span class="small">(optional)</span></span>
         <textarea name="outcomes" rows="<?= $outcomeRows ?>" class="topic-text" spellcheck="true"
                   placeholder="1.1 Understand the concepts and approaches required when solving an engineering problem&#10;1.2 Demonstrate a range of manufacturing processes&#10;2.1 …"><?= e($form['outcomes']) ?></textarea>
     </label>
-    <p class="muted small">One per line, starting with its code (e.g. 1.1). Strands come from the first number (1.x is Strand 1), and "Strand" heading lines are skipped. Changing an outcome's wording keeps its links; removing an outcome takes it off every topic.</p>
+    <p class="muted small">One per line, starting with its code (e.g. 1.1). See <a href="#outcomes-help">How to add learning outcomes</a> above. Removing an outcome takes it off every topic.</p>
 <?php };
 ?>
 <h1>Topics</h1>
@@ -50,6 +50,7 @@ $outcomesBox = function () use ($form, $outcomeRows) { ?>
         <div class="fields">
             <label>Name <input name="name" value="<?= e($form['name']) ?>" required placeholder="e.g. JC Engineering"></label>
         </div>
+        <?php require __DIR__ . '/_outcomes_help.php' ?>
         <label class="topic-text-label">Topics and sub-topics
             <textarea name="text" rows="<?= $rows ?>" class="topic-text" spellcheck="true"
                       placeholder="Materials [1.4, 2.3]&#10;  - Woods&#10;  - Metals&#10;Mechanisms [1.1, 3.3]&#10;  - Levers"><?= e($form['text']) ?></textarea>
@@ -72,6 +73,7 @@ $outcomesBox = function () use ($form, $outcomeRows) { ?>
         <div class="fields">
             <label>Name <input name="name" value="<?= e($form['name']) ?>" required></label>
         </div>
+        <?php require __DIR__ . '/_outcomes_help.php' ?>
         <label class="topic-text-label">Topics and sub-topics
             <textarea name="text" rows="<?= $rows ?>" class="topic-text" spellcheck="true"><?= e($form['text']) ?></textarea>
         </label>
