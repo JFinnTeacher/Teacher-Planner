@@ -9,6 +9,11 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Open questions:**
 -->
 
+## 2026-12-08 (laptop): 0.8.3, MIT licence
+**Did:** Added LICENSE (MIT, © 2026 Jim Finn), set `APP_LICENCE = 'MIT'`; the About page shows the licence with a plain-English summary and a link; README has a Licence section.
+Removed the Theory Tracker spreadsheet and its converter script (no longer needed; in git history up to v0.8.2); the paste-ready lists in reference/topic-lists/ stay.
+**Next:** When going public, copy LICENSE to the new repo and set `APP_SOURCE_URL`.
+
 ## 2026-12-08 (laptop): 0.8.2, About menu section
 **Did:** New About group in the menu: About page (version, what's new, Built with list, GitHub source link, copyright: © 2026 Jim Finn, all rights reserved until a licence is chosen) and App updates page, both moved out of Settings. Repo link / author / licence are constants in bootstrap.php (change `APP_SOURCE_URL` when the public repo exists). README and docs/server-setup.md point to About → App updates.
 **Next:** Choose a licence before going public (MIT suggested in future-plans.md).

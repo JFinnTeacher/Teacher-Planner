@@ -72,3 +72,9 @@ CLAUDE.md       Full project brief: scope, data model, conventions, status
 - Student data lives only in the database on my server (`data/`), which is **never committed**. Tests use made-up names.
 - `reference/ggc/export/` holds a GGC export kept for reference. Its student names were replaced with made-up ones, and the originals were removed from git history (2026-10-20). Keep the repo private anyway: it describes my school setup.
 - No passwords or keys are stored in the repo.
+
+## Licence
+
+[MIT](LICENSE) © 2026 Jim Finn. Anyone may use, copy, change and share the app, as long as the copyright notice and licence go with it. It comes with no warranty.
+
+The licence covers the app's code. It doesn't make any student data public: that lives only in the git-ignored `data/` folder.

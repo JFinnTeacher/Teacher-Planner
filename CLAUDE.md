@@ -111,6 +111,7 @@ The same layout is used locally and on the server: the server holds a git clone 
 ```
 Teacher-Planner/
 ├── CLAUDE.md
+├── LICENSE                 # MIT, © 2026 Jim Finn (added 0.8.3)
 ├── CHANGELOG.md            # what changed in each version; its top section shows on the About page
 ├── claude-memory/          # shared Claude memory (committed)
 ├── www/                    # web root (public) → /var/www/my_webapp__2/www is a symlink to repo/www
@@ -130,8 +131,7 @@ Teacher-Planner/
 ├── data/                   # planner.sqlite + backups/ (auto copy before each migration); git-ignored, never committed
 ├── docs/server-setup.md    # one-time YunoHost setup (done 2026-10-20)
 ├── tools/server-check.php  # one-off server capability check (not deployed to www)
-├── tools/theory-tracker-to-text.py  # one-off: my old Theory Tracker spreadsheet → paste-ready topic lists
-├── reference/topic-lists/  # paste-ready topics + learning outcomes per subject (from the spreadsheet; no student data)
+├── reference/topic-lists/  # paste-ready topics + learning outcomes per subject (from my old Theory Tracker spreadsheet, removed 2026-12-08; no student data)
 └── reference/ggc/export/   # GGC JSON export (reference only; student names scrubbed 2026-10-20)
 ```
 On the server the repo is cloned to `/var/www/my_webapp__2/repo/`; `www` → `repo/www`; the database is `repo/data/planner.sqlite`.
@@ -180,7 +180,7 @@ If the app ever needs the MySQL password, it goes in a git-ignored config file o
 
 ## 9. Current status
 
-_Updated 2026-12-08._ **Version 0.8.2.** **Record keeper (Teacher Records). Setup, Homework, Projects, Exams, CBAs and Topics built: the MVP is complete.**
+_Updated 2026-12-08._ **Version 0.8.3.** **Record keeper (Teacher Records). Setup, Homework, Projects, Exams, CBAs and Topics built: the MVP is complete.**
 
 **Live** at https://bawnaree.nohost.me (YunoHost SSO), deployed from `main` via **Update app**. About → App updates shows what the server is running.
 
@@ -190,7 +190,7 @@ _Updated 2026-12-08._ **Version 0.8.2.** **Record keeper (Teacher Records). Setu
 | Classes | ✅ Name, subject, year group (drop-down), class code, colour swatch; drag rows into my own order (used everywhere; Back to school order resets); can't delete if it has students. **Edit** = the class's set-up screen: details plus its students (the only place students are added to / removed from a class) |
 | Students | ✅ Central list + class memberships. Set-up (Classes → Edit): names / notes edited in place, add new, paste / CSV import with preview and name matching, Add existing, remove from class. The Students tab and All students (filters Current / Not in any class / Archived) are read-only lists with clickable names (2026-12-08); fix a name, archive / restore or delete on the student's page |
 | Settings | ✅ Light / dark / match Windows, site palette (Blue / Green / Purple / Red), class colours (tick from a fixed bank) |
-| About (menu section) | ✅ (0.8.2) **About** page: version, database version, What's new (top of CHANGELOG.md), Built with (PHP, SQLite, HTML / CSS, plain JS, Git / GitHub, with running versions), source code link and copyright (`APP_SOURCE_URL`, `APP_AUTHOR`, `APP_COPYRIGHT_YEARS`, `APP_LICENCE` in bootstrap.php; all rights reserved until a licence is chosen). **App updates** page: live commit, Check for updates / Update app (moved from Settings). Version and © at the foot of the menu |
+| About (menu section) | ✅ (0.8.2) **About** page: version, database version, What's new (top of CHANGELOG.md), Built with (PHP, SQLite, HTML / CSS, plain JS, Git / GitHub, with running versions), source code link and copyright and licence (`APP_SOURCE_URL`, `APP_AUTHOR`, `APP_COPYRIGHT_YEARS`, `APP_LICENCE` in bootstrap.php; MIT since 0.8.3, LICENSE file). **App updates** page: live commit, Check for updates / Update app (moved from Settings). Version and © at the foot of the menu |
 | Home | ✅ Today widget (day, date, live time) at the top; Homework to check (due today or earlier, no done tick / mark / feedback tick yet (blank saved rows don't count), oldest first, links to the homework) plus a Coming up list of homework not due yet; My classes: a card per class, opening its records |
 | Class tabs | ✅ Students · Topics · Homework · Projects · Exams · CBAs · Notes (CBAs for 1st–3rd Year only; `_class_tabs.php`) |
 | Autosave | ✅ Homework results, project / exam marks, CBAs and Notes save each student's row as it changes (`www/assets/autosave.js`); status line under the grid; warns before leaving with unsaved changes. Set-up forms keep their buttons |

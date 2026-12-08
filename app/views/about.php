@@ -78,7 +78,19 @@ $external = 'target="_blank" rel="noopener noreferrer"';
 <section class="card">
     <h2>Copyright</h2>
     <p>© <?= e(APP_COPYRIGHT_YEARS) ?> <?= e(APP_AUTHOR) ?>.
-        <?= APP_LICENCE === '' ? 'All rights reserved.' : 'Released under the ' . e(APP_LICENCE) . ' licence: see the LICENSE file.' ?></p>
+        <?php if (APP_LICENCE === ''): ?>
+            All rights reserved.
+        <?php else: ?>
+            Released under the <?= e(APP_LICENCE) ?> licence<?php if (APP_SOURCE_URL !== ''): ?>
+            (<a href="<?= e(APP_SOURCE_URL) ?>/blob/main/LICENSE" <?= $external ?>>read it</a>)<?php endif ?>.
+        <?php endif ?>
+    </p>
+    <?php if (APP_LICENCE === 'MIT'): ?>
+        <p class="muted small">
+            In short: anyone may use, copy, change and share the app, free of charge, as long as the copyright notice and
+            licence go with it. It comes with no warranty. The full text is in the LICENSE file, in the app's folder.
+        </p>
+    <?php endif ?>
     <p class="muted small">
         PHP is distributed under the PHP License, and SQLite is in the public domain. Their copyrights belong to their own authors.
     </p>

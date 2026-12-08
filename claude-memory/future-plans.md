@@ -42,7 +42,7 @@ To add before a release:
 ## Also needed
 
 - **Backup / restore in Settings** (download the SQLite file, restore one). Essential when the data lives on one laptop, and the only way to move data between two laptops without a server.
-- **README** (what it is, screenshots with fake data, install for both routes, how updates work) and a **licence** (e.g. MIT). When chosen, set `APP_LICENCE` in app/bootstrap.php (the About page then shows it) and add the LICENSE file. Also set `APP_SOURCE_URL` to the new public repo.
+- **README** (what it is, screenshots with fake data, install for both routes, how updates work) and a **licence**: ~~MIT~~ done 2026-12-08 (LICENSE, `APP_LICENCE = 'MIT'`, 0.8.3); copy LICENSE into the public repo. Still to do: set `APP_SOURCE_URL` to the new public repo.
 - **Irish specifics:** CBAs, JC descriptors and year groups are built in, which suits Irish teachers. Make them settings if it's ever shared beyond Ireland.
 - ~~**Version number** shown in Settings and in release names, and a short changelog.~~ Done 2026-12-08: `APP_VERSION` (started 0.8.0), the About page, CHANGELOG.md. Release tags `vX.Y.Z`; first beta `v0.9.0-beta`.
 - **Check the repo is clean:** no real student data in the history (`reference/ggc/export/` was scrubbed 2026-10-20; check again), no server secrets.

@@ -136,3 +136,8 @@ the live data is on the server and the spreadsheet's classes don't map one-to-on
 (backup / restore, data outside the app folder, login) aren't done, so it's not 0.9 / 1.0 yet. A new feature adds 1 to
 MINOR, a fix-only release adds 1 to PATCH. The first test release to other teachers is `0.9.0-beta`; `1.0.0` is the
 first public release. The database keeps its own number (migrations), since several app versions can share one schema.
+
+## 2026-12-08: MIT licence
+The app is released under the MIT licence (LICENSE, © 2026 Jim Finn), as planned in future-plans.md: other teachers
+may use, change and share it freely, keeping the notice; no warranty. It covers the code only; student data stays in
+the git-ignored data/ folder. Shown on the About page (`APP_LICENCE` in app/bootstrap.php).

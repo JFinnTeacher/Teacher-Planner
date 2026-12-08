@@ -6,6 +6,10 @@ Version numbers are `MAJOR.MINOR.PATCH`: a new feature adds 1 to the middle numb
 adds 1 to the last. Versions before 1.0.0 are not yet released to other teachers.
 The About page shows the top section of this file as "What's new", so keep each entry short and plain.
 
+## 0.8.3 (2026-12-08)
+
+- Released under the MIT licence (the LICENSE file). The About page shows it, in plain English.
+
 ## 0.8.2 (2026-12-08)
 
 - A new About section in the menu, with two pages: About (version, what's new, what the app is built with, source code link and copyright) and App updates (moved from Settings).
