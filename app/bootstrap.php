@@ -7,6 +7,13 @@ declare(strict_types=1);
 define('ROOT', dirname(__DIR__));
 define('APP_NAME', 'Teacher Records');
 
+// The app's version: MAJOR.MINOR.PATCH. A new feature adds 1 to MINOR, a fix only adds 1 to PATCH;
+// 1.0.0 is the first public release (0.x = not yet released to others; "-beta" for a test release).
+// Change it with every release, add the changes to CHANGELOG.md, and tag the commit (e.g. v0.8.0).
+// The database has its own number (migrations in app/db.php), shown alongside it in Settings → About.
+const APP_VERSION = '0.8.0';
+const APP_RELEASED = '2026-12-08';
+
 // Running on this laptop with `php -S`, rather than on the server.
 define('IS_LOCAL', PHP_SAPI === 'cli-server');
 

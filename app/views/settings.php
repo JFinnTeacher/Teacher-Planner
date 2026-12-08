@@ -52,7 +52,7 @@
 
     <?php if ($version): ?>
         <dl class="facts">
-            <dt>Live version</dt>
+            <dt>Live commit</dt>
             <dd><code><?= e($version['hash']) ?></code> <?= e($version['message']) ?></dd>
             <dt>Committed</dt>
             <dd><?= e(date('D j M Y, H:i', strtotime($version['date']))) ?></dd>
@@ -87,5 +87,34 @@
                 <pre><?= e($result['output']) ?></pre>
             <?php endif ?>
         </div>
+    <?php endif ?>
+</section>
+
+<section class="card" id="about">
+    <h2>About</h2>
+    <p class="about-title"><strong><?= e(APP_NAME) ?></strong> <span class="about-version">Version <?= e(APP_VERSION) ?></span></p>
+    <p class="muted">A record keeper for a teacher's classes: class lists, homework, projects, exams, CBAs, topics with learning outcomes, and notes, in one place.</p>
+    <dl class="facts">
+        <dt>Version</dt>
+        <dd><?= e(APP_VERSION) ?>, released <?= e(date('j F Y', strtotime(APP_RELEASED))) ?></dd>
+        <dt>Database</dt>
+        <dd>Version <?= (int) $about['database'] ?> · <?= e(number_format($about['db_size'] / 1024, 0)) ?> KB</dd>
+        <?php if (IS_LOCAL): // on this laptop, handy to know where the data lives; on the server it's in the setup notes ?>
+            <dt>Data file</dt>
+            <dd><code><?= e($about['db_file']) ?></code></dd>
+        <?php endif ?>
+        <dt>Running on</dt>
+        <dd>PHP <?= e($about['php']) ?> · SQLite <?= e($about['sqlite']) ?></dd>
+    </dl>
+    <?php if ($about['changes']): ?>
+        <h3>What's new in <?= e($about['changes']['heading']) ?></h3>
+        <div class="about-changes">
+            <?php $inList = false; foreach ($about['changes']['lines'] as $line): ?>
+                <?php if ($line['bullet'] && !$inList): $inList = true; ?><ul><?php elseif (!$line['bullet'] && $inList): $inList = false; ?></ul><?php endif ?>
+                <?php if ($line['bullet']): ?><li><?= e($line['text']) ?></li><?php else: ?><p><?= e($line['text']) ?></p><?php endif ?>
+            <?php endforeach ?>
+            <?php if ($inList): ?></ul><?php endif ?>
+        </div>
+        <p class="muted small">The full history is in CHANGELOG.md, in the app's folder.</p>
     <?php endif ?>
 </section>

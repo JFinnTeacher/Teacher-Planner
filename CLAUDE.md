@@ -111,12 +111,13 @@ The same layout is used locally and on the server: the server holds a git clone 
 ```
 Teacher-Planner/
 ├── CLAUDE.md
+├── CHANGELOG.md            # what changed in each version; its top section shows in Settings → About
 ├── claude-memory/          # shared Claude memory (committed)
 ├── www/                    # web root (public) → /var/www/my_webapp__2/www is a symlink to repo/www
 │   ├── index.php           # front controller: every page is index.php?page=<name>; list of allowed pages
 │   └── assets/             # style.css (all styles; light/dark tokens on :root) and autosave.js; linked with ?v=<mtime> (asset())
 ├── app/                    # PHP code (not public)
-│   ├── bootstrap.php       # constants (YEAR_GROUPS, THEMES…), helpers: e(), url(), asset(), render(),
+│   ├── bootstrap.php       # APP_VERSION / APP_RELEASED, constants (YEAR_GROUPS, THEMES…), helpers: e(), url(), asset(), render(),
 │   │                       #   redirect(), require_same_origin(), setting(), colours(), class_order()
 │   ├── db.php              # db() connection + numbered migrations (PRAGMA user_version)
 │   ├── deploy.php          # git helpers for the Update app button
@@ -175,10 +176,11 @@ If the app ever needs the MySQL password, it goes in a git-ignored config file o
 - Keep it simple: prefer fewer dependencies and avoid frameworks I'd have to learn unless they clearly pay off.
 - At the end of a work session, append a short entry to `claude-memory/session-log.md`, and update §9 / §10 below.
 - I commit and push myself unless I ask Claude to. Deploying = push, then **Settings → Update app**.
+- **Versions** (decided 2026-12-08): `MAJOR.MINOR.PATCH` in `APP_VERSION` (app/bootstrap.php), started at 0.8.0. A new feature adds 1 to MINOR, a fix-only release adds 1 to PATCH; 0.x = not released to others yet, `-beta` for test releases, 1.0.0 = first public release. When releasing: bump `APP_VERSION` and `APP_RELEASED`, add a short plain-English section at the top of CHANGELOG.md (shown in Settings → About), and tag the commit `vX.Y.Z`. The database version (migrations) is separate.
 
 ## 9. Current status
 
-_Updated 2026-12-08._ **Record keeper (Teacher Records). Setup, Homework, Projects, Exams, CBAs and Topics built: the MVP is complete.**
+_Updated 2026-12-08._ **Version 0.8.0.** **Record keeper (Teacher Records). Setup, Homework, Projects, Exams, CBAs and Topics built: the MVP is complete.**
 
 **Live** at https://bawnaree.nohost.me (YunoHost SSO), deployed from `main` via **Update app**. Settings → Live version shows what the server is running.
 
@@ -187,7 +189,7 @@ _Updated 2026-12-08._ **Record keeper (Teacher Records). Setup, Homework, Projec
 | Server + deploy | ✅ My Webapp `my_webapp__2`, git clone in `repo/`, read-only deploy key, Update app button (check / pull, cache-busted CSS) |
 | Classes | ✅ Name, subject, year group (drop-down), class code, colour swatch; drag rows into my own order (used everywhere; Back to school order resets); can't delete if it has students. **Edit** = the class's set-up screen: details plus its students (the only place students are added to / removed from a class) |
 | Students | ✅ Central list + class memberships. Set-up (Classes → Edit): names / notes edited in place, add new, paste / CSV import with preview and name matching, Add existing, remove from class. The Students tab and All students (filters Current / Not in any class / Archived) are read-only lists with clickable names (2026-12-08); fix a name, archive / restore or delete on the student's page |
-| Settings | ✅ Light / dark / match Windows, site palette (Blue / Green / Purple / Red), class colours (tick from a fixed bank), app updates |
+| Settings | ✅ Light / dark / match Windows, site palette (Blue / Green / Purple / Red), class colours (tick from a fixed bank), app updates, About (version, database version, PHP / SQLite, What's new from CHANGELOG.md). Version also at the foot of the menu |
 | Home | ✅ Today widget (day, date, live time) at the top; Homework to check (due today or earlier, no done tick / mark / feedback tick yet (blank saved rows don't count), oldest first, links to the homework) plus a Coming up list of homework not due yet; My classes: a card per class, opening its records |
 | Class tabs | ✅ Students · Topics · Homework · Projects · Exams · CBAs · Notes (CBAs for 1st–3rd Year only; `_class_tabs.php`) |
 | Autosave | ✅ Homework results, project / exam marks, CBAs and Notes save each student's row as it changes (`www/assets/autosave.js`); status line under the grid; warns before leaving with unsaved changes. Set-up forms keep their buttons |

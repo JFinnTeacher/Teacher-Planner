@@ -52,6 +52,7 @@ $navLink = fn(string $page, string $label) => '<a href="' . e(url($page)) . '"'
                 <?= $navLink($key, $item) ?>
             <?php endif ?>
         <?php endforeach ?>
+        <a class="nav-version" href="<?= e(url('settings')) ?>#about" title="About <?= e(APP_NAME) ?>">Version <?= e(APP_VERSION) ?></a>
     </nav>
     <main>
         <?php $flash = ['saved' => 'Saved.', 'deleted' => 'Deleted.', 'imported' => 'Students added.',

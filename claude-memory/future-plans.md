@@ -44,7 +44,7 @@ To add before a release:
 - **Backup / restore in Settings** (download the SQLite file, restore one). Essential when the data lives on one laptop, and the only way to move data between two laptops without a server.
 - **README** (what it is, screenshots with fake data, install for both routes, how updates work) and a **licence** (e.g. MIT).
 - **Irish specifics:** CBAs, JC descriptors and year groups are built in, which suits Irish teachers. Make them settings if it's ever shared beyond Ireland.
-- **Version number** shown in Settings and in release names, and a short changelog.
+- ~~**Version number** shown in Settings and in release names, and a short changelog.~~ Done 2026-12-08: `APP_VERSION` (started 0.8.0), Settings → About, CHANGELOG.md. Release tags `vX.Y.Z`; first beta `v0.9.0-beta`.
 - **Check the repo is clean:** no real student data in the history (`reference/ggc/export/` was scrubbed 2026-10-20; check again), no server secrets.
 
 ## Going public: a new repo, not this one

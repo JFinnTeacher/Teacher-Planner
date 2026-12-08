@@ -431,3 +431,15 @@ textarea.student-note { width: 100%; min-height: 2.6rem; resize: vertical; field
 .table.outcomes .outcome-code { font-weight: 600; font-variant-numeric: tabular-nums; margin-right: 0.3rem; }
 .table.outcomes tr:not(.covered):not(.topic-head) td:nth-child(2) { color: var(--muted); }
 .table.outcomes td:last-child { width: 32%; }
+
+/* Version at the foot of the menu, and Settings → About */
+.sidenav a.nav-version { margin-top: auto; font-size: 0.8rem; color: var(--muted); }
+.sidenav a.nav-version:hover { color: var(--link); }
+.about-title { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; font-size: 1.15rem; margin-top: 0; }
+.about-version {
+    font-size: 0.8rem; font-weight: 600; padding: 0.1rem 0.55rem; border-radius: 999px;
+    background: var(--hover); color: var(--link); border: 1px solid var(--line);
+}
+.about-changes ul { margin: 0.25rem 0 0.5rem; padding-left: 1.25rem; }
+.about-changes li { margin: 0.15rem 0; }
+.about-changes p { margin: 0.25rem 0; }

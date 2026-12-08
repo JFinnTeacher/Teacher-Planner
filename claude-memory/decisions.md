@@ -130,3 +130,9 @@ ticks, never stored (as in the spreadsheet): an outcome is covered once any link
 with sub-topics is done when all of them are. Strands come from the code (1.x = Strand 1), so they aren't stored.
 The spreadsheet's lists were turned into paste-ready text rather than imported straight into the database, since
 the live data is on the server and the spreadsheet's classes don't map one-to-one onto the app's.
+
+## 2026-12-08: version numbers
+`MAJOR.MINOR.PATCH`, starting at **0.8.0**: the MVP is complete but the release-prep steps in future-plans.md
+(backup / restore, data outside the app folder, login) aren't done, so it's not 0.9 / 1.0 yet. A new feature adds 1 to
+MINOR, a fix-only release adds 1 to PATCH. The first test release to other teachers is `0.9.0-beta`; `1.0.0` is the
+first public release. The database keeps its own number (migrations), since several app versions can share one schema.

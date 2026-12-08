@@ -9,6 +9,10 @@ Newest at the top. Note the device for each entry so it's clear where work happe
 **Open questions:**
 -->
 
+## 2026-12-08 (laptop): version numbers and About
+**Did:** Version numbering decided: `MAJOR.MINOR.PATCH`, starting at 0.8.0 (MVP complete, not released to others); feature = MINOR, fix = PATCH, 0.9.0-beta for the first test release to others, 1.0.0 public. `APP_VERSION` / `APP_RELEASED` in app/bootstrap.php, CHANGELOG.md at the root, Settings → About (version, release date, database version, PHP / SQLite, data file when local, What's new from the changelog), version at the foot of the menu.
+**Next:** Tag the commit `v0.8.0` once pushed.
+
 ## 2026-12-08 (laptop): learning outcomes, Theory Tracker lists brought across
 **Did:** Looked at Jim's old Theory Tracker spreadsheet (reference/). Added learning outcomes to Topics (migration 17: `outcome`, `topic_outcome`): a Learning outcomes box in Setup → Topics, codes in [ ] on topic lines, and an outcomes-covered count + table by strand on a class's Topics tab. tools/theory-tracker-to-text.py turned the spreadsheet into paste-ready text in reference/topic-lists/ (JC Engineering, JC Coding, LCCS; LC Engineering outcomes only). Tested on a scratch copy: with the spreadsheet's ticks, outcomes covered matched it for every class (2, 17, 16, 4, 39).
 **Next:** Deploy, paste the lists into the live app, tick each class's progress. Then a topics overview across classes (the spreadsheet's Dashboard).
