@@ -70,8 +70,7 @@
     <div class="card">
         <p>No classes yet.</p>
         <ol>
-            <li><a href="<?= e(url('classes')) ?>">Classes</a>: add each class you teach.</li>
-            <li><a href="<?= e(url('students')) ?>">Students</a>: paste or import each class list.</li>
+            <li><a href="<?= e(url('classes')) ?>">Classes</a>: add each class you teach, then paste or import its class list.</li>
         </ol>
     </div>
 <?php else: ?>

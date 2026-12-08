@@ -14,9 +14,3 @@ Absent and rounding answered 2026-12-02 (see decisions.md). Nothing open.
 
 3. **Archived classes.** `class.archived` exists but isn't used. Decide where archived classes appear when
    archiving is built (year end). *(Noted 2026-11-01.)*
-4. **Big forms (All students).** PHP accepts at most 1,000 form fields per save (`max_input_vars`). The All
-   students page sends ~3 per student, so past ~300 students, edits are silently ignored. Filters (Current /
-   Not in any class / Archived) were added 2026-11-01. Claude's suggestion, waiting for Jim's OK: All
-   students becomes a searchable list where each row saves on its own; class pages stay as they are (~30
-   students). Results grids now save one student's row at a time (autosave, 2026-12-02), so this only affects All
-   students.

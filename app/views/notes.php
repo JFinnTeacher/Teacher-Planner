@@ -15,7 +15,7 @@
 <?php $tab = 'notes'; require __DIR__ . '/_class_tabs.php' ?>
 
 <?php if (!$students): ?>
-    <p class="muted">There are no students in this class yet. <a href="<?= e(url('students', ['class' => $class['id']])) ?>">Add them on the Students tab.</a></p>
+    <p class="muted">There are no students in this class yet. <a href="<?= e(url('classes', ['edit' => $class['id']])) ?>#students">Add them in Setup → Classes.</a></p>
 <?php else: ?>
     <form method="post" class="card" data-autosave>
         <p class="muted small">
@@ -30,7 +30,7 @@
                 <?php foreach ($students as $s): $name = $s['first_name'] . ' ' . $s['last_name']; ?>
                     <tr data-row="<?= (int) $s['id'] ?>">
                         <td>
-                            <?= e($name) ?>
+                            <?= student_link($s, $class['id']) ?>
                             <?php if ($s['general_note'] !== ''): ?><div class="muted small"><?= e($s['general_note']) ?></div><?php endif ?>
                         </td>
                         <td>

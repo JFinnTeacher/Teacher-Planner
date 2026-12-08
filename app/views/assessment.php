@@ -59,7 +59,7 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
     <p><a href="<?= e(url($page, ['class' => $class['id']])) ?>">‹ All <?= e(strtolower($kind['heading'])) ?> for <?= e($class['name']) ?></a></p>
 
     <?php if (!$students): ?>
-        <p class="muted">There are no students in this class yet. <a href="<?= e(url('students', ['class' => $class['id']])) ?>">Add them on the Students tab.</a></p>
+        <p class="muted">There are no students in this class yet. <a href="<?= e(url('classes', ['edit' => $class['id']])) ?>#students">Add them in Setup → Classes.</a></p>
     <?php else: ?>
         <?php $errors = $markErrors; require __DIR__ . '/_errors.php' ?>
         <?php
@@ -149,7 +149,7 @@ $elementSummary = fn(array $els) => implode(' + ', array_map(fn($el) => $el['nam
                         };
                     ?>
                         <tr data-row="<?= (int) $s['id'] ?>">
-                            <td><?= e($s['first_name'] . ' ' . $s['last_name']) ?></td>
+                            <td><?= student_link($s, $class['id']) ?></td>
                             <?php foreach ($elements as $elId => $el):
                                 $value = isset($typedMarks[$s['id']][$elId]) ? $typedMarks[$s['id']][$elId]
                                     : (!isset($saved[$elId]) ? '' : ($saved[$elId] === ABSENT ? ABSENT : fmt_number($saved[$elId]))); ?>

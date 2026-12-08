@@ -171,6 +171,13 @@ function url(string $page, array $params = []): string
     return '?' . http_build_query(['page' => $page] + $params);
 }
 
+// A student's name (already escaped) linking to their record, opened at the class it was clicked from.
+function student_link(array $s, ?int $fromClass = null): string
+{
+    return '<a class="student-name" href="' . e(url('student', ['id' => $s['id']] + ($fromClass ? ['from' => $fromClass] : []))) . '">'
+        . e(trim($s['first_name'] . ' ' . $s['last_name'])) . '</a>';
+}
+
 // Username from YunoHost single sign-on (null when running locally).
 function current_user(): ?string
 {

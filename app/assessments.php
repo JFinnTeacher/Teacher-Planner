@@ -177,6 +177,11 @@ function save_assessment(?int $id, int $classId, string $kind, array $a): int
 
 // ---- The page ----
 
+// The student page loads this file only for the functions above, so it stops here.
+if (!defined('ASSESSMENT_KIND')) {
+    return;
+}
+
 $kind = ASSESSMENT_KINDS[ASSESSMENT_KIND];
 $page = $kind['page'];
 [$class, $classes] = pick_class($page);

@@ -28,7 +28,7 @@ foreach ($students as $s) {
 <?php require __DIR__ . '/_errors.php' ?>
 
 <?php if (!$students): ?>
-    <p class="muted">There are no students in this class yet. <a href="<?= e(url('students', ['class' => $class['id']])) ?>">Add them on the Students tab.</a></p>
+    <p class="muted">There are no students in this class yet. <a href="<?= e(url('classes', ['edit' => $class['id']])) ?>#students">Add them in Setup → Classes.</a></p>
 <?php else: ?>
     <form method="post" class="card table-scroll" data-autosave>
         <p class="muted small">The Junior Cycle descriptor for each student. Leave blank if not recorded yet. <span class="autosave-hint">Changes save as you go.</span></p>
@@ -39,7 +39,7 @@ foreach ($students as $s) {
             <tbody>
                 <?php foreach ($students as $s): ?>
                     <tr data-row="<?= (int) $s['id'] ?>">
-                        <td><?= e($s['first_name'] . ' ' . $s['last_name']) ?></td>
+                        <td><?= student_link($s, $class['id']) ?></td>
                         <?php foreach ([1, 2] as $cba): $current = $results[$s['id']][$cba] ?? ''; ?>
                             <td>
                                 <select name="r[<?= (int) $s['id'] ?>][<?= $cba ?>]" aria-label="CBA <?= $cba ?> for <?= e($s['first_name'] . ' ' . $s['last_name']) ?>">

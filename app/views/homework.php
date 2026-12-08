@@ -61,7 +61,7 @@ $day = fn(string $d) => $d === '' ? '' : date('D j M', strtotime($d));
     <p><a href="<?= e(url('homework', ['class' => $class['id']])) ?>">‹ All homework for <?= e($class['name']) ?></a></p>
 
     <?php if (!$students): ?>
-        <p class="muted">There are no students in this class yet. <a href="<?= e(url('students', ['class' => $class['id']])) ?>">Add them on the Students tab.</a></p>
+        <p class="muted">There are no students in this class yet. <a href="<?= e(url('classes', ['edit' => $class['id']])) ?>#students">Add them in Setup → Classes.</a></p>
     <?php else: ?>
         <?php
         // Summary cards (worked out again in the browser as ticks and marks change; script below).
@@ -105,7 +105,7 @@ $day = fn(string $d) => $d === '' ? '' : date('D j M', strtotime($d));
                 <tbody>
                     <?php foreach ($students as $s): $r = $results[$s['id']] ?? ['done' => 0, 'mark' => '', 'feedback_given' => 0]; $n = "r[{$s['id']}]"; ?>
                         <tr data-row="<?= (int) $s['id'] ?>">
-                            <td><?= e($s['first_name'] . ' ' . $s['last_name']) ?></td>
+                            <td><?= student_link($s, $class['id']) ?></td>
                             <td><input type="checkbox" name="<?= $n ?>[done]" value="1" data-col="done" <?= $r['done'] ? 'checked' : '' ?> aria-label="Done"></td>
                             <td><input type="number" name="<?= $n ?>[mark]" value="<?= e((string) $r['mark']) ?>" min="0" max="<?= HOMEWORK_MARK_MAX ?>" step="1" class="mark" aria-label="Mark out of <?= HOMEWORK_MARK_MAX ?>"></td>
                             <td><input type="checkbox" name="<?= $n ?>[feedback_given]" value="1" data-col="feedback_given" <?= $r['feedback_given'] ? 'checked' : '' ?> aria-label="Feedback given"></td>

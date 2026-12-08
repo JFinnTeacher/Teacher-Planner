@@ -284,6 +284,8 @@ input.mark.bad { border-color: var(--danger); background: var(--fail); }
 /* A CBA marked Not Reported stands out in red (updates as soon as it is picked). */
 select:has(option[value="not_reported"]:checked) { border-color: var(--danger); background: var(--fail); color: var(--danger); font-weight: 600; }
 input.mark.absent { color: var(--muted); font-weight: 600; }
+/* The hidden attribute always hides, even on things given a display (e.g. .buttons, hidden by autosave). */
+[hidden] { display: none !important; }
 /* Autosave (assets/autosave.js). The hint only shows when the script is running; otherwise there's a Save button. */
 .autosave-hint { display: none; }
 .autosave-on .autosave-hint { display: inline; }
@@ -393,3 +395,27 @@ textarea.topic-text { font-family: ui-monospace, "Cascadia Mono", Consolas, mono
     border-bottom-color: var(--card);  /* hide the line under the current tab */
     padding-top: calc(0.45rem - 2px);   /* same height as the others despite the thicker top */
 }
+
+/* A student's record (page student): names on the grids link to it */
+a.student-name { color: inherit; text-decoration: none; }
+a.student-name:hover, a.student-name:focus-visible { color: var(--link); text-decoration: underline; }
+.student-jump { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.student-jump a {
+    display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.75rem;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--card); text-decoration: none; color: var(--text);
+}
+.student-jump a:hover { background: var(--hover); }
+.student-class { border-left: 6px solid color-mix(in srgb, var(--class-colour), black 25%); scroll-margin-top: 1rem; }
+.student-class h2 { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; }
+.student-class h3 { margin: 1.25rem 0 0.4rem; font-size: 1rem; }
+.student-class h3 a { color: var(--text); }
+.student-results td.small { color: var(--muted); }
+.nowrap { white-space: nowrap; }
+.student-cbas { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; margin: 0; }
+.student-cbas dt { color: var(--muted); }
+.student-cbas dd { margin: 0; }
+.student-cbas dd.cba-not-reported { color: var(--danger); font-weight: 600; }
+.student-note-label { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 600; }
+textarea.student-note { width: 100%; min-height: 2.6rem; resize: vertical; field-sizing: content; font-weight: normal; }
+.section-head { margin-top: 2rem; }
+.student-list a.student-name { color: var(--link); font-weight: 500; }

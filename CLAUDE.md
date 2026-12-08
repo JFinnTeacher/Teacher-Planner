@@ -118,11 +118,12 @@ Teacher-Planner/
 │   │                       #   redirect(), require_same_origin(), setting(), colours(), class_order()
 │   ├── db.php              # db() connection + numbered migrations (PRAGMA user_version)
 │   ├── deploy.php          # git helpers for the Update app button
+│   ├── students.php        # central student list helpers (STUDENT_VIEWS, class_students(), add_to_class()…)
 │   ├── student_import.php  # paste/CSV parsing and import matching
 │   ├── assessments.php     # projects + exams: shared logic (pages/projects.php, pages/exams.php set the kind)
 │   ├── topics.php          # topic lists: parse the indented text, save it keeping ticks (pages/topic-lists.php, pages/topics.php)
 │   ├── pages/              # one file per page: handles POST, loads data, calls render()
-│   └── views/              # HTML templates; layout.php wraps every page; partials _errors.php, _class_tabs.php (a class's record tabs), _assessment_setup.php
+│   └── views/              # HTML templates; layout.php wraps every page; partials _errors.php, _class_tabs.php (a class's record tabs), _assessment_setup.php, _class_students_setup.php
 ├── data/                   # planner.sqlite + backups/ (auto copy before each migration); git-ignored, never committed
 ├── docs/server-setup.md    # one-time YunoHost setup (done 2026-10-20)
 ├── tools/server-check.php  # one-off server capability check (not deployed to www)
@@ -173,15 +174,15 @@ If the app ever needs the MySQL password, it goes in a git-ignored config file o
 
 ## 9. Current status
 
-_Updated 2026-12-02._ **Record keeper (Teacher Records). Setup, Homework, Projects, Exams, CBAs and Topics built: the MVP is complete.**
+_Updated 2026-12-08._ **Record keeper (Teacher Records). Setup, Homework, Projects, Exams, CBAs and Topics built: the MVP is complete.**
 
 **Live** at https://bawnaree.nohost.me (YunoHost SSO), deployed from `main` via **Update app**. Settings → Live version shows what the server is running.
 
 | Area | Status |
 |---|---|
 | Server + deploy | ✅ My Webapp `my_webapp__2`, git clone in `repo/`, read-only deploy key, Update app button (check / pull, cache-busted CSS) |
-| Classes | ✅ Name, subject, year group (drop-down), class code, colour swatch; drag rows into my own order (used everywhere; Back to school order resets); can't delete if it has students |
-| Students | ✅ Central list + class memberships; edit in place; paste / CSV import with preview and name matching; Add existing; All students view with filters (Current / Not in any class / Archived) and archive / restore / delete ticked |
+| Classes | ✅ Name, subject, year group (drop-down), class code, colour swatch; drag rows into my own order (used everywhere; Back to school order resets); can't delete if it has students. **Edit** = the class's set-up screen: details plus its students (the only place students are added to / removed from a class) |
+| Students | ✅ Central list + class memberships. Set-up (Classes → Edit): names / notes edited in place, add new, paste / CSV import with preview and name matching, Add existing, remove from class. The Students tab and All students (filters Current / Not in any class / Archived) are read-only lists with clickable names (2026-12-08); fix a name, archive / restore or delete on the student's page |
 | Settings | ✅ Light / dark / match Windows, site palette (Blue / Green / Purple / Red), class colours (tick from a fixed bank), app updates |
 | Home | ✅ Today widget (day, date, live time) at the top; Homework to check (due today or earlier, no done tick / mark / feedback tick yet (blank saved rows don't count), oldest first, links to the homework) plus a Coming up list of homework not due yet; My classes: a card per class, opening its records |
 | Class tabs | ✅ Students · Topics · Homework · Projects · Exams · CBAs · Notes (CBAs for 1st–3rd Year only; `_class_tabs.php`) |
@@ -190,6 +191,7 @@ _Updated 2026-12-02._ **Record keeper (Teacher Records). Setup, Homework, Projec
 | Homework | ✅ List per class (set / due, done count, feedback count, average mark); per piece: done tick, mark / 10, feedback-given tick, tick-whole-column boxes; edit / delete |
 | Projects + Exams | ✅ List per class (date, out of, fully marked count, class average %); set-up with any number of elements; summary cards (Average / Highest / Lowest / Not in, worked out as you type; Homework has Done / Not done / Average mark / Feedback); compact marks grid with live total and % bar, A = absent (left out of total and %), class averages; edit elements / delete. Projects also have a Feedback given tick per student (tick-all box, count on the list) |
 | CBAs | ✅ CBA 1 and CBA 2 descriptor drop-downs per student (plus Not Reported, highlighted red), count per descriptor; 1st–3rd Year classes only |
+| Student record | ✅ First version (2026-12-08): click a name on any results grid (or View on Students). A card per class (clicked class first; classes left but still holding records shown last): projects + exams with marks, total, % and class average, CBAs, class note. General and class notes editable (autosave). No homework yet |
 | Topics | ✅ Setup → Topics: named master lists edited as an indented text box (paste a whole syllabus); keeps ticks when reordered, asks before removing ticked ones. Class Topics tab: choose the list, tick each sub-topic with the date (today by default, autosaves), progress bar, a count per topic |
 | Timetable / planner | 🗑 Removed 2026-12-02; tables dropped in migration 8 |
 
@@ -203,7 +205,7 @@ Suggested order (2026-12-02). Summary for my own plan: [docs/summary-2026-12-02.
 
 1. **Try it in real use:** paste a real syllabus into Topics; mark a real exam and some homework with the new layout. Fix whatever comes up before adding more.
 2. **CSV / Excel export:** a Download button on each exam, project and homework, and a whole-class sheet (students down the side, every piece across the top). Timely for Christmas exams and reports. CSV, no new library.
-3. **A student's record:** one page per student with all their marks, homework, CBAs and notes across their classes (parent-teacher meetings).
+3. **A student's record:** first version built 2026-12-08 (page `student`). Still to do: homework on it, and a print-friendly view for parent-teacher meetings.
 4. **Homework overview:** a grid of every piece for a class (students × homework), to spot who keeps missing it.
 5. **Backup** (deferred 2026-12-02 until the app is in real use): a "Download backup" button in Settings (the SQLite file); confirm My Webapp is in YunoHost backups; a daily one-way copy to OneDrive (decided 2026-11-20).
 6. **Later (year end):** archiving classes, "move everyone up a year". Offline viewing (decided 2026-11-20) is less useful without a daily planner; revisit.

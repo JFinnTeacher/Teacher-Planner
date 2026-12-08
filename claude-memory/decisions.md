@@ -116,3 +116,9 @@ Projects, Exams and Homework have summary cards above the grid (Average / Highes
 - **Entering a list:** paste or type it in one box, a line per topic with its sub-topics indented (or starting with "-") underneath; edit, reorder or delete afterwards.
 - **Recording:** tick a sub-topic (or a topic with no sub-topics) when covered, with the date filled in as today and changeable. A topic is done when all its sub-topics are, shown as a count (e.g. 3 / 5). Progress is per class.
 - **Backup button deferred** until the app is in real use (not in production yet).
+
+## 2026-12-08: students are set up only on the class set-up screen
+Students are added to and removed from a class only on Classes → Edit (with the class details). The Students
+tab and All students are read-only lists whose names open the student's page. A name can be fixed on the
+set-up screen or the student's page; archive / restore / delete are on the student's page. This also ended
+the All students `max_input_vars` problem (open question 4), since that list no longer posts a form.

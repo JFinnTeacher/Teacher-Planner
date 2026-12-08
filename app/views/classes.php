@@ -1,3 +1,9 @@
+<?php if ($editing): ?>
+    <div class="page-head">
+        <h1><span class="swatch big" style="background: <?= e(colour_hex($form['colour'])) ?>"></span> <?= e($form['name']) ?></h1>
+    </div>
+    <p><a href="<?= e(url('classes')) ?>">‹ All classes</a> · <a href="<?= e(url('students', ['class' => $editing])) ?>">Open <?= e($form['name']) ?>'s records</a></p>
+<?php else: ?>
 <h1>Classes</h1>
 
 <?php if ($classes): ?>
@@ -19,8 +25,8 @@
                         <td><?= e($c['subject']) ?></td>
                         <td><?= e($c['year_group']) ?></td>
                         <td><?= e($c['tt_code']) ?></td>
-                        <td><a href="<?= e(url('students', ['class' => $c['id']])) ?>"><?= (int) $c['student_count'] ?></a></td>
-                        <td><a href="<?= e(url('classes', ['edit' => $c['id']])) ?>">Edit</a></td>
+                        <td><?= (int) $c['student_count'] ?></td>
+                        <td><a href="<?= e(url('classes', ['edit' => $c['id']])) ?>">Edit class and students</a></td>
                     </tr>
                 <?php endforeach ?>
             </tbody>
@@ -68,11 +74,12 @@
 <?php else: ?>
     <p class="muted">No classes yet. Add your first one below.</p>
 <?php endif ?>
+<?php endif ?>
 
 <?php require __DIR__ . '/_errors.php' ?>
 
 <form method="post" class="card" id="class-form">
-    <h2><?= $form['id'] ? 'Edit ' . e($form['name']) : 'Add a class' ?></h2>
+    <h2><?= $form['id'] ? 'Class details' : 'Add a class' ?></h2>
     <input type="hidden" name="id" value="<?= e((string) $form['id']) ?>">
 
     <div class="fields">
@@ -104,7 +111,7 @@
     </fieldset>
 
     <div class="buttons">
-        <button class="primary"><?= $form['id'] ? 'Save changes' : 'Add class' ?></button>
+        <button class="primary"><?= $form['id'] ? 'Save details' : 'Add class' ?></button>
         <?php if ($form['id']): ?>
             <a class="button" href="<?= e(url('classes')) ?>">Cancel</a>
             <button name="action" value="delete" class="danger"
@@ -112,3 +119,5 @@
         <?php endif ?>
     </div>
 </form>
+
+<?php if ($editing) require __DIR__ . '/_class_students_setup.php' ?>
